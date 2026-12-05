@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMG Operations</title>
+<script>try{const l=localStorage.getItem("amg-lang");if(l)document.documentElement.lang=l}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, shipped-product calm; three apps sharing one live data store
+   IDEA a property manager's dispatch board: jobs move across columns like cards on a pegboard
+   PICTURE the live jobs board itself (console), the cleaner's job card (cleaners), the live estimate (listing)
+   COLOUR white ground, AMG blue #123c69 header and actions, sun #f2b632 for what needs attention, marble panels
+   TYPE Commissioner 800 headings, Commissioner text
+   LAYOUT top bar with the three apps; each app opens on its working surface; stacks below 700px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1724);--ink:light-dark(#111a24,#eef2f6);--mut:light-dark(#536170,#a9b6c4);--blue:light-dark(#123c69,#2a64a3);--deep:light-dark(#0c2a4a,#08121d);--panel:light-dark(#f4f1ea,#13202e);--line:light-dark(#dcd5c9,#26384c);--card:light-dark(#ffffff,#102033);--sun:#f2b632;--ok:light-dark(#1e7b45,#5fcf8d);--warn:light-dark(#9a5b00,#f5c56a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Commissioner,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(26px,3vw,36px);font-weight:800}
+h2{font-size:20px;font-weight:700}
+h3{font-size:16px;font-weight:600}
+p{margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+label{display:grid;gap:5px;font-weight:500;font-size:14px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid transparent;font-weight:600;background:var(--blue);color:#fff;white-space:nowrap}
+.btn.sun{background:var(--sun);color:#111a24}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 56px}
+.muted{color:var(--mut)}
+.small{font-size:13px}
+.panel{background:var(--panel);border-radius:16px;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;background:var(--panel)}
+.pill.open{background:var(--sun);color:#111a24}.pill.ok{background:light-dark(#d9f0e3,#173a29);color:var(--ok)}.pill.go{background:light-dark(#dbe7f5,#16304d);color:light-dark(#123c69,#9cc3ee)}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:18px;color:var(--mut);text-align:center}
+html[lang=el] en,html[lang=en] el{display:none}
+.lang{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:600;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:50;max-width:calc(100vw - 32px);display:none}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--deep);color:#fff;position:sticky;top:0;z-index:20}
+.top .in{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;margin-right:auto;text-decoration:none;color:#fff}
+.logo svg{width:32px;height:32px}
+.apps{display:flex;gap:4px;flex-wrap:wrap}
+.apps a{color:#fff;text-decoration:none;padding:9px 14px;border-radius:999px;font-weight:600;font-size:15px;opacity:.85}
+.apps a[aria-current=page]{background:#fff;color:#0c2a4a;opacity:1}
+#mode{font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);white-space:nowrap}
+</style>
+<header class="top">
+  <div class="in">
+    <a class="logo" href="#console"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#f2b632"/><path d="M8 30V17l12-8 12 8v13" fill="none" stroke="#0c2a4a" stroke-width="3.2" stroke-linejoin="round"/><rect x="16" y="20" width="8" height="10" rx="1" fill="#0c2a4a"/></svg>AMG Operations</a>
+    <nav class="apps" aria-label="Apps"><a href="#console"><el>Κονσόλα ιδιοκτήτη</el><en>Owner console</en></a><a href="#cleaners"><el>Καθαριστές</el><en>Cleaners</en></a><a href="#list"><el>Καταχωρήστε ακίνητο</el><en>List your property</en></a></nav>
+    <span id="mode">…</span>
+    <button class="lang" id="lang" type="button" aria-label="Language / Γλώσσα"><el>EN</el><en>ΕΛ</en></button>
+  </div>
+</header>
+
+<!-- ============ OWNER CONSOLE ============ -->
+<style>
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--panel);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:28px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.hot{background:var(--sun);color:#111a24}.kpi.hot span{color:#3a2c00}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font-weight:600;color:var(--mut);min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--blue)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.col{background:var(--panel);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:140px}
+.col h3{display:flex;justify-content:space-between;padding:4px 4px 2px}
+.job{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px;font-size:14px}
+.job .t{font-weight:600;font-size:15px}
+.job .when{font-variant-numeric:tabular-nums;white-space:nowrap}
+.job select{min-height:36px;padding:6px 8px;font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.newjob{display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-bottom:16px}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.thumbs img{width:64px;height:48px;object-fit:cover;border-radius:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:980px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.newjob{grid-template-columns:repeat(2,minmax(0,1fr))}.newjob .wide{grid-column:1/-1}}
+@media(max-width:560px){.board{grid-template-columns:minmax(0,1fr)}.newjob{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="v-console" class="wrap" hidden>
+  <div class="head">
+    <div><h1><el>Κονσόλα ιδιοκτήτη</el><en>Owner console</en></h1><p class="muted" id="today"></p></div>
+    <a class="btn ghost" href="#list"><el>+ Νέος ιδιοκτήτης</el><en>+ New property lead</en></a>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="tabs" role="tablist" id="ctabs">
+    <button role="tab" data-t="jobs" aria-selected="true"><el>Καθαρισμοί live</el><en>Live cleaning jobs</en></button>
+    <button role="tab" data-t="props"><el>Ακίνητα</el><en>Properties</en></button>
+    <button role="tab" data-t="team"><el>Καθαριστές</el><en>Cleaners</en></button>
+    <button role="tab" data-t="leads"><el>Νέοι ιδιοκτήτες</el><en>New owner leads</en></button>
+  </div>
+
+  <section data-p="jobs">
+    <form class="newjob panel" id="jobForm">
+      <label class="wide"><el>Ακίνητο</el><en>Property</en><select id="j-prop" required></select></label>
+      <label><el>Ημερομηνία</el><en>Date</en><input id="j-date" type="date" required></label>
+      <label><el>Ώρα</el><en>Time</en><input id="j-time" type="time" value="11:00" required></label>
+      <label><el>Είδος</el><en>Type</en><select id="j-type"><option value="Turnover clean" data-el="Καθαρισμός αλλαγής">Turnover clean</option><option value="Deep clean" data-el="Γενικός καθαρισμός">Deep clean</option><option value="Linen change" data-el="Αλλαγή λευκών ειδών">Linen change</option><option value="Inspection" data-el="Έλεγχος">Inspection</option></select></label>
+      <label><el>Αμοιβή (€)</el><en>Pay (€)</en><input id="j-pay" type="number" min="0" step="1" value="35"></label>
+      <button class="btn" type="submit"><el>Νέα εργασία</el><en>Add job</en></button>
+    </form>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section data-p="props" hidden>
+    <form class="panel grid2" id="propForm" style="margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(11em,1fr))">
+      <label><el>Όνομα ακινήτου</el><en>Property name</en><input id="p-name" required placeholder="Kolonaki Central Apartment"></label>
+      <label><el>Περιοχή</el><en>Area</en><select id="p-area"></select></label>
+      <label><el>Διεύθυνση</el><en>Address</en><input id="p-addr" data-ph-el="Οδός και αριθμός" placeholder="Street and number"></label>
+      <label><el>Υπνοδωμάτια</el><en>Bedrooms</en><input id="p-beds" type="number" min="0" value="1"></label>
+      <label><el>Πλατφόρμες</el><en>Platforms</en><select id="p-plat"><option>Booking.com</option><option>Airbnb</option><option>Airbnb + Booking.com</option><option value="Long-term let" data-el="Μακροχρόνια μίσθωση">Long-term let</option></select></label>
+      <label><el>Σύνδεσμος αγγελίας</el><en>Listing link</en><input id="p-link" type="url" placeholder="https://"></label>
+      <button class="btn" type="submit" style="align-self:end"><el>Προσθήκη ακινήτου</el><en>Add property</en></button>
+    </form>
+    <div class="scroll"><table><thead><tr><th><el>Ακίνητο</el><en>Property</en></th><th><el>Περιοχή</el><en>Area</en></th><th><el>Πλατφόρμες</el><en>Platforms</en></th><th class="n"><el>Υ/Δ</el><en>Beds</en></th><th><el>Επόμενος καθαρισμός</el><en>Next clean</en></th><th class="n"><el>Καθαρισμοί</el><en>Cleans done</en></th><th></th></tr></thead><tbody id="propRows"></tbody></table></div>
+  </section>
+
+  <section data-p="team" hidden>
+    <div class="grid2" style="align-items:start">
+      <div><h2 style="margin-bottom:10px"><el>Αιτήσεις</el><en>Applications</en></h2><div class="list" id="apps"></div></div>
+      <div><h2 style="margin-bottom:10px"><el>Ομάδα</el><en>Hired team</en></h2><div class="list" id="team"></div></div>
+    </div>
+  </section>
+
+  <section data-p="leads" hidden>
+    <div class="list" id="leads"></div>
+  </section>
+</main>
+
+<!-- ============ CLEANERS APP ============ -->
+<style>
+.phone{max-width:560px;margin:0 auto}
+.who{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:14px 0 18px}
+.who label{flex:1 1 14em}
+.jc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.jc .bar{background:var(--blue);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.jc .bar b{font-size:22px;font-variant-numeric:tabular-nums}
+.jc .body{padding:14px 16px;display:grid;gap:10px}
+.chk{display:grid;gap:8px}
+.chk label{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:500;min-height:40px;padding:4px 10px;border-radius:10px;background:var(--panel)}
+.chk input{width:22px;height:22px;min-height:0;accent-color:#123c69}
+.meter{height:8px;background:var(--panel);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok)}
+.areas{display:flex;flex-wrap:wrap;gap:8px}
+.areas label{display:flex;gap:6px;align-items:center;font-weight:500;background:var(--panel);padding:6px 10px;border-radius:999px;min-height:40px}
+.areas input{width:18px;height:18px;min-height:0}
+</style>
+<main id="v-cleaners" class="wrap" hidden>
+  <div class="phone">
+    <h1><el>AMG Καθαριστές</el><en>AMG Cleaners</en></h1>
+    <p class="muted"><el>Οι εργασίες σας, live. Νέες εργασίες στις περιοχές σας εμφανίζονται μόλις φύγουν οι επισκέπτες.</el><en>Your cleaning jobs, live. New jobs in your areas appear here as soon as guests check out.</en></p>
+    <div class="who">
+      <label><el>Είμαι</el><en>I am</en><select id="me"></select></label>
+      <button class="btn ghost" id="toApply" type="button"><el>Κάντε αίτηση</el><en>Apply to join</en></button>
+    </div>
+    <div id="cl-jobs"></div>
+    <h2 style="margin:22px 0 10px"><el>Διαθέσιμες εργασίες</el><en>Open jobs you can take</en></h2>
+    <div id="cl-open"></div>
+
+    <form id="applyForm" class="panel" style="display:grid;gap:12px;margin-top:26px">
+      <h2><el>Αίτηση για την ομάδα καθαρισμού AMG</el><en>Apply to join the AMG cleaning team</en></h2>
+      <p class="muted small"><el>Πληρωμή ανά εργασία, εβδομαδιαία. Καλούμε κάθε υποψήφιο εντός δύο εργάσιμων.</el><en>Paid per job, weekly. We call every applicant within two working days.</en></p>
+      <div class="grid2">
+        <label><el>Ονοματεπώνυμο</el><en>Full name</en><input id="a-name" required autocomplete="name"></label>
+        <label><el>Κινητό</el><en>Mobile</en><input id="a-phone" type="tel" required autocomplete="tel"></label>
+      </div>
+      <label>Email<input id="a-email" type="email" autocomplete="email"></label>
+      <div><p style="font-weight:500;font-size:14px;margin-bottom:6px"><el>Περιοχές που καλύπτετε</el><en>Areas you can cover</en></p><div class="areas" id="a-areas"></div></div>
+      <div class="grid2">
+        <label><el>Εμπειρία</el><en>Cleaning experience</en><select id="a-exp"><option value="Less than 1 year" data-el="Λιγότερο από 1 έτος">Less than 1 year</option><option value="1–3 years" data-el="1–3 έτη">1–3 years</option><option value="3+ years" data-el="3+ έτη">3+ years</option><option value="Hotel or Airbnb experience" data-el="Εμπειρία σε ξενοδοχείο ή Airbnb">Hotel or Airbnb experience</option></select></label>
+        <label><el>Μεταφορικό μέσο</el><en>Own transport</en><select id="a-car"><option value="Car" data-el="Αυτοκίνητο">Car</option><option value="Motorbike" data-el="Μηχανή">Motorbike</option><option value="Public transport" data-el="Συγκοινωνία">Public transport</option></select></label>
+      </div>
+      <label><el>Διαθεσιμότητα</el><en>Days available</en><input id="a-days" data-ph-el="Δευ–Σάβ, Σαββατοκύριακα, πρωινά…" placeholder="Mon–Sat, weekends, mornings…"></label>
+      <button class="btn sun" type="submit"><el>Αποστολή αίτησης</el><en>Send application</en></button>
+    </form>
+  </div>
+</main>
+
+<!-- ============ LIST YOUR PROPERTY ============ -->
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:24px;align-items:start}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.steps span{padding:6px 12px;border-radius:999px;background:var(--panel);font-size:14px;font-weight:600;color:var(--mut)}
+.steps span.on{background:var(--blue);color:#fff}
+.est{position:sticky;top:76px;background:var(--deep);color:#fff;border-radius:18px;padding:20px;display:grid;gap:14px}
+.est .big{font-size:clamp(34px,4vw,46px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.est small{opacity:.8;font-size:13px}
+.vs{display:grid;gap:8px}
+.vs div{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.vs i{display:block;height:12px;border-radius:6px;background:var(--sun)}
+.vs i.lt{background:#7fb2e5}
+.vs b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;display:grid;gap:8px;justify-items:center}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.pics img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.navb{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+@media(max-width:860px){.lay{grid-template-columns:minmax(0,1fr)}.est{position:static;order:-1}}
+</style>
+<main id="v-list" class="wrap" hidden>
+  <div class="lay">
+    <div>
+      <h1><el>Καταχωρήστε το ακίνητό σας στην AMG</el><en>List your property with AMG</en></h1>
+      <p class="muted" style="margin-top:6px"><el>Πείτε μας για το ακίνητο και προσθέστε μερικές φωτογραφίες. Βλέπετε αμέσως μια ενδεικτική εκτίμηση εσόδων· ένας υπεύθυνος σας καλεί εντός μίας εργάσιμης.</el><en>Tell us about the property and add a few photos. You'll see a rough earnings guide straight away; a manager calls you within one working day.</en></p>
+      <div class="steps" id="steps"><span class="on"><el>1 Ακίνητο</el><en>1 Property</en></span><span><el>2 Φωτογραφίες</el><en>2 Photos</en></span><span><el>3 Υπηρεσία και επικοινωνία</el><en>3 Service and contact</en></span></div>
+      <form id="leadForm" novalidate>
+        <div data-s="1" class="panel" style="display:grid;gap:12px">
+          <label><el>Διεύθυνση</el><en>Address</en><input id="l-addr" data-ph-el="Οδός, αριθμός" placeholder="Street, number"></label>
+          <div class="grid2">
+            <label><el>Περιοχή</el><en>Area</en><select id="l-area"></select></label>
+            <label><el>Τύπος ακινήτου</el><en>Property type</en><select id="l-type"><option value="Apartment" data-el="Διαμέρισμα">Apartment</option><option value="Studio" data-el="Στούντιο">Studio</option><option value="House or villa" data-el="Μονοκατοικία ή βίλα">House or villa</option><option value="Maisonette" data-el="Μεζονέτα">Maisonette</option></select></label>
+          </div>
+          <div class="grid2">
+            <label><el>Υπνοδωμάτια</el><en>Bedrooms</en><input id="l-beds" type="number" min="0" max="10" value="2"></label>
+            <label><el>Μπάνια</el><en>Bathrooms</en><input id="l-baths" type="number" min="1" max="8" value="1"></label>
+          </div>
+          <div class="grid2">
+            <label><el>Εμβαδόν (m²)</el><en>Size (m²)</en><input id="l-sqm" type="number" min="15" max="1000" value="75"></label>
+            <label><el>Επίπλωση</el><en>Furnished</en><select id="l-furn"><option value="Fully furnished" data-el="Πλήρως επιπλωμένο">Fully furnished</option><option value="Partly furnished" data-el="Μερικώς επιπλωμένο">Partly furnished</option><option value="Unfurnished" data-el="Χωρίς έπιπλα">Unfurnished</option></select></label>
+          </div>
+        </div>
+        <div data-s="2" class="panel" hidden>
+          <div class="drop">
+            <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="18" cy="21" r="4" fill="#f2b632"/><path d="M10 34l10-9 7 6 5-4 8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+            <p><b><el>Προσθέστε φωτογραφίες από κάθε χώρο</el><en>Add photos of each room</en></b></p>
+            <p class="muted small"><el>JPEG ή PNG, έως 12 φωτογραφίες. Φωτογραφίες από κινητό είναι εντάξει.</el><en>JPEG or PNG, up to 12 photos. Phone photos are fine.</en></p>
+            <input id="l-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple style="max-width:320px">
+            <p class="small muted" id="upNote"></p>
+          </div>
+          <div class="pics" id="pics"></div>
+        </div>
+        <div data-s="3" class="panel" style="display:grid;gap:12px" hidden>
+          <label><el>Υπηρεσία που σας ενδιαφέρει</el><en>Service you're interested in</en><select id="l-svc"><option value="Property management (Airbnb and Booking.com)" data-el="Διαχείριση ακινήτου (Airbnb και Booking.com)">Property management (Airbnb and Booking.com)</option><option value="Rental services (long-term tenant)" data-el="Υπηρεσίες ενοικίασης (μακροχρόνια)">Rental services (long-term tenant)</option><option value="Not sure: compare both" data-el="Δεν ξέρω: σύγκριση">Not sure: compare both</option></select></label>
+          <div class="grid2">
+            <label><el>Ονοματεπώνυμο</el><en>Your name</en><input id="l-name" autocomplete="name"></label>
+            <label><el>Κινητό</el><en>Mobile</en><input id="l-phone" type="tel" autocomplete="tel"></label>
+          </div>
+          <label>Email<input id="l-email" type="email" autocomplete="email"></label>
+          <label><el>Κάτι άλλο;</el><en>Anything else?</en><textarea id="l-msg" data-ph-el="Διαθέσιμο από τον Μάρτιο, ήδη στο Airbnb…" placeholder="Available from March, currently on Airbnb…"></textarea></label>
+          <p class="small" id="l-err" style="color:var(--warn)"></p>
+        </div>
+        <div class="navb">
+          <button class="btn ghost" type="button" id="back" disabled><el>Πίσω</el><en>Back</en></button>
+          <button class="btn" type="button" id="next"><el>Επόμενο</el><en>Next</en></button>
+        </div>
+      </form>
+      <div id="thanks" class="panel" hidden style="display:grid;gap:10px">
+        <h2><el>Ευχαριστούμε, λάβαμε το ακίνητό σας</el><en>Thank you, we've got your property</en></h2>
+        <p><el>Ένας υπεύθυνος θα σας καλέσει εντός μίας εργάσιμης. Ερωτήσεις: 698 597 5270 ή amgreach1@gmail.com.</el><en>A manager will call you within one working day. Questions: +30 698 597 5270 or amgreach1@gmail.com.</en></p>
+        <button class="btn ghost" type="button" id="another" style="justify-self:start"><el>Καταχώρηση άλλου ακινήτου</el><en>List another property</en></button>
+      </div>
+    </div>
+    <aside class="est" aria-live="polite">
+      <small><el>Ενδεικτική εκτίμηση εσόδων</el><en>Rough earnings guide</en></small>
+      <div><div class="big" id="e-st">€0</div><small><el>τον μήνα σε Airbnb και Booking.com, πριν από αμοιβές και έξοδα</el><en>per month on Airbnb and Booking.com, before fees and costs</en></small></div>
+      <div class="vs" id="e-vs"></div>
+      <p class="small" style="opacity:.85" id="e-basis"></p>
+    </aside>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const AREAS=['Kolonaki','Kifisia','Ekali','Nea Erythraia','Marousi','Melissia','Vrilissia','Chalandri','Psychiko','Filothei','Agia Paraskevi','Penteli','Dionysos'];
+/* rough guide: typical nightly rate for a 2-bed whole home, occupancy, long-term rent €/m² */
+const MARKET={'Kolonaki':[120,.74,15],'Kifisia':[100,.62,12],'Ekali':[150,.5,12.5],'Nea Erythraia':[85,.55,10],'Marousi':[80,.66,11],'Melissia':[80,.52,9.5],'Vrilissia':[75,.55,10],'Chalandri':[80,.62,11],'Psychiko':[110,.55,13],'Filothei':[110,.55,13],'Agia Paraskevi':[75,.6,10],'Penteli':[85,.48,9.5],'Dionysos':[95,.45,9]};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const localDate=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(document.documentElement.lang==='en'?'en-GB':'el-GR',{weekday:'short',day:'numeric',month:'short'})};
+const eur=n=>'€'+Math.round(n).toLocaleString('en-GB');
+const L=(el,en)=>document.documentElement.lang==='en'?en:el;
+const LL=(el,en)=>`<el>${el}</el><en>${en}</en>`;
+const applyLang=()=>{const g=document.documentElement.lang==='en';for(const o of document.querySelectorAll('option[data-el]')){if(!o.dataset.en)o.dataset.en=o.textContent;o.textContent=g?o.dataset.en:o.dataset.el}for(const t of document.querySelectorAll('[data-ph-el]')){if(!t.dataset.phEn)t.dataset.phEn=t.placeholder;t.placeholder=g?t.dataset.phEn:t.dataset.phEl}};
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3200)};
+
+/* ---------- data layer: live db when available, otherwise a preview in memory ---------- */
+const S={properties:[],jobs:[],cleaners:[],leads:[]};
+let db=null,assets=null,live=false;
+const sort=()=>{S.jobs.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))};
+const add=async(col,data)=>{data.createdAt=Date.now();if(live){try{await db.collection(col).add(data)}catch(e){toast(e.code==='quota_exceeded'?L('Ο χώρος είναι γεμάτος: διαγράψτε παλιά στοιχεία.','Storage is full: remove old items first.'):L('Δεν αποθηκεύτηκε. Ελέγξτε την πρόσβασή σας και δοκιμάστε ξανά.','Could not save. Check your access and try again.'));throw e}}else{S[col].push({id:Math.random().toString(36).slice(2),...data});renderAll()}};
+const upd=async(col,id,data)=>{if(live){try{await db.collection(col).doc(id).update(data)}catch(e){toast(L('Η αλλαγή δεν αποθηκεύτηκε.','Could not save that change.'));throw e}}else{Object.assign(S[col].find(x=>x.id===id)||{},data);renderAll()}};
+const del=async(col,id)=>{if(live){await db.collection(col).doc(id).delete()}else{S[col]=S[col].filter(x=>x.id!==id);renderAll()}};
+
+function previewSeed(){
+  const t=localDate(),tm=localDate(new Date(Date.now()+864e5));
+  S.properties=[{id:'p1',name:'Kolonaki Central Apartment',area:'Kolonaki',addr:'Kleomenous 10',beds:1,plat:'Booking.com',link:'https://www.booking.com/Share-4Vo6C01'},{id:'p2',name:'Kifisia Garden Flat',area:'Kifisia',addr:'Sample street 5',beds:2,plat:'Airbnb + Booking.com'}];
+  S.cleaners=[{id:'c1',name:'Maria P.',phone:'690 000 0001',areas:['Kolonaki','Psychiko'],exp:'3+ years',status:'hired'},{id:'c2',name:'Eleni K.',phone:'690 000 0002',areas:['Kifisia','Marousi'],exp:'Hotel or Airbnb experience',status:'hired'},{id:'c3',name:'Nikos D.',phone:'690 000 0003',areas:['Chalandri'],exp:'1–3 years',status:'applied',car:'Motorbike',days:'Weekends'}];
+  S.jobs=[{id:'j1',propId:'p1',date:t,time:'11:00',type:'Turnover clean',pay:35,status:'in_progress',cleanerId:'c1',checks:{beds:true,bath:true}},{id:'j2',propId:'p2',date:t,time:'12:30',type:'Turnover clean',pay:40,status:'assigned',cleanerId:'c2'},{id:'j3',propId:'p1',date:tm,time:'11:00',type:'Linen change',pay:20,status:'open'},{id:'j4',propId:'p2',date:localDate(new Date(Date.now()-864e5)),time:'10:00',type:'Deep clean',pay:70,status:'done',cleanerId:'c2'}];
+  S.leads=[{id:'l1',name:'Sample owner',phone:'690 000 0099',email:'',area:'Marousi',type:'Apartment',beds:2,baths:1,sqm:80,svc:'Not sure: compare both',status:'new',estimate:1580,createdAt:Date.now()-36e5,photos:[]}];
+  sort();
+}
+
+async function connect(){
+  previewSeed();renderAll();
+  const c=window.claude;
+  if(!c||!c.use){setMode(false);return}
+  db=await c.use('db');
+  if(!db){setMode(false);return}
+  try{assets=await c.use('assets')}catch(e){assets=null}
+  live=true;for(const k in S)S[k]=[];renderAll();setMode(true);
+  const timer=setTimeout(()=>{$('mode').textContent=L('Αναμονή δεδομένων…','Waiting for data…')},10000);
+  for(const col of Object.keys(S)){
+    db.collection(col).onSnapshot(snap=>{clearTimeout(timer);if(!snap.metadata.fromCache)$('mode').textContent='Live';S[col]=snap.docs.map(d=>({id:d.id,...d.data()}));sort();renderAll()},
+      e=>{clearTimeout(timer);$('mode').textContent=L('Εκτός σύνδεσης','Offline: changes may not save')});
+  }
+}
+function setMode(l){$('mode').innerHTML=l?'Live':LL('Δοκιμή: ενδεικτικά δεδομένα','Preview: sample data, not saved')}
+
+/* ---------- routing ---------- */
+const views=['console','cleaners','list'];
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'console';for(const x of views)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.apps a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current');document.querySelectorAll('.apps a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+
+/* ---------- helpers ---------- */
+const prop=id=>S.properties.find(p=>p.id===id)||{name:'Unknown property',area:''};
+const cleaner=id=>S.cleaners.find(c=>c.id===id);
+const hired=()=>S.cleaners.filter(c=>c.status==='hired');
+const opts=(arr,sel)=>arr.map(([v,t])=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`).join('');
+const TY={'Turnover clean':'Καθαρισμός αλλαγής','Deep clean':'Γενικός καθαρισμός','Linen change':'Αλλαγή λευκών ειδών','Inspection':'Έλεγχος'};
+const tl=t=>esc(L(TY[t]||t,t));
+const STAT={open:[LL('Χωρίς καθαριστή','Open'),'open'],assigned:[LL('Ανατέθηκε','Assigned'),'go'],in_progress:[LL('Σε εξέλιξη','In progress'),'go'],done:[LL('Ολοκληρώθηκε','Done'),'ok']};
+const CHECKS=[['beds',LL('Κρεβάτια με φρέσκα σεντόνια','Beds made with fresh linen')],['bath',LL('Μπάνιο καθαρό, νέες πετσέτες','Bathroom cleaned, towels replaced')],['kitchen',LL('Κουζίνα και πιάτα καθαρά','Kitchen and dishes cleaned')],['floors',LL('Σκούπισμα και σφουγγάρισμα','Floors vacuumed and mopped')],['restock',LL('Καφές, σαπούνι, χαρτικά','Coffee, soap and paper restocked')],['bins',LL('Κάδοι άδειοι, παράθυρα κλειστά','Bins emptied, windows closed')],['photos',LL('Φωτογραφίες από κάθε χώρο','Photos taken of every room')]];
+
+/* ---------- console ---------- */
+function renderConsole(){
+  const t=localDate(),team=hired();
+  $('today').textContent=new Date().toLocaleDateString(L('el-GR','en-GB'),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const todayJobs=S.jobs.filter(j=>j.date===t),open=S.jobs.filter(j=>j.status==='open'&&j.date>=t);
+  const newLeads=S.leads.filter(l=>l.status==='new').length,apps=S.cleaners.filter(c=>c.status==='applied').length;
+  $('kpis').innerHTML=[[S.properties.length,LL('ακίνητα','properties')],[todayJobs.length,LL('καθαρισμοί σήμερα','cleans today')],[open.length,LL('εργασίες χωρίς καθαριστή','jobs without a cleaner'),open.length>0],[hired().length,LL('καθαριστές στην ομάδα','cleaners on the team')],[apps,LL('αιτήσεις προς έλεγχο','applications to review'),apps>0],[newLeads,LL('νέοι ιδιοκτήτες','new owner leads'),newLeads>0]].map(([n,l,h])=>`<div class="kpi${h?' hot':''}"><b>${n}</b><span>${l}</span></div>`).join('');
+  $('j-prop').innerHTML=S.properties.length?opts(S.properties.map(p=>[p.id,p.name])):'<option value="">'+L('Προσθέστε πρώτα ακίνητο','Add a property first')+'</option>';
+  if(!$('j-date').value)$('j-date').value=t;
+  const recent=S.jobs.filter(j=>j.status!=='done'||j.date>=localDate(new Date(Date.now()-2*864e5)));
+  $('board').innerHTML=Object.entries(STAT).map(([k,[lab]])=>{const js=recent.filter(j=>j.status===k);return `<div class="col"><h3><span>${lab}</span><span class="muted">${js.length}</span></h3>${js.map(jobCard).join('')||'<p class="muted small" style="padding:4px">'+LL('Κενό','Nothing here')+'</p>'}</div>`}).join('');
+  $('propRows').innerHTML=S.properties.map(p=>{const nx=S.jobs.find(j=>j.propId===p.id&&j.status!=='done'&&j.date>=t);const done=S.jobs.filter(j=>j.propId===p.id&&j.status==='done').length;return `<tr><td><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.addr||'')}</span>${p.link&&/^https:\/\//.test(p.link)?` · <a class="small" href="${esc(p.link)}">listing</a>`:''}</td><td>${esc(p.area)}</td><td>${esc(p.plat)}</td><td class="n">${esc(p.beds)}</td><td>${nx?esc(fmtDate(nx.date)+' '+nx.time):'<span class="muted">–</span>'}</td><td class="n">${done}</td><td><button class="btn ghost sm" data-delprop="${esc(p.id)}">${LL('Αφαίρεση','Remove')}</button></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">'+LL('Δεν υπάρχουν ακίνητα. Προσθέστε το πρώτο παραπάνω.','No properties yet. Add your first one above.')+'</td></tr>';
+  const ap=S.cleaners.filter(c=>c.status==='applied');
+  $('apps').innerHTML=ap.map(c=>`<div class="card item"><div><b>${esc(c.name)}</b> <span class="muted small">${esc(c.phone)}</span><p class="small muted">${esc((c.areas||[]).join(', '))} · ${esc(c.exp)}${c.car?' · '+esc(c.car):''}${c.days?' · '+esc(c.days):''}</p></div><div class="row"><button class="btn sm" data-hire="${esc(c.id)}">${LL('Πρόσληψη','Hire')}</button><button class="btn ghost sm" data-decline="${esc(c.id)}">${LL('Απόρριψη','Decline')}</button></div></div>`).join('')||'<div class="empty">'+LL('Καμία αίτηση σε αναμονή. Μοιραστείτε την εφαρμογή Καθαριστών.','No applications waiting. Share the Cleaners app to recruit.')+'</div>';
+  $('team').innerHTML=team.map(c=>{const d=S.jobs.filter(j=>j.cleanerId===c.id&&j.status==='done').length,a=S.jobs.filter(j=>j.cleanerId===c.id&&j.status!=='done').length;return `<div class="card item"><div><b>${esc(c.name)}</b> <span class="muted small">${esc(c.phone)}</span><p class="small muted">${esc((c.areas||[]).join(', '))}</p></div><div class="small" style="text-align:right"><b>${d}</b> ${LL('ολοκλ.','done')}<br>${a} ${LL('επόμενες','upcoming')}</div></div>`}).join('')||'<div class="empty">'+LL('Δεν έχουν προσληφθεί καθαριστές ακόμα.','No cleaners hired yet.')+'</div>';
+  const LS=[...S.leads].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  $('leads').innerHTML=LS.map(l=>`<div class="card item"><div><b>${esc(l.name||'No name')}</b> <span class="muted small">${esc(l.phone||'')} ${esc(l.email||'')}</span><p class="small">${esc(l.type)} · ${esc(l.beds)} bed · ${esc(l.sqm)} m² · ${esc(l.area)}${l.addr?' · '+esc(l.addr):''}</p><p class="small muted">${esc(l.svc)} · guide ${eur(l.estimate||0)}/month${l.msg?' · “'+esc(l.msg)+'”':''}</p></div><select data-lead="${esc(l.id)}" style="width:auto">${opts([['new',L('Νέος','New')],['contacted',L('Επικοινωνήσαμε','Contacted')],['visit',L('Ραντεβού','Visit booked')],['onboarded',L('Συνεργασία','Onboarded')],['lost',L('Δεν προχώρησε','Not proceeding')]],l.status)}</select>${(l.photos||[]).length?`<div class="thumbs">${l.photos.filter(p=>typeof p==='string'&&/^[\w-]+$/.test(p)).map(p=>`<img alt="" src="/_blob/${esc(p)}">`).join('')}</div>`:''}</div>`).join('')||'<div class="empty">'+LL('Κανένας νέος ιδιοκτήτης ακόμα. Έρχονται εδώ από το «Καταχωρήστε ακίνητο».','No owner leads yet. They arrive here from "List your property".')+'</div>';
+  function jobCard(j){const p=prop(j.propId),c=cleaner(j.cleanerId);const nChk=Object.values(j.checks||{}).filter(Boolean).length;
+    return `<div class="job"><div class="row"><span class="t">${esc(p.name)}</span></div><div class="muted"><span class="when">${esc(fmtDate(j.date))} · ${esc(j.time)}</span> · ${tl(j.type)} · ${eur(j.pay||0)}</div>
+    ${j.status==='done'?`<div>✓ ${esc(c?c.name:'Cleaner')}${j.issue?`<br><span style="color:var(--warn)">Issue: ${esc(j.issue)}</span>`:''}</div>`:`<select data-assign="${esc(j.id)}" aria-label="Cleaner">${opts([['',L('Χωρίς καθαριστή','Unassigned')]].concat(team.map(x=>[x.id,x.name])),j.cleanerId||'')}</select>`}
+    ${j.status==='in_progress'?`<div class="meter" title="${nChk} of ${CHECKS.length} done"><i style="width:${Math.round(nChk/CHECKS.length*100)}%"></i></div>`:''}
+    ${j.status!=='done'?`<div class="row"><span class="small muted">${j.status==='in_progress'?nChk+'/'+CHECKS.length:''}</span><button class="btn ghost sm" data-deljob="${esc(j.id)}">${LL('Ακύρωση','Cancel')}</button></div>`:''}</div>`}
+}
+
+/* ---------- cleaners ---------- */
+let me=null;try{me=localStorage.getItem('amg-me')}catch(e){}
+function renderCleaners(){
+  const team=hired();
+  $('me').innerHTML=opts([['',L('Επιλέξτε το όνομά σας','Choose your name')]].concat(team.map(c=>[c.id,c.name])),me||'');
+  const c=cleaner(me),t=localDate();
+  if(!c||c.status!=='hired'){$('cl-jobs').innerHTML='<div class="empty">'+LL('Επιλέξτε το όνομά σας για να δείτε τις εργασίες σας. Νέος/α; Κάντε αίτηση παρακάτω.','Choose your name to see your jobs. New here? Apply below.')+'</div>';}
+  else{
+    const mine=S.jobs.filter(j=>j.cleanerId===me&&j.status!=='done'&&j.date>=localDate(new Date(Date.now()-864e5)));
+    $('cl-jobs').innerHTML=mine.map(j=>{const p=prop(j.propId);const ck=j.checks||{};const n=CHECKS.filter(([k])=>ck[k]).length;
+      return `<div class="jc"><div class="bar"><span>${esc(fmtDate(j.date))} · ${tl(j.type)}</span><b>${esc(j.time)}</b></div><div class="body">
+      <div><h3>${esc(p.name)}</h3><p class="muted small">${esc(p.addr||'')} ${esc(p.area)} · ${eur(j.pay||0)}</p></div>
+      ${j.status==='assigned'?`<button class="btn sun" data-start="${esc(j.id)}">${LL('Έναρξη καθαρισμού','Start cleaning')}</button>`:`
+      <div class="meter"><i style="width:${Math.round(n/CHECKS.length*100)}%"></i></div>
+      <div class="chk">${CHECKS.map(([k,l])=>`<label><input type="checkbox" data-chk="${esc(j.id)}" data-k="${k}"${ck[k]?' checked':''}>${l}</label>`).join('')}</div>
+      <label>${LL('Αναφορά προβλήματος (προαιρετικά)','Report a problem (optional)')}<textarea data-issue="${esc(j.id)}">${esc(j.issue||'')}</textarea></label>
+      <button class="btn" data-finish="${esc(j.id)}"${n<CHECKS.length?' disabled':''}>${LL('Ολοκλήρωση','Finish job')}</button>`}
+      </div></div>`}).join('')||'<div class="empty">'+LL('Καμία εργασία αυτή τη στιγμή. Οι διαθέσιμες είναι παρακάτω.','No jobs right now. Open jobs in your areas are below.')+'</div>';
+  }
+  const open=S.jobs.filter(j=>j.status==='open'&&j.date>=t);
+  const mineAreas=c?.areas||[];
+  const sorted=[...open].sort((a,b)=>(mineAreas.includes(prop(b.propId).area)-mineAreas.includes(prop(a.propId).area)));
+  $('cl-open').innerHTML=sorted.map(j=>{const p=prop(j.propId);return `<div class="card row" style="margin-bottom:8px"><div><b>${esc(p.name)}</b><p class="small muted">${esc(fmtDate(j.date))} · ${esc(j.time)} · ${tl(j.type)} · ${esc(p.area)}</p></div><div class="row"><b>${eur(j.pay||0)}</b><button class="btn sm" data-claim="${esc(j.id)}"${c&&c.status==='hired'?'':' disabled'}>${LL('Την αναλαμβάνω','Take job')}</button></div></div>`}).join('')||'<div class="empty">'+LL('Δεν υπάρχουν διαθέσιμες εργασίες.','No open jobs at the moment.')+'</div>';
+  if(!$('a-areas').children.length)$('a-areas').innerHTML=AREAS.map((a,i)=>`<label><input type="checkbox" value="${esc(a)}" id="ar-${i}">${esc(a)}</label>`).join('');
+}
+
+/* ---------- list your property ---------- */
+let step=1;const photos=[];
+function estimate(){
+  const a=$('l-area').value||'Kifisia',[night,occ,rpm]=MARKET[a]||[85,.55,10];
+  const beds=Math.max(0,+$('l-beds').value||0),sqm=Math.max(15,+$('l-sqm').value||60);
+  const bedF=beds===0?.72:1+(beds-2)*.22,typeF=$('l-type').value==='House or villa'?1.25:1,furn=$('l-furn').value==='Unfurnished'?0:1;
+  const nightly=night*bedF*typeF,st=nightly*30*occ,lt=sqm*rpm;
+  $('e-st').textContent=furn?eur(st):L('Χρειάζεται επίπλωση','Needs furniture');
+  const mx=Math.max(st,lt);
+  $('e-vs').innerHTML=`<div><span>${LL('Βραχυχρόνια','Short-term')}</span><i style="width:${furn?Math.round(st/mx*100):0}%"></i><b>${furn?eur(st):'–'}</b></div><div><span>${LL('Μακροχρόνια','Long-term rent')}</span><i class="lt" style="width:${Math.round(lt/mx*100)}%"></i><b>${eur(lt)}</b></div>`;
+  $('e-basis').textContent=L(`Με βάση περίπου ${eur(nightly)} τη βραδιά και ${Math.round(occ*100)}% πληρότητα για ${a}, και περίπου €${rpm}/m² για μακροχρόνια μίσθωση. Ενδεικτικό, όχι εκτίμηση αξίας.`,`Based on about ${eur(nightly)} a night and ${Math.round(occ*100)}% occupancy for ${a}, and about €${rpm}/m² for long-term rent. A rough guide, not a valuation.`);
+  return Math.round(furn?st:lt);
+}
+function showStep(){for(const s of document.querySelectorAll('[data-s]'))s.hidden=+s.dataset.s!==step;[...$('steps').children].forEach((e,i)=>e.classList.toggle('on',i<step));$('back').disabled=step===1;$('next').innerHTML=step===3?LL('Αποστολή στην AMG','Send to AMG'):LL('Επόμενο','Next')}
+
+function renderAll(){renderConsole();renderCleaners()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.closest('#ctabs')&&d.t){for(const x of $('ctabs').children)x.setAttribute('aria-selected',x===b);for(const s of document.querySelectorAll('[data-p]'))s.hidden=s.dataset.p!==d.t;return}
+  if(d.hire){await upd('cleaners',d.hire,{status:'hired'});toast(L('Ο καθαριστής προσλήφθηκε','Cleaner hired'))}
+  if(d.decline){await upd('cleaners',d.decline,{status:'declined'})}
+  if(d.deljob){await del('jobs',d.deljob);toast(L('Η εργασία ακυρώθηκε','Job cancelled'))}
+  if(d.delprop){await del('properties',d.delprop)}
+  if(d.start){await upd('jobs',d.start,{status:'in_progress',startedAt:Date.now()})}
+  if(d.finish){const ta=document.querySelector(`[data-issue="${CSS.escape(d.finish)}"]`);await upd('jobs',d.finish,{status:'done',doneAt:Date.now(),issue:ta?ta.value.trim():''});toast(L('Ολοκληρώθηκε. Ευχαριστούμε!','Job finished. Thank you!'))}
+  if(d.claim){const j=S.jobs.find(x=>x.id===d.claim);if(!j||j.status!=='open'){toast(L('Την ανέλαβε ήδη κάποιος άλλος.','Someone already took this job.'));return}
+    if(live){const ref=db.collection('jobs').doc(d.claim);const l=await ref.acquire({holder:me,ttlMs:5000});if(!l.acquired){toast(L('Κάποιος την αναλαμβάνει αυτή τη στιγμή.','Someone is taking this job right now.'));return}const cur=(await ref.get()).data();if(cur.status!=='open'){toast(L('Την ανέλαβε ήδη κάποιος άλλος.','Someone already took this job.'));return}}
+    await upd('jobs',d.claim,{status:'assigned',cleanerId:me});toast(L('Η εργασία είναι δική σας','Job is yours'))}
+});
+document.addEventListener('change',async e=>{
+  const t=e.target,d=t.dataset;
+  if(d.assign!==undefined){await upd('jobs',d.assign,{cleanerId:t.value,status:t.value?'assigned':'open'})}
+  if(d.lead){await upd('leads',d.lead,{status:t.value})}
+  if(d.chk){const j=S.jobs.find(x=>x.id===d.chk);const checks={...(j.checks||{}),[d.k]:t.checked};await upd('jobs',d.chk,{checks})}
+  if(t.id==='me'){me=t.value;try{localStorage.setItem('amg-me',me)}catch(_){}renderCleaners()}
+});
+$('jobForm').addEventListener('submit',async e=>{e.preventDefault();if(!$('j-prop').value){toast(L('Προσθέστε πρώτα ακίνητο','Add a property first'));return}
+  await add('jobs',{propId:$('j-prop').value,date:$('j-date').value,time:$('j-time').value,type:$('j-type').value,pay:+$('j-pay').value||0,status:'open',cleanerId:''});toast(L('Η εργασία στάλθηκε στους καθαριστές','Job posted to cleaners'))});
+$('propForm').addEventListener('submit',async e=>{e.preventDefault();if(!$('p-name').value.trim())return;
+  await add('properties',{name:$('p-name').value.trim(),area:$('p-area').value,addr:$('p-addr').value.trim(),beds:+$('p-beds').value||0,plat:$('p-plat').value,link:$('p-link').value.trim()});e.target.reset();toast(L('Το ακίνητο προστέθηκε','Property added'))});
+$('toApply').addEventListener('click',()=>$('applyForm').scrollIntoView({behavior:'smooth'}));
+$('applyForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('a-name').value.trim(),p=$('a-phone').value.trim();if(!n||!p){toast(L('Συμπληρώστε όνομα και κινητό','Add your name and mobile'));return}
+  const areas=[...document.querySelectorAll('#a-areas input:checked')].map(x=>x.value);
+  await add('cleaners',{name:n,phone:p,email:$('a-email').value.trim(),areas,exp:$('a-exp').value,car:$('a-car').value,days:$('a-days').value.trim(),status:'applied'});e.target.reset();toast(L('Η αίτηση στάλθηκε. Θα σας καλέσουμε σύντομα.','Application sent. We will call you soon.'))});
+for(const id of['l-area','l-type','l-beds','l-baths','l-sqm','l-furn'])$(id).addEventListener('input',estimate);
+$('l-photos').addEventListener('change',async e=>{
+  const files=[...e.target.files].slice(0,12-photos.length);
+  for(const f of files){const url=URL.createObjectURL(f);const entry={url,id:null};photos.push(entry);
+    if(assets){try{$('upNote').textContent=L('Ανέβασμα…','Uploading…');const r=await assets.upload(f);entry.id=r.id;$('upNote').textContent=''}catch(err){$('upNote').textContent=L('Κάποιες φωτογραφίες δεν ανέβηκαν· θα σας τις ζητήσουμε με email.','Some photos could not be uploaded; we will ask for them by email.')}}
+    else $('upNote').textContent=L('Οι φωτογραφίες εμφανίζονται εδώ αλλά δεν ανεβαίνουν σε αυτή την έκδοση· θα σας τις ζητήσουμε με email.','Photos are previewed here; in this view they are not uploaded, so we will ask for them by email.')}
+  $('pics').innerHTML=photos.map(p=>`<img alt="" src="${p.url}">`).join('');e.target.value='';
+});
+$('back').addEventListener('click',()=>{if(step>1){step--;showStep()}});
+$('next').addEventListener('click',async()=>{
+  if(step<3){step++;showStep();return}
+  const name=$('l-name').value.trim(),phone=$('l-phone').value.trim(),email=$('l-email').value.trim();
+  if(!name||(!phone&&!/^\S+@\S+\.\S+$/.test(email))){$('l-err').textContent=L('Συμπληρώστε όνομα και κινητό ή email.','Please add your name and a mobile number or email.');return}
+  $('l-err').textContent='';
+  try{await add('leads',{name,phone,email,addr:$('l-addr').value.trim(),area:$('l-area').value,type:$('l-type').value,beds:+$('l-beds').value||0,baths:+$('l-baths').value||1,sqm:+$('l-sqm').value||0,furn:$('l-furn').value,svc:$('l-svc').value,msg:$('l-msg').value.trim(),estimate:estimate(),photos:photos.map(p=>p.id).filter(Boolean),status:'new'})}catch(_){return}
+  $('leadForm').hidden=true;$('thanks').hidden=false;$('thanks').style.display='grid';
+});
+$('another').addEventListener('click',()=>{$('leadForm').reset();photos.length=0;$('pics').innerHTML='';step=1;showStep();$('leadForm').hidden=false;$('thanks').hidden=true;$('thanks').style.display='none';estimate()});
+
+/* ---------- start ---------- */
+$('l-area').innerHTML=opts(AREAS.map(a=>[a,a]),'Kifisia');$('p-area').innerHTML=opts(AREAS.map(a=>[a,a]),'Kolonaki');
+document.getElementById('lang').addEventListener('click',()=>{const n=document.documentElement.lang==='en'?'el':'en';document.documentElement.lang=n;try{localStorage.setItem('amg-lang',n)}catch(e){}applyLang();renderAll();estimate();showStep();setMode(live)});
+route();showStep();estimate();applyLang();connect();
+}
+</script>
+</body>
+</html>

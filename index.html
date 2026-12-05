@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMG Property Management</title>
+<script>try{const l=localStorage.getItem("amg-lang");if(l)document.documentElement.lang=l}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a whole company website, calm and confident, for property owners
+   IDEA a Greek apartment building's front: white walls, deep-blue shutters, a brass nameplate
+   PICTURE illustrated Athens-suburb apartment block with balconies, olive tree and lit windows
+   COLOUR white walls, Aegean blue #123c69 dominant fields, marble #efe9df support, sun #f2b632 accent
+   TYPE Commissioner 800 for display, Commissioner for text (Greek-designed, Greek-ready)
+   LAYOUT laptop: title band over a full-width scene; phone: title, scene, buttons, then stacked sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1724);--ink:light-dark(#111a24,#eef2f6);--mut:light-dark(#4b5866,#a9b6c4);--blue:light-dark(#123c69,#1b4f86);--deep:light-dark(#0c2a4a,#08121d);--marble:light-dark(#efe9df,#14212f);--sun:#f2b632;--line:light-dark(#dcd5c9,#24364a);--card:light-dark(#ffffff,#112033)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Commissioner,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800}
+h3{font-size:19px;font-weight:600}
+p{margin:0}
+a{color:inherit}
+html[lang=el] en,html[lang=en] el{display:none}
+.lang{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:600 14px Commissioner,sans-serif;cursor:pointer}
+.band{padding:clamp(40px,5vw,80px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mut);font-size:17px;max-width:62ch;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid transparent;font-size:16px;cursor:pointer;font-family:inherit}
+.btn.sun{background:var(--sun);color:#111a24}
+.btn.ghost{border-color:currentColor;color:inherit;background:transparent}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,nav a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(5vw,16px);max-width:none}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:18px;letter-spacing:-.01em;margin-right:auto}
+.logo svg{width:34px;height:34px;flex:none}
+.logo small{display:block;font-weight:500;font-size:13px;opacity:.75;letter-spacing:0}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;opacity:.9}
+nav a:hover{background:rgba(255,255,255,.1);opacity:1}
+.top .btn{min-height:42px;padding:0 18px}
+@media(max-width:1180px){header nav{display:none}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#home" aria-label="AMG Property Management, home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#f2b632"/><path d="M8 30V17l12-8 12 8v13" fill="none" stroke="#0c2a4a" stroke-width="3.2" stroke-linejoin="round"/><rect x="16" y="20" width="8" height="10" rx="1" fill="#0c2a4a"/></svg>
+      <span>AMG<small><el>Διαχείριση Ακινήτων</el><en>Property Management</en></small></span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#services"><el>Υπηρεσίες</el><en>Services</en></a><a href="#how"><el>Πώς δουλεύουμε</el><en>How it works</en></a><a href="#portal"><el>Πύλη ιδιοκτήτη</el><en>Owner portal</en></a><a href="#pricing"><el>Τιμές</el><en>Pricing</en></a><a href="#areas"><el>Περιοχές</el><en>Areas</en></a><a href="#faq"><el>Ερωτήσεις</el><en>FAQ</en></a>
+    </nav>
+    <button class="lang" id="lang" type="button" aria-label="Language / Γλώσσα"><el>EN</el><en>ΕΛ</en></button>
+    <a class="btn sun" href="#contact"><el>Δωρεάν εκτίμηση</el><en>Free estimate</en></a>
+  </div>
+</header>
+
+<style>
+.hero{background:var(--blue);color:#fff;padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 48px;align-items:end}
+.hero h1{font-size:clamp(34px,4.4vw,52px);font-weight:800}
+.hero p{font-size:18px;opacity:.9;max-width:52ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-self:center}
+.facts div{border-top:2px solid rgba(255,255,255,.35);padding-top:10px}
+.facts b{display:block;font-size:19px;font-weight:800;overflow-wrap:anywhere;hyphens:auto}
+.facts span{font-size:14px;opacity:.85}
+.scene{position:relative;height:clamp(240px,34vw,420px);margin-top:36px;margin-inline:calc(-1 * max(5vw,16px))}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.facts b{font-size:18px}}
+</style>
+<section class="band hero" id="home">
+  <div class="wrap">
+    <div>
+      <h1><el>Διαχείριση ακινήτων και υπηρεσίες ενοικίασης στην Αθήνα</el><en>Property management and rental services in Athens</en></h1>
+      <p style="margin-top:16px"><el>Βραχυχρόνια μίσθωση σε Airbnb και Booking.com, με πλήρη διαχείριση και καθαρισμό. Ή μακροχρόνιος ενοικιαστής, που τον βρίσκει και τον ελέγχει η ομάδα μας. Μία εταιρεία, δύο τρόποι να κερδίζει το ακίνητό σας.</el><en>Short-term rentals on Airbnb and Booking.com, run for you with cleaning included. Or a long-term tenant, found and vetted by our rental team. One company, two ways to earn from your property.</en></p>
+      <div class="cta">
+        <a class="btn sun" href="#contact"><el>Δωρεάν εκτίμηση εσόδων</el><en>Get a free earnings estimate</en></a>
+        <a class="btn ghost" href="#services"><el>Δείτε τις υπηρεσίες μας</el><en>See our services</en></a>
+      </div>
+    </div>
+    <div class="facts" aria-label="What owners get">
+      <div><b><el>Βραχυχρόνια</el><en>Short-term</en></b><span><el>Airbnb, Booking.com, καθαρισμός</el><en>Airbnb, Booking.com, cleaning</en></span></div>
+      <div><b><el>Μακροχρόνια</el><en>Long-term</en></b><span><el>εύρεση και έλεγχος ενοικιαστών</el><en>tenants found and vetted</en></span></div>
+      <div><b>24/7</b><span><el>επικοινωνία με επισκέπτες</el><en>guest messaging</en></span></div>
+    </div>
+  </div>
+  <div class="scene" aria-hidden="true"><svg id="scene" viewBox="0 0 1400 420" preserveAspectRatio="xMidYMax slice"></svg></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:36px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.gh{padding:26px 26px 22px;color:#fff;background:var(--blue)}
+.grp.r .gh{background:var(--sun);color:#111a24}
+.gh small{display:block;font-size:15px;font-weight:600;opacity:.85}
+.gh h3{font-size:clamp(24px,2.6vw,30px);font-weight:800;margin-top:4px}
+.gh p{margin-top:8px;opacity:.92}
+.items{display:grid;gap:0;padding:8px 26px 10px}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.it svg{width:40px;height:40px}
+.it p{color:var(--mut);font-size:15px;margin-top:3px}
+.grp .btn{margin:6px 26px 26px;align-self:flex-start}
+.grp.p .btn{background:var(--blue);color:#fff}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="services">
+  <div class="wrap">
+    <h2><el>Δύο τρόποι συνεργασίας με ιδιοκτήτες</el><en>Two ways we work with owners</en></h2>
+    <p class="lede"><el>Αξιοποιήστε το ακίνητο ως βραχυχρόνια μίσθωση με τη διαχείρισή μας ή νοικιάστε το μακροχρόνια μέσω των υπηρεσιών ενοικίασης. Δεν ξέρετε τι ταιριάζει; Η δωρεάν εκτίμηση συγκρίνει και τα δύο.</el><en>Run your property as a short-term rental with our property management, or let it long-term through our rental services. Not sure which suits it? The free estimate compares both.</en></p>
+    <div class="two">
+      <article class="grp p">
+        <div class="gh"><small><el>Βραχυχρόνια μίσθωση</el><en>Short-term rentals</en></small><h3><el>Διαχείριση ακινήτων</el><en>Property management</en></h3><p><el>Φιλοξενία σε Airbnb και Booking.com με καθαρισμό, από την αγγελία έως την αναχώρηση.</el><en>Airbnb and Booking.com hosting with cleaning included, from listing to checkout.</en></p></div>
+        <div class="items" id="pm"></div>
+        <a class="btn" href="#contact" data-svc="0"><el>Ρωτήστε για τη διαχείριση</el><en>Ask about property management</en></a>
+      </article>
+      <article class="grp r">
+        <div class="gh"><small><el>Μακροχρόνια μίσθωση</el><en>Long-term lets</en></small><h3><el>Υπηρεσίες ενοικίασης</el><en>Rental services</en></h3><p><el>Βρίσκουμε, ελέγχουμε και υπογράφουμε με τον κατάλληλο ενοικιαστή, ή βρίσκουμε το κατάλληλο σπίτι για εσάς.</el><en>We find, vet and sign the right tenant for your property, or the right home for you.</en></p></div>
+        <div class="items" id="rs"></div>
+        <a class="btn sun" href="#contact" data-svc="2"><el>Ρωτήστε για την ενοικίαση</el><en>Ask about rental services</en></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+.how{background:var(--marble)}
+.route{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:40px}
+.route::before{content:"";position:absolute;left:24px;right:24px;top:23px;height:4px;background:var(--blue);border-radius:2px}
+.stop{position:relative}
+.stop i{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--blue);color:#fff;font-style:normal;font-weight:800;font-size:18px;border:4px solid var(--marble)}
+.stop:last-child i{background:var(--sun);color:#111a24}
+.stop h3{margin-top:14px}
+.stop p{color:var(--mut);font-size:15px;margin-top:6px}
+@media(max-width:800px){.route{grid-template-columns:minmax(0,1fr);gap:22px}.route::before{left:23px;right:auto;top:20px;bottom:20px;width:4px;height:auto}.stop{display:grid;grid-template-columns:50px minmax(0,1fr);column-gap:16px}.stop h3{margin-top:12px}.stop p{grid-column:2}}
+</style>
+<section class="band how" id="how">
+  <div class="wrap">
+    <h2><el>Από το πρώτο τηλεφώνημα στον πρώτο επισκέπτη σε πέντε βήματα</el><en>From first call to first guest in five steps</en></h2>
+    <div class="route" id="route"></div>
+  </div>
+</section>
+
+<style>
+.portal .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.ticks{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.ticks li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px}
+.ticks li::before{content:"";width:22px;height:22px;margin-top:2px;border-radius:50%;background:var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23111a24' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.device{background:var(--deep);border-radius:22px;padding:14px;box-shadow:0 20px 40px -24px rgba(12,42,74,.6)}
+.screen{background:var(--bg);border-radius:12px;padding:18px;display:grid;gap:14px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sh b{font-size:17px}
+.sh span{font-size:13px;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpis div{background:var(--marble);border-radius:10px;padding:10px 12px}
+.kpis small{display:block;font-size:13px;color:var(--mut)}
+.kpis b{font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.row em{font-style:normal;font-size:13px;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.ok{background:#d9f0e3;color:#14532d}.wait{background:#fdecc8;color:#7a4a00}.job{background:#dbe7f5;color:#123c69}
+.agent{background:var(--blue);color:#fff;border-radius:10px;padding:12px 14px;font-size:14px}
+.agent b{color:var(--sun)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:860px){.portal .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.kpis b{font-size:16px}}
+</style>
+<section class="band portal" id="portal">
+  <div class="wrap">
+    <div>
+      <h2><el>Δείτε το ακίνητό σας από παντού</el><en>See your property from anywhere</en></h2>
+      <p class="lede"><el>Η πύλη ιδιοκτήτη της AMG δείχνει κρατήσεις και από τις δύο πλατφόρμες, έσοδα και καθαρισμούς σε ένα σημείο. Οι AI Agents μας απαντούν στους επισκέπτες μέρα και νύχτα και στέλνουν κάθε σημαντικό θέμα στον υπεύθυνό σας.</el><en>The AMG owner portal shows bookings from both platforms, earnings and cleaning in one place. Our AI Agents answer guests day and night and send anything important straight to your manager.</en></p>
+      <ul class="ticks">
+        <li><el>Κρατήσεις Airbnb και Booking.com σε ένα ημερολόγιο</el><en>Airbnb and Booking.com reservations on one calendar</en></li>
+        <li><el>Έσοδα, πληρότητα και τιμή ανά βράδυ σε πραγματικό χρόνο</el><en>Earnings, occupancy and nightly rate updated as they happen</en></li>
+        <li><el>Κλείστε ημερομηνίες για δική σας χρήση με ένα πάτημα</el><en>Block dates for your own stays in one tap</en></li>
+        <li><el>Αναφορές καθαρισμού, επισκευές και εγκρίσεις με φωτογραφίες</el><en>Cleaning reports, repairs and approvals with photos</en></li>
+      </ul>
+    </div>
+    <div>
+      <div class="device" role="img" aria-label="Example owner portal screen showing rent, occupancy and recent activity">
+        <div class="screen">
+          <div class="sh"><b><el>Κηφισιά, διαμέρισμα 2 υ/δ</el><en>Kifisia, 2-bed apartment</en></b><span><el>Δεκέμβριος 2026</el><en>December 2026</en></span></div>
+          <div class="kpis">
+            <div><small><el>Κλεισμένα βράδια</el><en>Booked nights</en></small><b>22</b></div>
+            <div><small><el>Πληρότητα</el><en>Occupancy</en></small><b>71%</b></div>
+            <div><small><el>Μέση τιμή/βράδυ</el><en>Avg. nightly rate</en></small><b>€96</b></div>
+          </div>
+          <div class="rows" id="rows"></div>
+          <div class="agent"><b>AI Agent:</b> <el>Επισκέπτης με άφιξη 23:30 ρώτησε για αργό check-in. Στάλθηκε ο κωδικός αυτόνομου check-in και οδηγίες στάθμευσης, και ενημερώθηκε η ομάδα.</el><en>Guest arriving 23:30 asked about late check-in. Sent the self check-in code and parking directions, and logged it for the team.</en></div>
+        </div>
+      </div>
+      <p class="note"><el>Ενδεικτική οθόνη με παραδειγματικά στοιχεία.</el><en>Sample screen with example figures.</en></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.pricing{background:var(--deep);color:#fff}
+.pricing .lede{color:#c6d3e1}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+.plan{border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.plan.hot{background:#fff;color:#111a24;border-color:#fff}
+.plan .price{font-size:40px;font-weight:800;line-height:1;white-space:nowrap}
+.plan .price small{font-size:15px;font-weight:500;opacity:.75}
+.plan ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px}
+.plan .btn{margin-top:auto}
+.plan.hot .btn{background:var(--blue);color:#fff}
+.tag{align-self:flex-start;background:var(--sun);color:#111a24;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
+.pricing .note{color:#c6d3e1}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band pricing" id="pricing">
+  <div class="wrap">
+    <h2><el>Ξεκάθαρες χρεώσεις, χωρίς εκπλήξεις</el><en>Clear fees, no surprises</en></h2>
+    <p class="lede"><el>Η διαχείριση χρεώνεται ως ποσοστό των εσόδων: χωρίς κρατήσεις, χωρίς χρέωση. Οι υπηρεσίες ενοικίασης πληρώνονται μόνο με την υπογραφή μισθωτηρίου.</el><en>Property management is a share of what the property earns: no bookings, no fee. Rental services are paid only when a lease is signed.</en></p>
+    <div class="plans" id="plans"></div>
+    <p class="note"><el>Ενδεικτικές τιμές· οι τελικές χρεώσεις συμφωνούνται ανά ακίνητο. Δεν περιλαμβάνεται ΦΠΑ.</el><en>Example pricing for illustration; final fees are agreed per property. VAT applies.</en></p>
+  </div>
+</section>
+
+<style>
+.areas .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:start}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{border:1.5px solid var(--blue);color:var(--ink);padding:8px 14px;border-radius:999px;font-weight:500;font-size:15px}
+.chips span.main{background:var(--blue);color:#fff}
+@media(max-width:820px){.areas .wrap{grid-template-columns:minmax(0,1fr);gap:24px}}
+.areas .mkt{display:block;margin-top:36px}
+.mkt h3{font-size:22px;font-weight:800;margin-bottom:12px}
+.scroll{overflow-x:auto}
+.mkt table{border-collapse:collapse;width:100%;font-size:15px}
+.mkt th,.mkt td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+.mkt th{font-size:13px;color:var(--mut);font-weight:600}
+.mkt .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<section class="band areas" id="areas">
+  <div class="wrap">
+    <div>
+      <h2><el>Από την Κηφισιά, σε κεντρική και βόρεια Αθήνα</el><en>Based in Kifisia, working across northern Athens</en></h2>
+      <p class="lede"><el>Τοπική ομάδα, αρκετά κοντά για ένα αργό check-in ή έναν χαλασμένο θερμοσίφωνα. Ακίνητα σε άλλες περιοχές της Αττικής εξετάζονται κατά περίπτωση.</el><en>A local team close enough to handle a late check-in or a broken boiler fast. Properties in central Athens and elsewhere in Attica are considered case by case.</en></p>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="wrap mkt">
+    <h3><el>Η αγορά βραχυχρόνιας μίσθωσης ανά περιοχή</el><en>The short-term rental market by area</en></h3>
+    <div class="scroll"><table><thead><tr><th><el>Περιοχή</el><en>Area</en></th><th class="n">Airbnb</th><th class="n"><el>Μέση ★</el><en>Avg ★</en></th><th class="n">Booking.com</th><th class="n"><el>Μέση /10</el><en>Avg /10</en></th><th class="n"><el>Τυπική τιμή/βράδυ</el><en>Typical price per night</en></th></tr></thead><tbody id="mkt"></tbody></table></div>
+    <p class="note"><el>Καταλύματα με βαθμολογία, από δημόσιες αναζητήσεις στις 5 Δεκεμβρίου 2026· τιμή για διαμονή 15–17 Ιανουαρίου 2027. Ζητήστε την πλήρη ανάλυση για τη δική σας περιοχή.</el><en>Rated listings from public searches on 5 December 2026; price for a 15–17 January 2027 stay. Ask us for the full analysis for your area.</en></p>
+  </div>
+</section>
+
+<style>
+.faq{background:var(--marble)}
+.faq .wrap{max-width:860px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:18px 40px 18px 0;font-weight:600;font-size:17px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:12px;font-size:26px;font-weight:500;color:var(--blue)}
+details[open] summary::after{content:"\2212"}
+details p{padding:0 0 18px;color:var(--mut)}
+</style>
+<section class="band faq" id="faq">
+  <div class="wrap">
+    <h2><el>Συχνές ερωτήσεις ιδιοκτητών</el><en>Questions owners ask</en></h2>
+    <div id="qa" style="margin-top:20px"></div>
+  </div>
+</section>
+
+<style>
+.contact .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px}
+.info{display:grid;gap:16px;margin-top:24px}
+.info div{display:grid;gap:2px}
+.info small{color:var(--mut);font-size:14px}
+.info b{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+label.full{grid-column:1/-1}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px;min-height:48px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.sent{grid-column:1/-1;background:#d9f0e3;color:#14532d;border-radius:10px;padding:12px 14px;display:none}
+.sent.on{display:block}
+@media(max-width:860px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band contact" id="contact">
+  <div class="wrap">
+    <div>
+      <h2><el>Δωρεάν εκτίμηση εσόδων</el><en>Get a free earnings estimate</en></h2>
+      <p class="lede"><el>Πείτε μας για το ακίνητο και θα επανέλθουμε εντός μίας εργάσιμης με εκτίμηση εσόδων για βραχυχρόνια και μακροχρόνια μίσθωση και πρόταση συνεργασίας.</el><en>Tell us about the property and we'll come back within one working day with short-term and long-term earnings estimates and a proposal.</en></p>
+      <div class="info">
+        <div><small>Email</small><b><a href="mailto:amgreach1@gmail.com">amgreach1@gmail.com</a></b></div>
+        <div><small><el>Τηλέφωνο και WhatsApp</el><en>Phone and WhatsApp</en></small><b><a href="tel:+306985975270">+30 698 597 5270</a></b></div>
+        <div><small><el>Γραφείο</el><en>Office</en></small><b><el>Κηφισιά, Αθήνα</el><en>Kifisia, Athens</en></b></div>
+        <div><small><el>Ωράριο</el><en>Hours</en></small><b><el>Δευ–Παρ 9:00–18:00, γραμμή βλαβών 24/7</el><en>Mon–Fri 9:00–18:00, maintenance line 24/7</en></b></div>
+      </div>
+    </div>
+    <form id="f" novalidate>
+      <label><el>Ονοματεπώνυμο</el><en>Name</en><input id="f-name" name="name" autocomplete="name" required></label>
+      <label><el>Τηλέφωνο</el><en>Phone</en><input id="f-phone" name="phone" type="tel" autocomplete="tel"></label>
+      <label class="full">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+      <label><el>Τύπος ακινήτου</el><en>Property type</en><select id="f-type" name="type"><option data-el="Διαμέρισμα">Apartment</option><option data-el="Μονοκατοικία ή βίλα">House or villa</option><option data-el="Ολόκληρο κτίριο">Whole building</option><option data-el="Επαγγελματικός χώρος">Commercial space</option></select></label>
+      <label><el>Περιοχή</el><en>Area</en><select id="f-area" name="area"></select></label>
+      <label><el>Υπηρεσία</el><en>Service</en><select id="f-svc" name="svc"><option data-el="Διαχείριση ακινήτου (πλήρης)">Property management (full service)</option><option data-el="Διαχείριση ακινήτου (μόνο αγγελία και τιμές)">Property management (listing and pricing only)</option><option data-el="Υπηρεσίες ενοικίασης (μακροχρόνια)">Rental services (long-term tenant)</option><option data-el="Είμαι ενοικιαστής και ψάχνω σπίτι">I'm a tenant looking for a home</option><option data-el="Δεν ξέρω ακόμα: σύγκριση">Not sure yet: compare both</option></select></label>
+      <label><el>Υπνοδωμάτια</el><en>Bedrooms</en><input id="f-beds" name="beds" type="number" min="0" max="20" value="2"></label>
+      <label class="full"><el>Κάτι άλλο;</el><en>Anything else?</en><textarea id="f-msg" name="msg" data-ph-el="Αυτή τη στιγμή κενό, διαθέσιμο από τον Ιανουάριο…" placeholder="Currently empty, available from January…"></textarea></label>
+      <button class="btn sun" type="submit" style="grid-column:1/-1"><el>Ζητήστε εκτίμηση</el><en>Request my valuation</en></button>
+      <p class="sent" id="sent" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+footer{background:var(--deep);color:#c6d3e1;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center}
+footer b{color:#fff}
+footer nav a{color:#c6d3e1;padding:8px 10px}
+@media(max-width:860px){footer nav{display:flex}}
+</style>
+<footer class="band" style="padding-block:32px">
+  <div class="wrap">
+    <p><b>AMG Property Management</b><el> · Κηφισιά, Αθήνα · © 2026</el><en> · Kifisia, Athens · © 2026</en></p>
+    <nav aria-label="Apps"><a href="apps/#list"><el>Καταχωρήστε ακίνητο</el><en>List your property</en></a><a href="apps/#cleaners"><el>Εργασία ως καθαριστής</el><en>Work as a cleaner</en></a><a href="apps/#console"><el>Κονσόλα ιδιοκτήτη</el><en>Owner console</en></a></nav>
+    <nav aria-label="Footer"><a href="#services"><el>Υπηρεσίες</el><en>Services</en></a><a href="#pricing"><el>Τιμές</el><en>Pricing</en></a><a href="#faq"><el>Ερωτήσεις</el><en>FAQ</en></a><a href="#contact"><el>Επικοινωνία</el><en>Contact</en></a></nav>
+  </div>
+</footer>
+
+<script>
+{
+const L=(el,en)=>document.documentElement.lang==='en'?en:el;
+const applyLang=()=>{const g=document.documentElement.lang==='en';for(const o of document.querySelectorAll('option[data-el]')){if(!o.dataset.en)o.dataset.en=o.textContent;o.textContent=g?o.dataset.en:o.dataset.el}for(const t of document.querySelectorAll('[data-ph-el]')){if(!t.dataset.phEn)t.dataset.phEn=t.placeholder;t.placeholder=g?t.dataset.phEn:t.dataset.phEl}};
+document.getElementById('lang').addEventListener('click',()=>{const n=document.documentElement.lang==='en'?'el':'en';document.documentElement.lang=n;try{localStorage.setItem('amg-lang',n)}catch(e){}applyLang()});
+const ic={
+ key:'<circle cx="16" cy="24" r="9" fill="none" stroke="#123c69" stroke-width="3.5"/><path d="M25 24h16M35 24v7M41 24v5" stroke="#123c69" stroke-width="3.5" stroke-linecap="round"/><circle cx="16" cy="24" r="3" fill="#f2b632"/>',
+ coin:'<rect x="6" y="12" width="36" height="24" rx="4" fill="none" stroke="#123c69" stroke-width="3.5"/><circle cx="24" cy="24" r="6" fill="#f2b632"/>',
+ tool:'<path d="M30 8a9 9 0 0 0-8 12L8 34l6 6 14-14a9 9 0 0 0 12-8l-5 3-5-5z" fill="none" stroke="#123c69" stroke-width="3.5" stroke-linejoin="round"/><circle cx="12" cy="36" r="2.5" fill="#f2b632"/>',
+ sun:'<circle cx="24" cy="24" r="8" fill="#f2b632"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4" stroke="#123c69" stroke-width="3.5" stroke-linecap="round"/>',
+ doc:'<path d="M12 6h17l8 8v28H12z" fill="none" stroke="#123c69" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 24h12M18 31h12" stroke="#f2b632" stroke-width="3.5" stroke-linecap="round"/>',
+ bld:'<path d="M10 42V10h18v32M28 20h10v22" fill="none" stroke="#123c69" stroke-width="3.5" stroke-linejoin="round"/><path d="M16 17h6M16 25h6M16 33h6" stroke="#f2b632" stroke-width="3.5" stroke-linecap="round"/>'
+};
+const pm=[
+ ['sun','<el>Αγγελίες σε Airbnb και Booking.com</el><en>Airbnb and Booking.com listings</en>','<el>Φωτογραφίες, κείμενα αγγελίας και ένα κοινό ημερολόγιο, χωρίς διπλοκρατήσεις. Νέες αγγελίες ή ανάληψη των δικών σας.</el><en>Photos, listing copy and one shared calendar, so there are no double bookings. New listings or a takeover of yours.</en>'],
+ ['coin','<el>Τιμολόγηση και ημερολόγιο</el><en>Pricing and calendar</en>','<el>Τιμές που ακολουθούν την εποχή, τις εκδηλώσεις και τη ζήτηση, με μηνιαία αναφορά εσόδων.</el><en>Nightly rates that follow the season, events and demand, with a monthly revenue report.</en>'],
+ ['key','<el>Επισκέπτες και check-in</el><en>Guests and check-in</en>','<el>Οι AI Agents απαντούν στους επισκέπτες 24/7· η ομάδα μας φροντίζει κλειδιά, αυτόνομο check-in και κάθε επείγον.</el><en>AI Agents reply to guests 24/7; our team handles keys, self check-in and anything urgent.</en>'],
+ ['tool','<el>Καθαρισμός και λευκά είδη</el><en>Cleaning and linen</en>','<el>Επαγγελματικός καθαρισμός μετά από κάθε διαμονή, φρέσκα σεντόνια και πετσέτες, ανανέωση αναλωσίμων και φωτογραφική αναφορά.</el><en>Professional cleaning after every stay, fresh linen and towels, restocked essentials and a photo report.</en>'],
+ ['bld','<el>Συντήρηση</el><en>Maintenance</en>','<el>Έλεγχοι ανάμεσα στις διαμονές και αξιόπιστοι υδραυλικοί και ηλεκτρολόγοι για γρήγορες επισκευές.</el><en>Inspections between stays and vetted plumbers and electricians for quick repairs.</en>'],
+ ['doc','<el>Άδειες και συμμόρφωση</el><en>Licensing and compliance</en>','<el>Αριθμός Μητρώου Ακινήτων Βραχυχρόνιας Διαμονής (ΑΜΑ), τέλος διαμονής και αρχεία επισκεπτών σε τάξη.</el><en>Short-term rental registry (AMA) number, stay tax and guest records kept in order.</en>']
+];
+const rs=[
+ ['coin','<el>Εκτίμηση ενοικίου</el><en>Rent valuation</en>','<el>Ρεαλιστικό μηνιαίο μίσθωμα με βάση την περιοχή, το μέγεθος και τη ζήτηση.</el><en>A realistic monthly rent based on the area, size and current demand.</en>'],
+ ['sun','<el>Προβολή και επισκέψεις</el><en>Marketing and viewings</en>','<el>Φωτογραφίες, αγγελίες στα μεγάλα ελληνικά portals ακινήτων και συνοδευόμενες επισκέψεις.</el><en>Photos, listings on the main Greek property portals and accompanied viewings.</en>'],
+ ['key','<el>Έλεγχος ενοικιαστών</el><en>Tenant checks</en>','<el>Έλεγχος εισοδήματος, εργασίας και συστάσεων· εσείς επιλέγετε τον ενοικιαστή.</el><en>Income, employment and reference checks; you choose the tenant.</en>'],
+ ['doc','<el>Μισθωτήριο και δήλωση</el><en>Lease and registration</en>','<el>Σύνταξη, υπογραφή και δήλωση μισθωτηρίου στο TAXISnet, με διαχείριση εγγύησης.</el><en>Lease drafted, signed and registered on TAXISnet, with deposit handled.</en>'],
+ ['bld','<el>Καταγραφή παράδοσης</el><en>Move-in inventory</en>','<el>Φωτογραφική καταγραφή του ακινήτου και του εξοπλισμού με ημερομηνία κατά την παράδοση.</el><en>Dated photo inventory of the property and its contents at handover.</en>'],
+ ['tool','<el>Ψάχνετε σπίτι;</el><en>Looking for a home?</en>','<el>Πείτε μας τι χρειάζεστε και θα σας προτείνουμε κατάλληλα ακίνητα.</el><en>Tenants can tell us what they need and we\'ll match them with suitable properties.</en>']
+];
+const itm=a=>a.map(s=>`<div class="it"><svg viewBox="0 0 48 48" aria-hidden="true">${ic[s[0]]}</svg><div><h3>${s[1]}</h3><p>${s[2]}</p></div></div>`).join('');
+document.getElementById('pm').innerHTML=itm(pm);
+document.getElementById('rs').innerHTML=itm(rs);
+for(const b of document.querySelectorAll('[data-svc]'))b.addEventListener('click',()=>{document.getElementById('f-svc').selectedIndex=+b.dataset.svc});
+
+const steps=[['<el>Δωρεάν εκτίμηση</el><en>Free estimate</en>','<el>Επισκεπτόμαστε το ακίνητο και συγκρίνουμε έσοδα βραχυχρόνιας και μακροχρόνιας μίσθωσης.</el><en>We visit and compare short-term and long-term earnings for your property.</en>'],['<el>Έτοιμο για επισκέπτες</el><en>Get it guest-ready</en>','<el>Συμβουλές επίπλωσης, λευκά είδη, αναλώσιμα, εγγραφή ΑΜΑ και φωτογραφίες.</el><en>Furnishing advice, linen, essentials, AMA registration and photos.</en>'],['<el>Ενεργοποίηση</el><en>Go live</en>','<el>Δημοσίευση στο Airbnb και το Booking.com με έξυπνη τιμολόγηση.</el><en>Listings published on Airbnb and Booking.com with smart pricing.</en>'],['<el>Φιλοξενία κάθε διαμονής</el><en>Host every stay</en>','<el>Μηνύματα, check-in, καθαρισμός και κριτικές, όλα από εμάς.</el><en>Guest messages, check-in, cleaning and reviews handled for you.</en>'],['<el>Μηνιαία πληρωμή</el><en>Get paid monthly</en>','<el>Πληρωμή και κατάσταση κάθε μήνα, όλα ορατά στην πύλη.</el><en>Payout and statement each month, everything visible in the portal.</en>']];
+document.getElementById('route').innerHTML=steps.map((s,i)=>`<div class="stop"><i>${i+1}</i><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+
+const rows=[['Airbnb · Sophie M. · 12–16 Dec','<el>Επιβεβαιωμένη</el><en>Confirmed</en>','ok'],['Booking.com · Lukas B. · 18–21 Dec','<el>Επιβεβαιωμένη</el><en>Confirmed</en>','ok'],['<el>Καθαρισμός μετά την αναχώρηση, 16 Δεκ</el><en>Clean after checkout, 16 Dec</en>','<el>Προγραμματισμένος</el><en>Scheduled</en>','job'],['<el>Νέα καφετιέρα: €85</el><en>New coffee machine: €85</en>','<el>Θέλει έγκριση</el><en>Needs approval</en>','wait']];
+document.getElementById('rows').innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><em class="${r[2]}">${r[1]}</em></div>`).join('');
+
+const plans=[
+ ['<el>Διαχείριση: μόνο αγγελία</el><en>Property management: listing only</en>','12%','<el>επί των εσόδων κρατήσεων</el><en>of booking revenue</en>',['<el>Αγγελίες σε Airbnb και Booking.com</el><en>Airbnb and Booking.com listings</en>','<el>Δυναμική τιμολόγηση και ημερολόγιο</el><en>Dynamic pricing and calendar</en>','<el>Πύλη ιδιοκτήτη και μηνιαία αναφορά</el><en>Owner portal and monthly report</en>','<el>Εσείς αναλαμβάνετε επισκέπτες και καθαρισμό</el><en>You handle guests and cleaning</en>'],0],
+ ['<el>Διαχείριση: πλήρης υπηρεσία</el><en>Property management: full service</en>','20%','<el>επί των εσόδων κρατήσεων</el><en>of booking revenue</en>',['<el>Όλα όσα περιλαμβάνει η «μόνο αγγελία»</el><en>Everything in listing only</en>','<el>Επικοινωνία με επισκέπτες 24/7 με AI Agents</el><en>24/7 guest messaging with AI Agents</en>','<el>Check-in, κλειδιά και καθαρισμός μετά από κάθε διαμονή</el><en>Check-in, keys and cleaning after every stay</en>','<el>Επισκευές, αναλώσιμα και έλεγχοι</el><en>Repairs, restocking and inspections</en>','<el>ΑΜΑ και τέλος διαμονής</el><en>AMA registry and stay tax handled</en>'],1],
+ ['<el>Υπηρεσίες ενοικίασης</el><en>Rental services</en>','<el>Ένα μίσθωμα</el><en>One month\'s rent</en>','<el>εφάπαξ, με την υπογραφή</el><en>one-off, on signing</en>',['<el>Εκτίμηση ενοικίου και αγγελίες</el><en>Rent valuation and listings</en>','<el>Επισκέψεις και έλεγχος ενοικιαστών</el><en>Viewings and tenant checks</en>','<el>Μισθωτήριο και δήλωση στο TAXISnet</el><en>Lease and TAXISnet registration</en>','<el>Καταγραφή παράδοσης με φωτογραφίες</el><en>Move-in inventory with photos</en>'],0]
+];
+document.getElementById('plans').innerHTML=plans.map(p=>`<div class="plan${p[4]?' hot':''}">${p[4]?'<span class="tag"><el>Η πιο δημοφιλής</el><en>Most chosen</en></span>':''}<h3>${p[0]}</h3><div class="price">${p[1]} <small>${p[2]}</small></div><ul>${p[3].map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn ${p[4]?'':'sun'}" href="#contact"><el>Ζητήστε πρόταση</el><en>Get a proposal</en></a></div>`).join('');
+
+const areas=[['Κολωνάκι','Kolonaki'],['Κηφισιά','Kifisia'],['Εκάλη','Ekali'],['Νέα Ερυθραία','Nea Erythraia'],['Μαρούσι','Marousi'],['Μελίσσια','Melissia'],['Βριλήσσια','Vrilissia'],['Χαλάνδρι','Chalandri'],['Ψυχικό','Psychiko'],['Φιλοθέη','Filothei'],['Αγία Παρασκευή','Agia Paraskevi'],['Πεντέλη','Penteli'],['Διόνυσος','Dionysos']];
+document.getElementById('chips').innerHTML=areas.map((a,i)=>`<span class="${i<2?'main':''}"><el>${a[0]}</el><en>${a[1]}</en></span>`).join('');
+const MK=[['Κολωνάκι','Kolonaki',265,4.78,236,8.63,112],['Μαρούσι','Marousi',80,4.86,32,8.88,118],['Χαλάνδρι','Chalandri',39,4.88,22,9.15,115],['Αγία Παρασκευή','Agia Paraskevi',35,4.89,20,9.04,107],['Φιλοθέη','Filothei',22,4.83,19,9.03,121],['Κηφισιά','Kifisia',15,4.89,14,8.56,120],['Βριλήσσια','Vrilissia',11,4.89,2,9.0,114],['Νέα Ερυθραία','Nea Erythraia',5,4.81,8,8.64,100],['Ψυχικό','Psychiko',5,4.77,6,9.03,79],['Πεντέλη','Penteli',5,4.87,2,8.75,147]];
+document.getElementById('mkt').innerHTML=MK.map(r=>`<tr><td><el>${r[0]}</el><en>${r[1]}</en></td><td class="n">${r[2]}</td><td class="n">${r[3].toFixed(2)}</td><td class="n">${r[4]}</td><td class="n">${r[5].toFixed(1)}</td><td class="n">€${r[6]}</td></tr>`).join('');
+document.getElementById('f-area').innerHTML=areas.concat([['Άλλη','Other']]).map(a=>`<option data-el="${a[0]}">${a[1]}</option>`).join('');
+
+const qa=[
+ ['<el>Βραχυχρόνια ή μακροχρόνια μίσθωση για το ακίνητό μου;</el><en>Should my property be short-term or long-term?</en>','<el>Εξαρτάται από την τοποθεσία, το μέγεθος και το πόσο θέλετε να το χρησιμοποιείτε εσείς. Η δωρεάν εκτίμηση συγκρίνει τις δύο επιλογές για να αποφασίσετε.</el><en>It depends on location, size and how much you want to use it yourself. Our free estimate compares both options side by side so you can decide.</en>'],
+ ['<el>Χρειάζομαι άδεια για Airbnb ή Booking.com;</el><en>Do I need a licence to rent on Airbnb or Booking.com?</en>','<el>Η βραχυχρόνια μίσθωση στην Ελλάδα απαιτεί αριθμό ΑΜΑ σε κάθε αγγελία, καθώς και κανόνες ασφάλειας και φορολογίας. Αναλαμβάνουμε την εγγραφή και την ενημέρωση των αρχείων.</el><en>Short-term rentals in Greece need a registry (AMA) number shown on every listing, along with other rules on safety and taxes. We arrange the registration and keep the records up to date.</en>'],
+ ['<el>Μπορώ να χρησιμοποιώ κι εγώ το ακίνητο;</el><en>Can I keep using the property myself?</en>','<el>Ναι. Κλείνετε ημερομηνίες στην πύλη και μπλοκάρονται αμέσως και στις δύο πλατφόρμες.</el><en>Yes. Block any dates in the portal and they close on both platforms at once.</en>'],
+ ['<el>Έχω ήδη αγγελία. Μπορείτε να την αναλάβετε;</el><en>I already have a listing. Can you take it over?</en>','<el>Ναι. Διαχειριζόμαστε τις υπάρχουσες αγγελίες σας σε Airbnb και Booking.com, κρατώντας τις κριτικές σας, ή δημιουργούμε νέες.</el><en>Yes. We can manage your existing Airbnb and Booking.com listings, keeping your reviews, or create new ones.</en>'],
+ ['<el>Πώς λειτουργούν οι υπηρεσίες ενοικίασης;</el><en>How do your rental services work?</en>','<el>Εκτιμούμε το μίσθωμα, προβάλλουμε το ακίνητο, κάνουμε τις επισκέψεις και ελέγχουμε τους υποψηφίους. Εσείς επιλέγετε ενοικιαστή και εμείς ετοιμάζουμε και δηλώνουμε το μισθωτήριο στο TAXISnet. Η αμοιβή καταβάλλεται μόνο με την υπογραφή.</el><en>We value the rent, market the property, run viewings and check applicants. You choose the tenant, and we prepare the lease and register it on TAXISnet. The fee is due only on signing.</en>'],
+ ['<el>Τι κάνουν οι AI Agents;</el><en>What do the AI Agents do?</en>','<el>Απαντούν σε συνηθισμένες ερωτήσεις, στέλνουν οδηγίες check-in και καταγράφουν προβλήματα με φωτογραφίες. Ό,τι αφορά χρήματα, ζημιές ή διαφορές πηγαίνει σε άνθρωπο της ομάδας μας.</el><en>They answer routine guest questions, send check-in details and log issues with photos. Anything about money, damage or a dispute goes to a person on our team.</en>']
+];
+document.getElementById('qa').innerHTML=qa.map((q,i)=>`<details${i?'':' open'}><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+
+const f=document.getElementById('f'),sent=document.getElementById('sent');
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=document.getElementById('f-name'),m=document.getElementById('f-email');
+  if(!n.value.trim()||!/^\S+@\S+\.\S+$/.test(m.value)){sent.textContent=L('Συμπληρώστε όνομα και έγκυρο email.','Please add your name and a valid email.');sent.style.background='#fdecc8';sent.style.color='#7a4a00';sent.classList.add('on');return}
+  sent.textContent=L('Ευχαριστούμε, '+n.value.trim()+'. Θα σας απαντήσουμε εντός μίας εργάσιμης. Για άμεση επικοινωνία: 698 597 5270.','Thanks, '+n.value.trim()+'. We will reply within one working day. For a quick answer call 698 597 5270.');
+  sent.style.background='';sent.style.color='';sent.classList.add('on');
+});
+
+/* hero scene */
+const s=document.getElementById('scene');
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let g='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123c69"/><stop offset="1" stop-color="#2a6aa3"/></linearGradient><linearGradient id="wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e3d8"/></linearGradient><linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b6f9e"/><stop offset="1" stop-color="#2f5f8b"/></linearGradient></defs>';
+g+='<rect width="1400" height="420" fill="url(#sky)"/>';
+g+='<circle cx="1180" cy="90" r="46" fill="#f2b632"/><circle cx="1180" cy="90" r="70" fill="#f2b632" opacity=".15"/>';
+g+='<path d="M0 260 C200 200 380 230 560 205 S900 170 1080 210 1300 200 1400 215 V420 H0z" fill="url(#hill)"/>';
+for(let i=0;i<26;i++){const x=i*58+rnd()*20,h=30+rnd()*50;g+=`<rect x="${x}" y="${300-h}" width="${40+rnd()*20}" height="${h+120}" fill="#5a88b3" opacity="${.35+rnd()*.25}"/>`}
+const bx=470,bw=520,fl=5,fh=56,by=400-fl*fh-24;
+g+=`<rect x="${bx+14}" y="${by+14}" width="${bw}" height="${fl*fh+24}" fill="#0c2a4a" opacity=".35"/>`;
+g+=`<rect x="${bx}" y="${by}" width="${bw}" height="${fl*fh+30}" fill="url(#wall)"/>`;
+g+=`<rect x="${bx-12}" y="${by-10}" width="${bw+24}" height="12" fill="#d8d0c2"/>`;
+for(let f2=0;f2<fl;f2++){
+  const y=by+14+f2*fh;
+  for(let w=0;w<5;w++){
+    const x=bx+26+w*98,lit=rnd()<.35;
+    g+=`<rect x="${x}" y="${y}" width="70" height="38" rx="2" fill="${lit?'#ffd877':'#1d4c7c'}"/>`;
+    g+=`<rect x="${x-10}" y="${y}" width="10" height="38" fill="#123c69"/><rect x="${x+70}" y="${y}" width="10" height="38" fill="#123c69"/>`;
+  }
+  g+=`<rect x="${bx-8}" y="${y+40}" width="${bw+16}" height="6" fill="#cfc6b6"/>`;
+  g+=`<rect x="${bx-8}" y="${y+28}" width="${bw+16}" height="2" fill="#123c69" opacity=".5"/>`;
+  for(let k=0;k<26;k++)g+=`<rect x="${bx-6+k*20.6}" y="${y+28}" width="2" height="12" fill="#123c69" opacity=".5"/>`;
+}
+g+=`<rect x="${bx+bw/2-34}" y="${400-70}" width="68" height="70" fill="#123c69"/><rect x="${bx+bw/2-26}" y="${400-62}" width="52" height="40" fill="#ffd877" opacity=".85"/>`;
+g+=`<rect x="${bx+bw/2+44}" y="${400-56}" width="46" height="18" rx="2" fill="#f2b632"/><text x="${bx+bw/2+67}" y="${400-43}" font-size="11" font-weight="800" text-anchor="middle" fill="#0c2a4a" font-family="Commissioner,sans-serif">AMG</text>`;
+const tree=(x,sc)=>{let t=`<g transform="translate(${x} 400) scale(${sc})"><path d="M-6 0 C-4 -40 -10 -70 0 -100 C8 -70 4 -40 8 0z" fill="#5b4632"/>`;for(let i=0;i<9;i++){const a=rnd()*Math.PI,r=40+rnd()*30;t+=`<ellipse cx="${Math.cos(a)*r*1.3}" cy="${-110-Math.sin(a)*r}" rx="${34+rnd()*16}" ry="${22+rnd()*10}" fill="${i%2?'#6f8a5a':'#8aa271'}" opacity=".95"/>`}return t+'</g>'};
+g+=tree(330,1)+tree(1110,.85)+tree(160,.6);
+g+='<rect x="0" y="398" width="1400" height="22" fill="#0c2a4a"/>';
+for(let i=0;i<5;i++){const x=1020+i*36;g+=`<rect x="${x}" y="370" width="22" height="28" rx="3" fill="#b5532f"/><circle cx="${x+11}" cy="362" r="14" fill="#7aa063"/>`}
+s.innerHTML=g;
+applyLang();
+}
+</script>
+</body>
+</html>
