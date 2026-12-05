@@ -297,10 +297,20 @@ nav a:hover{background:rgba(255,255,255,.1);opacity:1}
 .rtitle{font-size:24px;font-weight:800;margin:4px 0 14px}
 .check{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
 .check h3{font-size:22px;font-weight:800;margin-bottom:6px}
-.ckform{background:none;border:0;padding:0;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.8fr) auto;gap:12px;align-items:end;margin-top:14px}
+.ckform{background:none;border:0;padding:0;border-radius:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-top:14px}
 .ckform label{display:grid;gap:6px;font-weight:500;font-size:14px}
 .ckform select,.ckform input{font:inherit;font-size:16px;min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+.ckname{grid-column:1/-1}
 .ckout{display:grid;gap:12px;margin-top:16px}
+.amg{border:2px solid var(--blue);border-radius:16px;padding:18px;display:grid;gap:14px}
+.amghead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.amghead h4{margin:0;font-size:20px;font-weight:800}
+.amghead small{display:block;color:var(--mut);font-size:14px}
+.score{display:flex;align-items:baseline;gap:6px}
+.score b{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.score span{font-weight:600}
+.recs{margin:0;padding-left:20px;display:grid;gap:4px}
+.ckcopy{justify-self:start}
 .ckrow{display:grid;grid-template-columns:10em minmax(0,1fr);gap:4px 14px;align-items:center;font-size:15px}
 .ckrow span{grid-column:2}
 .ckbar{height:14px;background:var(--marble);border-radius:7px;overflow:hidden}
@@ -319,11 +329,14 @@ nav a:hover{background:rgba(255,255,255,.1);opacity:1}
     <div id="rours"></div>
     <div class="check" id="check">
       <h3><el>Αξιολογήστε ένα ακίνητο</el><en>Check a property's rating</en></h3>
-      <p class="note"><el>Γράψτε τη βαθμολογία ενός καταλύματος και δείτε πού βρίσκεται στην περιοχή του, στον τομέα και σε όλη την Αττική.</el><en>Enter a listing's rating to see where it stands in its area, its sector and all of Attica.</en></p>
+      <p class="note"><el>Γράψτε το όνομα και τη βαθμολογία ενός ακινήτου και πάρτε την αξιολόγηση της AMG: σκορ, θέση στην περιοχή, στον τομέα και σε όλη την Αττική, και προτάσεις βελτίωσης.</el><en>Enter a property's name and rating to get AMG's assessment: a score, its position in the area, the sector and all of Attica, and recommendations.</en></p>
       <form id="ckform" class="ckform">
+        <label class="ckname"><el>Όνομα ακινήτου</el><en>Property name</en><input id="ck-name" autocomplete="off" data-ph-el="π.χ. Διαμέρισμα Γλυφάδα Sea View" placeholder="e.g. Glyfada Sea View Apartment"></label>
         <label><el>Πλατφόρμα</el><en>Platform</en><select id="ck-plat"><option value="bk">Booking.com (/10)</option><option value="ab">Airbnb (/5)</option></select></label>
         <label><el>Περιοχή</el><en>Area</en><select id="ck-area"></select></label>
         <label><el>Βαθμολογία</el><en>Rating</en><input id="ck-r" inputmode="decimal" placeholder="8,7" autocomplete="off"></label>
+        <label><el>Κριτικές (προαιρετικό)</el><en>Reviews (optional)</en><input id="ck-v" inputmode="numeric" placeholder="35" autocomplete="off"></label>
+        <label><el>Τιμή/βράδυ € (προαιρετικό)</el><en>Price/night € (optional)</en><input id="ck-p" inputmode="numeric" placeholder="95" autocomplete="off"></label>
         <button class="btn sun" type="submit"><el>Αξιολόγηση</el><en>Check</en></button>
       </form>
       <div id="ck-out" class="ckout" aria-live="polite"></div>
@@ -512,15 +525,33 @@ function pct(arr,x){if(!arr.length)return null;const below=arr.filter(v=>v<x).le
 function runCheck(e){
   if(e)e.preventDefault();
   const plat=document.getElementById('ck-plat').value,a=document.getElementById('ck-area').value,x=parseFloat(String(document.getElementById('ck-r').value).replace(',','.'));
+  const nm=document.getElementById('ck-name').value.trim()||(isEn()?'Your property':'Το ακίνητό σας');
+  const rv=parseInt(document.getElementById('ck-v').value,10),pr=parseFloat(String(document.getElementById('ck-p').value).replace(',','.'));
   const out=document.getElementById('ck-out');const mx=plat==='bk'?10:5;
   if(!(x>0&&x<=mx)){out.innerHTML=`<p class="rempty">${LL(`Γράψτε βαθμολογία από 1 έως ${mx}.`,`Enter a rating from 1 to ${mx}.`)}</p>`;return}
   const sec=MD[a].s,secN=SEC.find(s=>s[0]===sec);
-  const scopes=[[[a],esc2(AN(a))],[areasOf(sec),LL(secN[1],secN[2])],[areasOf('A'),LL('Όλη η Αττική','All Attica')]];
-  out.innerHTML=scopes.map(([names,label])=>{const st=stats(names,plat);if(!st)return `<div class="ckrow"><b>${label}</b><span class="rempty">${LL('Δεν υπάρχουν αρκετά στοιχεία.','Not enough data.')}</span></div>`;const r=pct(st.r,x);
+  const scopes=[[[a],esc2(AN(a)),.5],[areasOf(sec),LL(secN[1],secN[2]),.3],[areasOf('A'),LL('Όλη η Αττική','All Attica'),.2]];
+  let wsum=0,wt=0;const rows=[];const st0=stats([a],plat);
+  for(const [names,label,w] of scopes){const st=stats(names,plat);if(!st){rows.push(`<div class="ckrow"><b>${label}</b><span class="rempty">${LL('Δεν υπάρχουν αρκετά στοιχεία.','Not enough data.')}</span></div>`);continue}const r=pct(st.r,x);wsum+=r.p*w;wt+=w;
     const tier=r.p>=90?LL('Κορυφαίο 10%','Top 10%'):r.p>=75?LL('Κορυφαίο 25%','Top 25%'):r.p>=50?LL('Πάνω από τη μέση','Above the middle'):r.p>=25?LL('Κάτω από τη μέση','Below the middle'):LL('Τελευταίο 25%','Bottom 25%');
-    const need=r.p<75?`${LL('Για το πρώτο 25% χρειάζεται','Top 25% needs')} ${plat==='ab'?st.top25.toFixed(2):st.top25.toFixed(1)}`:'';
-    return `<div class="ckrow"><b>${label}</b><div class="ckbar"><i style="width:${r.p}%"></i></div><span><b>${r.p}%</b> · ${LL('θέση περίπου','about rank')} ${r.rank} ${LL('από','of')} ${r.n} · ${tier}${need?' · '+need:''}</span></div>`}).join('')+`<p class="note">${LL('Το ποσοστό δείχνει πόσα καταλύματα με βαθμολογία έχουν χαμηλότερη βαθμολογία από αυτή που γράψατε.','The percentage is the share of rated listings with a lower rating than the one you entered.')}</p>`;
+    rows.push(`<div class="ckrow"><b>${label}</b><div class="ckbar"><i style="width:${r.p}%"></i></div><span><b>${r.p}%</b> · ${LL('θέση περίπου','about rank')} ${r.rank} ${LL('από','of')} ${r.n} · ${tier}</span></div>`)}
+  const sc=wt?Math.round(wsum/wt):0;
+  const grade=sc>=85?LL('Εξαιρετικό','Excellent'):sc>=70?LL('Πολύ καλό','Very good'):sc>=50?LL('Καλό','Good'):sc>=30?LL('Μέτριο','Fair'):LL('Χρειάζεται βελτίωση','Needs work');
+  const f=v=>plat==='ab'?v.toFixed(2):v.toFixed(1);const recs=[];
+  if(st0){const r0=pct(st0.r,x);
+    if(r0.p<75)recs.push(LL(`Ανεβάστε τη βαθμολογία στο ${f(st0.top25)} για να μπείτε στο πρώτο 25% της περιοχής (${f(st0.top10)} για το πρώτο 10%).`,`Raise the rating to ${f(st0.top25)} to reach the area's top 25% (${f(st0.top10)} for the top 10%).`));
+    else recs.push(LL('Η βαθμολογία είναι ήδη στο πρώτο 25% της περιοχής: προβάλετέ την στην αγγελία και στην τιμολόγηση.','The rating is already in the area\'s top 25%: feature it in the listing and in pricing.'));
+    if(rv>=0&&st0.rev!=null){if(rv<st0.rev)recs.push(LL(`Οι κριτικές (${rv}) είναι λιγότερες από τη διάμεση της περιοχής (${Math.round(st0.rev)}): ζητήστε κριτική μετά από κάθε διαμονή.`,`Reviews (${rv}) are below the area median (${Math.round(st0.rev)}): ask for a review after every stay.`));else recs.push(LL(`Οι κριτικές (${rv}) ξεπερνούν τη διάμεση της περιοχής (${Math.round(st0.rev)}).`,`Reviews (${rv}) are above the area median (${Math.round(st0.rev)}).`))}
+    if(pr>0&&st0.pm){const m=st0.pm/2,d=Math.round((pr/m-1)*100);if(d<=-15)recs.push(LL(`Η τιμή (€${Math.round(pr)}) είναι ${-d}% κάτω από την τυπική της περιοχής (≈€${Math.round(m)}): ${r0.p>=50?'υπάρχει περιθώριο αύξησης.':'πρώτα βελτιώστε βαθμολογία και κριτικές, μετά την τιμή.'}`,`The price (€${Math.round(pr)}) is ${-d}% below the area's typical (≈€${Math.round(m)}): ${r0.p>=50?'there is room to raise it.':'improve rating and reviews first, then price.'}`));else if(d>=15)recs.push(LL(`Η τιμή (€${Math.round(pr)}) είναι ${d}% πάνω από την τυπική της περιοχής (≈€${Math.round(m)}): ${r0.p>=75?'δικαιολογείται από τη βαθμολογία.':'μπορεί να κοστίζει σε πληρότητα.'}`,`The price (€${Math.round(pr)}) is ${d}% above the area's typical (≈€${Math.round(m)}): ${r0.p>=75?'justified by the rating.':'it may cost occupancy.'}`));else recs.push(LL(`Η τιμή (€${Math.round(pr)}) είναι κοντά στην τυπική της περιοχής (≈€${Math.round(m)}).`,`The price (€${Math.round(pr)}) is close to the area's typical (≈€${Math.round(m)}).`))}}
+  const today=new Date().toLocaleDateString(isEn()?'en-GB':'el-GR',{day:'numeric',month:'long',year:'numeric'});
+  out.innerHTML=`<div class="amg" id="amgrep"><div class="amghead"><div><small>${LL('Αξιολόγηση AMG','AMG assessment')} · ${today}</small><h4>${esc2(nm)}</h4><small>${esc2(AN(a))} · ${plat==='bk'?'Booking.com':'Airbnb'} · ${f(x)}/${mx}${rv>=0?' · '+rv+' '+LL('κριτικές','reviews'):''}</small></div><div class="score"><b>${sc}</b><span>/100 · ${grade}</span></div></div>
+  ${rows.join('')}
+  ${recs.length?`<div><b>${LL('Προτάσεις AMG','AMG recommendations')}</b><ul class="recs">${recs.map(r=>`<li>${r}</li>`).join('')}</ul></div>`:''}
+  <p class="note">${LL('Σκορ AMG: σταθμισμένη θέση στην περιοχή (50%), στον τομέα (30%) και σε όλη την Αττική (20%). Βασίζεται σε δημόσια στοιχεία Airbnb και Booking.com, 5–6 Δεκεμβρίου 2026.','AMG score: weighted position in the area (50%), sector (30%) and all of Attica (20%). Based on public Airbnb and Booking.com data, 5–6 December 2026.')}</p>
+  <button type="button" class="btn ghost ckcopy" id="ckcopy">${LL('Αντιγραφή αξιολόγησης','Copy assessment')}</button></div>`;
 }
+document.getElementById('ck-out').addEventListener('click',e=>{if(e.target.closest('#ckcopy')){const el=document.getElementById('amgrep').cloneNode(true);el.querySelectorAll(isEn()?'el,button':'en,button').forEach(n=>n.remove());const txt=el.innerText.replace(/\n{2,}/g,'\n').trim();navigator.clipboard.writeText(txt).then(()=>{e.target.closest('#ckcopy').innerHTML=LL('Αντιγράφηκε','Copied')}).catch(()=>{})}});
+
 document.getElementById('stabs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b){curSec=b.dataset.sec;curA='*';renderRep()}});
 document.getElementById('achips').addEventListener('click',e=>{const b=e.target.closest('[data-area]');if(b){curA=b.dataset.area;renderRep()}});
 document.getElementById('ckform').addEventListener('submit',runCheck);
