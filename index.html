@@ -49,7 +49,7 @@ nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;opacity:.9}
 nav a:hover{background:rgba(255,255,255,.1);opacity:1}
 .top .btn{min-height:42px;padding:0 18px}
-@media(max-width:1180px){header nav{display:none}}
+@media(max-width:1300px){header nav{display:none}}
 </style>
 <header class="top">
   <div class="wrap">
@@ -58,7 +58,7 @@ nav a:hover{background:rgba(255,255,255,.1);opacity:1}
       <span>AMG<small><el>Διαχείριση Ακινήτων</el><en>Property Management</en></small></span>
     </a>
     <nav aria-label="Main">
-      <a href="#services"><el>Υπηρεσίες</el><en>Services</en></a><a href="#how"><el>Πώς δουλεύουμε</el><en>How it works</en></a><a href="#portal"><el>Πύλη ιδιοκτήτη</el><en>Owner portal</en></a><a href="#pricing"><el>Τιμές</el><en>Pricing</en></a><a href="#areas"><el>Περιοχές</el><en>Areas</en></a><a href="#faq"><el>Ερωτήσεις</el><en>FAQ</en></a>
+      <a href="#services"><el>Υπηρεσίες</el><en>Services</en></a><a href="#how"><el>Πώς δουλεύουμε</el><en>How it works</en></a><a href="#portal"><el>Πύλη ιδιοκτήτη</el><en>Owner portal</en></a><a href="#pricing"><el>Τιμές</el><en>Pricing</en></a><a href="#areas"><el>Περιοχές</el><en>Areas</en></a><a href="#reports"><el>Αναφορές</el><en>Reports</en></a><a href="#faq"><el>Ερωτήσεις</el><en>FAQ</en></a>
     </nav>
     <button class="lang" id="lang" type="button" aria-label="Language / Γλώσσα"><el>EN</el><en>ΕΛ</en></button>
     <a class="btn sun" href="#contact"><el>Δωρεάν εκτίμηση</el><en>Free estimate</en></a>
@@ -260,6 +260,44 @@ nav a:hover{background:rgba(255,255,255,.1);opacity:1}
   </div>
 </section>
 
+
+<style>
+.rep{background:var(--marble)}
+.rep .lede{margin-bottom:18px}
+.achips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.achips button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--blue);background:transparent;color:var(--ink);font:500 15px Commissioner,sans-serif;cursor:pointer}
+.achips button[aria-pressed=true]{background:var(--blue);color:#fff}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:14px;align-content:start}
+.rcard h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rcard h3 span{font-size:14px;font-weight:500;color:var(--mut)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:10px}
+.kv div{background:var(--marble);border-radius:10px;padding:10px 12px}
+.kv b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv small{font-size:13px;color:var(--mut)}
+.dist{display:grid;gap:6px}
+.dist div{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px}
+.dist i{display:block;height:12px;border-radius:6px;background:var(--blue)}
+.dist span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pband{position:relative;height:34px;margin-top:4px}
+.pband .ln{position:absolute;left:0;right:0;top:15px;height:4px;background:var(--line);border-radius:2px}
+.pband .iq{position:absolute;top:9px;height:16px;background:var(--sun);border-radius:8px}
+.pband .md{position:absolute;top:4px;width:4px;height:26px;background:var(--ink);border-radius:2px}
+.bandl{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ours{background:var(--sun);color:#111a24;border-radius:14px;padding:14px 16px;margin-top:20px;font-size:15px}
+.rempty{color:var(--mut)}
+@media(max-width:860px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band rep" id="reports">
+  <div class="wrap">
+    <h2><el>Αναφορές αγοράς ανά περιοχή</el><en>Market reports by area</en></h2>
+    <p class="lede"><el>Τι βαθμολογίες και τιμές έχουν τα καταλύματα σε κάθε περιοχή, και τι χρειάζεται για να βρεθεί ένα ακίνητο στην κορυφή. Στοιχεία από δημόσιες αναζητήσεις στο Airbnb και το Booking.com, 5 Δεκεμβρίου 2026· τιμές για 2 βράδια, 15–17 Ιανουαρίου 2027.</el><en>What ratings and prices listings achieve in each area, and what it takes to reach the top. From public Airbnb and Booking.com searches on 5 December 2026; prices for 2 nights, 15–17 January 2027.</en></p>
+    <div class="achips" id="achips" role="group" aria-label="Area"></div>
+    <div class="rgrid" id="rgrid"></div>
+    <div id="rours"></div>
+  </div>
+</section>
+
 <style>
 .faq{background:var(--marble)}
 .faq .wrap{max-width:860px}
@@ -386,6 +424,37 @@ const areas=[['Κολωνάκι','Kolonaki'],['Κηφισιά','Kifisia'],['Εκ
 document.getElementById('chips').innerHTML=areas.map((a,i)=>`<span class="${i<2?'main':''}"><el>${a[0]}</el><en>${a[1]}</en></span>`).join('');
 const MK=[['Κολωνάκι','Kolonaki',265,4.78,236,8.63,112],['Μαρούσι','Marousi',80,4.86,32,8.88,118],['Χαλάνδρι','Chalandri',39,4.88,22,9.15,115],['Αγία Παρασκευή','Agia Paraskevi',35,4.89,20,9.04,107],['Φιλοθέη','Filothei',22,4.83,19,9.03,121],['Κηφισιά','Kifisia',15,4.89,14,8.56,120],['Βριλήσσια','Vrilissia',11,4.89,2,9.0,114],['Νέα Ερυθραία','Nea Erythraia',5,4.81,8,8.64,100],['Ψυχικό','Psychiko',5,4.77,6,9.03,79],['Πεντέλη','Penteli',5,4.87,2,8.75,147]];
 document.getElementById('mkt').innerHTML=MK.map(r=>`<tr><td><el>${r[0]}</el><en>${r[1]}</en></td><td class="n">${r[2]}</td><td class="n">${r[3].toFixed(2)}</td><td class="n">${r[4]}</td><td class="n">${r[5].toFixed(1)}</td><td class="n">€${r[6]}</td></tr>`).join('');
+
+const AR={"Kolonaki":{"ab":{"n":265,"avg":4.78,"med":4.86,"top10":5.0,"top25":4.95,"dist":[67,40,52,67,39],"p25":155,"pm":182,"p75":222,"rev":122,"beds":{"1":33,"2":3,"?":229},"fav":32,"hotel":null},"bk":{"n":236,"avg":8.63,"med":8.9,"top10":9.55,"top25":9.3,"dist":[44,67,49,35,41],"p25":189,"pm":266,"p75":349,"rev":36,"beds":{"3+":23,"2":53,"1":125,"?":35},"fav":null,"hotel":6}},"Marousi":{"ab":{"n":80,"avg":4.86,"med":4.89,"top10":5.0,"top25":4.95,"dist":[22,16,26,12,4],"p25":230,"pm":252,"p75":279,"rev":33,"beds":{"2":28,"1":19,"3+":2,"?":31},"fav":32,"hotel":null},"bk":{"n":32,"avg":8.88,"med":8.9,"top10":9.59,"top25":9.3,"dist":[5,10,10,5,2],"p25":204,"pm":218,"p75":238,"rev":54,"beds":{"1":14,"2":13,"?":5},"fav":null,"hotel":9}},"Chalandri":{"ab":{"n":39,"avg":4.88,"med":4.93,"top10":5.0,"top25":4.99,"dist":[15,11,3,8,2],"p25":200,"pm":227,"p75":281,"rev":62,"beds":{"1":12,"2":7,"?":19,"3+":1},"fav":21,"hotel":null},"bk":{"n":22,"avg":9.15,"med":9.45,"top10":9.7,"top25":9.67,"dist":[11,4,4,2,1],"p25":200,"pm":234,"p75":293,"rev":38,"beds":{"1":9,"?":4,"2":8,"3+":1},"fav":null,"hotel":9}},"Agia Paraskevi":{"ab":{"n":35,"avg":4.89,"med":4.92,"top10":5.0,"top25":5.0,"dist":[13,9,8,4,1],"p25":190,"pm":210,"p75":243,"rev":48,"beds":{"1":16,"2":4,"3+":2,"?":13},"fav":34,"hotel":null},"bk":{"n":20,"avg":9.04,"med":9.35,"top10":9.7,"top25":9.53,"dist":[7,7,1,3,2],"p25":160,"pm":219,"p75":255,"rev":38,"beds":{"1":12,"2":5,"3+":2,"?":1},"fav":null,"hotel":5}},"Filothei":{"ab":{"n":22,"avg":4.83,"med":4.83,"top10":5.0,"top25":4.89,"dist":[5,0,9,8,0],"p25":206,"pm":244,"p75":273,"rev":37,"beds":{"1":8,"?":9,"3+":1,"2":4},"fav":14,"hotel":null},"bk":{"n":19,"avg":9.03,"med":9.1,"top10":9.9,"top25":9.5,"dist":[6,6,5,1,1],"p25":194,"pm":238,"p75":294,"rev":89,"beds":{"1":10,"3+":1,"?":5,"2":3},"fav":null,"hotel":21}},"Kifisia":{"ab":{"n":15,"avg":4.89,"med":4.96,"top10":5.0,"top25":5.0,"dist":[9,0,3,2,1],"p25":156,"pm":213,"p75":268,"rev":34,"beds":{"1":7,"2":1,"?":7},"fav":47,"hotel":null},"bk":{"n":14,"avg":8.56,"med":8.7,"top10":9.44,"top25":9.12,"dist":[2,2,5,3,2],"p25":239,"pm":267,"p75":316,"rev":352,"beds":{"2":1,"?":11,"1":2},"fav":null,"hotel":57}},"Vrilissia":{"ab":{"n":11,"avg":4.89,"med":4.93,"top10":5.0,"top25":4.97,"dist":[5,1,3,1,1],"p25":176,"pm":222,"p75":260,"rev":24,"beds":{"2":3,"?":5,"1":3},"fav":18,"hotel":null},"bk":{"n":2,"avg":9.0,"med":9.0,"top10":9.64,"top25":9.4,"dist":[1,0,0,1,0],"p25":190,"pm":232,"p75":273,"rev":35,"beds":{"2":1,"1":1},"fav":null,"hotel":0}},"Nea Erythraia":{"ab":{"n":5,"avg":4.81,"med":4.9,"top10":4.93,"top25":4.91,"dist":[0,3,1,0,1],"p25":177,"pm":220,"p75":291,"rev":58,"beds":{"3+":1,"2":1,"?":2,"1":1},"fav":60,"hotel":null},"bk":{"n":8,"avg":8.64,"med":8.5,"top10":9.52,"top25":8.95,"dist":[1,1,2,4,0],"p25":142,"pm":178,"p75":265,"rev":112,"beds":{"1":3,"2":2,"?":2,"3+":1},"fav":null,"hotel":25}},"Psychiko":{"ab":{"n":5,"avg":4.77,"med":4.88,"top10":4.97,"top25":4.92,"dist":[1,1,1,1,1],"p25":125,"pm":150,"p75":174,"rev":46,"beds":{"?":3,"1":2},"fav":0,"hotel":null},"bk":{"n":6,"avg":9.03,"med":8.95,"top10":9.75,"top25":9.52,"dist":[2,1,2,1,0],"p25":162,"pm":166,"p75":216,"rev":80,"beds":{"2":2,"1":4},"fav":null,"hotel":0}},"Penteli":{"ab":{"n":5,"avg":4.87,"med":4.85,"top10":4.96,"top25":4.89,"dist":[1,0,3,1,0],"p25":168,"pm":180,"p75":222,"rev":29,"beds":{"?":2,"1":2,"2":1},"fav":20,"hotel":null},"bk":{"n":2,"avg":8.75,"med":8.75,"top10":9.35,"top25":9.12,"dist":[1,0,0,1,0],"p25":358,"pm":408,"p75":458,"rev":75,"beds":{"3+":1,"2":1},"fav":null,"hotel":0}},"Melissia":{"ab":{"n":1,"avg":4.97,"med":4.97,"top10":4.97,"top25":4.97,"dist":[1,0,0,0,0],"p25":null,"pm":null,"p75":null,"rev":null,"beds":{"?":1},"fav":100,"hotel":null},"bk":{"n":2,"avg":9.8,"med":9.8,"top10":9.88,"top25":9.85,"dist":[2,0,0,0,0],"p25":319,"pm":400,"p75":482,"rev":36,"beds":{"3+":1,"2":1},"fav":null,"hotel":0}},"Ekali":{"ab":null,"bk":{"n":1,"avg":7.9,"med":7.9,"top10":7.9,"top25":7.9,"dist":[0,0,0,0,1],"p25":104,"pm":104,"p75":104,"rev":502,"beds":{"?":1},"fav":null,"hotel":100}},"Dionysos":{"ab":null,"bk":null}};
+const ARN=[['Κολωνάκι','Kolonaki'],['Μαρούσι','Marousi'],['Χαλάνδρι','Chalandri'],['Αγία Παρασκευή','Agia Paraskevi'],['Φιλοθέη','Filothei'],['Κηφισιά','Kifisia'],['Βριλήσσια','Vrilissia'],['Νέα Ερυθραία','Nea Erythraia'],['Ψυχικό','Psychiko'],['Πεντέλη','Penteli'],['Μελίσσια','Melissia'],['Εκάλη','Ekali'],['Διόνυσος','Dionysos']];
+let curA='Kolonaki';
+const LL=(el,en)=>`<el>${el}</el><en>${en}</en>`;
+const eu=n=>n==null?'–':'€'+n;
+function repCard(r,key){
+  const name=key==='ab'?'Airbnb':'Booking.com',mx=key==='ab'?'/5':'/10',fx=x=>key==='ab'?x.toFixed(2):x.toFixed(1);
+  if(!r)return `<div class="rcard"><h3>${name}</h3><p class="rempty">${LL('Δεν βρέθηκαν καταλύματα με βαθμολογία σε αυτή την περιοχή.','No rated listings found in this area.')}</p></div>`;
+  const lab=key==='ab'?['4,95–5','4,90–4,94','4,80–4,89','4,60–4,79','< 4,60']:['9,5–10','9,0–9,4','8,5–8,9','8,0–8,4','< 8,0'];
+  const mxd=Math.max(...r.dist,1);
+  let band='';
+  if(r.pm){const lo=r.p25||r.pm,hi=r.p75||r.pm,a=lo*0.6,b=hi*1.3,pos=x=>(x-a)/(b-a)*100;
+    band=`<div><p class="note">${LL('Τιμή για 2 βράδια: μεσαίο 50% και διάμεση','Price for 2 nights: middle 50% and median')}</p><div class="pband"><div class="ln"></div><div class="iq" style="left:${pos(lo).toFixed(1)}%;width:${(pos(hi)-pos(lo)).toFixed(1)}%"></div><div class="md" style="left:calc(${pos(r.pm).toFixed(1)}% - 2px)"></div></div><div class="bandl"><span>${eu(lo)}</span><b style="color:var(--ink)">${eu(r.pm)} (≈${eu(Math.round(r.pm/2))}/${LL('βράδυ','night')})</b><span>${eu(hi)}</span></div></div>`}
+  const beds=key==='bk'&&r.beds?Object.entries(r.beds).filter(([k])=>k!=='?').sort().map(([k,v])=>`${k} ${LL('υ/δ','bed')}: ${v}`).join(' · '):'';
+  return `<div class="rcard"><h3>${name}<span>${r.n} ${LL('με βαθμολογία','rated')}</span></h3>
+  <div class="kv"><div><b>${fx(r.avg)}</b><small>${LL('μέση βαθμολογία','average')} ${mx}</small></div><div><b>${fx(r.top25)}</b><small>${LL('για το πρώτο 25%','to reach top 25%')}</small></div><div><b>${fx(r.top10)}</b><small>${LL('για το πρώτο 10%','to reach top 10%')}</small></div><div><b>${r.rev??'–'}</b><small>${LL('διάμεσες κριτικές','median reviews')}</small></div></div>
+  <div class="dist">${r.dist.map((c,i)=>`<div><span>${lab[i]}</span><i style="width:${Math.round(c/mxd*100)}%"></i><span>${c}</span></div>`).join('')}</div>
+  ${band}
+  ${key==='ab'&&r.fav!=null?`<p class="note">${r.fav}% ${LL('έχουν το σήμα «Επιλογή επισκεπτών».','carry the "Guest favourite" badge.')}</p>`:''}
+  ${beds?`<p class="note">${beds}${r.hotel?' · '+r.hotel+'% '+LL('ξενοδοχεία/δωμάτια','hotels/rooms'):''}</p>`:''}
+  </div>`;
+}
+function renderRep(){
+  document.getElementById('achips').innerHTML=ARN.map(([el,en])=>`<button type="button" data-area="${en}" aria-pressed="${en===curA}"><el>${el}</el><en>${en}</en></button>`).join('');
+  const r=AR[curA]||{};
+  document.getElementById('rgrid').innerHTML=repCard(r.bk,'bk')+repCard(r.ab,'ab');
+  document.getElementById('rours').innerHTML=curA==='Kolonaki'?`<div class="ours">${LL('<b>Το δικό μας ακίνητο:</b> Kolonaki Central Apartment, Booking.com 8,0 με 8 κριτικές, θέση 194 από 236 στο Κολωνάκι, €139 για 2 βράδια (διάμεση περιοχής €266). Στόχος: 9,3+ για το πρώτο 25%.','<b>Our property:</b> Kolonaki Central Apartment, Booking.com 8.0 from 8 reviews, rank 194 of 236 in Kolonaki, €139 for 2 nights (area median €266). Target: 9.3+ for the top 25%.')}</div>`:'';
+}
+document.getElementById('achips').addEventListener('click',e=>{const b=e.target.closest('[data-area]');if(b){curA=b.dataset.area;renderRep()}});
+renderRep();
 document.getElementById('f-area').innerHTML=areas.concat([['Άλλη','Other']]).map(a=>`<option data-el="${a[0]}">${a[1]}</option>`).join('');
 
 const qa=[
