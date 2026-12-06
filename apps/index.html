@@ -1033,36 +1033,45 @@ function drawnMap(id,st){
 const MAPS={};
 function mapBlock(id,opt){return`<div class="amap" id="${id}"><label class="am-l"><span>${opt&&opt.label||LL('Διεύθυνση','Address')}</span><div style="display:flex;gap:8px"><input class="am-q" placeholder="${esc(L('Οδός αριθμός, περιοχή','Street number, area'))}"><button class="btn ghost sm" type="button" data-am-find="${id}">${LL('Εύρεση','Find')}</button></div></label><div class="am-map"></div><p class="small muted am-msg">${LL('Γράψτε τη διεύθυνση και πατήστε «Εύρεση», ή πατήστε πάνω στον χάρτη στο σημείο του ακινήτου.','Type the address and press Find, or tap the map where the property is.')}</p><div class="am-ok" hidden></div><input type="hidden" name="addr"><input type="hidden" name="lat"><input type="hidden" name="lng"><input type="hidden" name="maparea"></div>`}
 function mapInit(id,onConfirm){
-  const box=$(id);if(!box)return;const st=MAPS[id]={lat:null,lng:null,area:'',confirmed:false,onConfirm};
+  const box=$(id);if(!box)return;const prev=MAPS[id];const st=MAPS[id]={lat:prev&&prev.lat||null,lng:prev&&prev.lng||null,area:prev&&prev.area||'',confirmed:false,onConfirm:onConfirm||(prev&&prev.onConfirm)};
   const holder=box.querySelector('.am-map');
   const drawn=()=>{st.kind='drawn';holder.innerHTML=drawnMap(id,st)};
-  if(window.L&&!MAPS._noTiles){st.kind='leaflet';holder.innerHTML='<div class="lmap"></div>';const m=L.map(holder.firstChild,{scrollWheelZoom:false}).setView([37.98,23.76],11);st.map=m;
-    const t=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);let bad=0;t.on('tileerror',()=>{if(++bad>2&&st.kind==='leaflet'){MAPS._noTiles=true;m.remove();drawn()}});
-    m.on('click',e=>setPin(id,e.latlng.lat,e.latlng.lng,''))}
+  const lf=()=>{st.kind='leaflet';holder.innerHTML='<div class="lmap"></div>';const m=L.map(holder.firstChild,{scrollWheelZoom:false,tap:true}).setView([37.98,23.76],11);st.map=m;
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+    m.on('click',e=>setPin(id,e.latlng.lat,e.latlng.lng,''));
+    if(window.ResizeObserver){st.ro=new ResizeObserver(()=>{try{m.invalidateSize()}catch(e){}});st.ro.observe(holder)}
+    if(st.lat)setPin(id,st.lat,st.lng,'')};
+  if(window.L){tilesOK().then(ok=>{if(ok&&MAPS[id]===st)lf();else if(MAPS[id]===st&&st.kind!=='drawn')drawn()});if(!st.kind)drawn()}
   else drawn();
 }
+let tileProbe=null;
+function tilesOK(){if(!tileProbe)tileProbe=new Promise(res=>{const i=new Image();const t=setTimeout(()=>res(false),6000);i.onload=()=>{clearTimeout(t);res(true)};i.onerror=()=>{clearTimeout(t);res(false)};i.src='https://a.tile.openstreetmap.org/11/1169/791.png'});return tileProbe}
+window.addEventListener('hashchange',()=>setTimeout(()=>{for(const k of Object.keys(MAPS)){const m=MAPS[k]&&MAPS[k].map;if(m)try{m.invalidateSize()}catch(e){}}},120));
 function setPin(id,la,lo,addr){
   const st=MAPS[id],box=$(id);if(!st)return;st.lat=la;st.lng=lo;st.area=nearestArea(la,lo)||'';st.confirmed=false;if(addr)box.querySelector('.am-q').value=addr;
   if(st.kind==='leaflet'){if(!st.mk){st.mk=L.circleMarker([la,lo],{radius:9,color:'#222',weight:2,fillColor:'#e8b21f',fillOpacity:1}).addTo(st.map)}else st.mk.setLatLng([la,lo]);st.map.setView([la,lo],Math.max(st.map.getZoom(),15))}
   else box.querySelector('.am-map').innerHTML=drawnMap(id,st);
   const ok=box.querySelector('.am-ok');ok.hidden=false;
-  ok.innerHTML=st.area?`<div class="row" style="justify-content:start;gap:10px"><span>${LL('Περιοχή','Area')}: <b>${esc(an(st.area))}</b>${box.querySelector('.am-q').value?` · ${esc(box.querySelector('.am-q').value)}`:''}</span><button class="btn sm" type="button" data-am-ok="${id}">${LL('Επιβεβαίωση διεύθυνσης','Confirm address')}</button></div>`:`<span class="small" style="color:var(--warn)">${LL('Το σημείο είναι εκτός των περιοχών που καλύπτουμε.','That point is outside the areas we cover.')}</span>`;
+  const gm=`<a class="small" href="https://www.google.com/maps/search/?api=1&query=${la.toFixed(6)},${lo.toFixed(6)}" target="_blank" rel="noopener">${LL('Έλεγχος στο Google Maps ↗','Check on Google Maps ↗')}</a>`;
+  ok.innerHTML=st.area?`<div class="row" style="justify-content:start;gap:10px;flex-wrap:wrap"><span>${LL('Περιοχή','Area')}: <b>${esc(an(st.area))}</b>${box.querySelector('.am-q').value?` · ${esc(box.querySelector('.am-q').value)}`:''}</span>${gm}<button class="btn sm" type="button" data-am-ok="${id}">${LL('Επιβεβαίωση διεύθυνσης','Confirm address')}</button></div>`:`<span class="small" style="color:var(--warn)">${LL('Το σημείο είναι εκτός των περιοχών που καλύπτουμε.','That point is outside the areas we cover.')}</span>`;
 }
 function confirmPin(id){const st=MAPS[id],box=$(id);if(!st||!st.area)return;st.confirmed=true;
   const q=box.querySelector('.am-q').value.trim();box.querySelector('[name=addr]').value=q;box.querySelector('[name=lat]').value=st.lat.toFixed(6);box.querySelector('[name=lng]').value=st.lng.toFixed(6);box.querySelector('[name=maparea]').value=st.area;
-  box.querySelector('.am-ok').innerHTML=`<span class="pill ok">✓ ${LL('Επιβεβαιώθηκε','Confirmed')}: ${esc(an(st.area))}${q?` · ${esc(q)}`:''}</span>`;
+  box.querySelector('.am-ok').innerHTML=`<span class="pill ok">✓ ${LL('Επιβεβαιώθηκε','Confirmed')}: ${esc(an(st.area))}${q?` · ${esc(q)}`:''}</span> <a class="small" href="https://www.google.com/maps/search/?api=1&query=${st.lat.toFixed(6)},${st.lng.toFixed(6)}" target="_blank" rel="noopener">Google Maps ↗</a>`;
   const f=box.closest('form');const sel=f&&f.querySelector('select[name=area],#y-area');if(sel){sel.value=st.area;sel.dispatchEvent(new Event('change',{bubbles:true}))}
   if(st.onConfirm)st.onConfirm(st)}
 async function findAddr(id){const box=$(id),q=box.querySelector('.am-q').value.trim(),msg=box.querySelector('.am-msg');if(!q)return;msg.textContent=L('Αναζήτηση…','Searching…');
-  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=gr&q='+encodeURIComponent(q+', Αττική'),{headers:{'Accept-Language':'el'}});const j=await r.json();
-    if(j&&j[0]){setPin(id,+j[0].lat,+j[0].lon,'');msg.textContent=L('Ελέγξτε το σημείο στον χάρτη· αν δεν είναι ακριβές, πατήστε στη σωστή θέση. Μετά πατήστε «Επιβεβαίωση».','Check the point on the map; if it is off, tap the right spot. Then press Confirm.');return}
+  try{const base=q.replace(/,\s*(Αττική|Attica)\s*$/i,'');const noNum=base.replace(/\s+\d+[α-ωa-z]?\b/i,'');
+    const street=base.split(',')[0].trim();const tries=[...new Set([base,street,street+', Αθήνα',noNum+', Αθήνα',street.replace(/\s+\d+[α-ωa-z]?\b/i,'')+', Αθήνα'])];let hit=null;
+    for(const t of tries){const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=3&countrycodes=gr&viewbox=23.3,38.35,24.15,37.65&bounded=1&q='+encodeURIComponent(t));const j=await r.json();if(j&&j.length){hit=j[0];break}}
+    if(hit){setPin(id,+hit.lat,+hit.lon,'');msg.textContent=L('Ελέγξτε το σημείο στον χάρτη· αν δεν είναι ακριβές, πατήστε στη σωστή θέση. Μετά πατήστε «Επιβεβαίωση».','Check the point on the map; if it is off, tap the right spot. Then press Confirm.');return}
     msg.textContent=L('Δεν βρέθηκε η διεύθυνση. Πατήστε στον χάρτη στο σημείο του ακινήτου.','Address not found. Tap the map where the property is.')}
   catch(e){msg.textContent=L('Η αυτόματη αναζήτηση διεύθυνσης δεν είναι διαθέσιμη σε αυτή τη σελίδα. Πατήστε στον χάρτη στο σημείο του ακινήτου.','Address search is not available on this page. Tap the map where the property is.')}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-am-find],[data-am-ok]');if(b){if(b.dataset.amFind)findAddr(b.dataset.amFind);else confirmPin(b.dataset.amOk);return}
   const svg=e.target.closest('svg.dmap');if(svg){const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,px=(e.clientX-r.left)/r.width*vb.width,py=(e.clientY-r.top)/r.height*vb.height;
     const g=e.target.closest('.mp');if(g){const[la,lo]=AREA_LL[g.dataset.a];setPin(svg.dataset.id,la,lo,'')}else setPin(svg.dataset.id,BB.n-py/vb.height*(BB.n-BB.s),BB.w+px/vb.width*(BB.e-BB.w),'')}});
 document.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('am-q')&&e.key==='Enter'){e.preventDefault();findAddr(e.target.closest('.amap').id)}});
-(function loadLeaflet(){const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=()=>{for(const id of Object.keys(MAPS))if(id!=='_noTiles'&&MAPS[id].kind==='drawn'&&!MAPS[id].lat)mapInit(id,MAPS[id].onConfirm)};document.head.appendChild(s)})();
+(function loadLeaflet(){const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=()=>{for(const id of Object.keys(MAPS))if(MAPS[id]&&MAPS[id].kind==='drawn'&&$(id))mapInit(id,MAPS[id].onConfirm)};document.head.appendChild(s)})();
 
 /* ---- PDF ---- */
 let pdfLibs=null;
@@ -1077,8 +1086,9 @@ async function makePDF(el,name){
     for(let y=0,i=0;y<cv.height;y+=pageH,i++){const h=Math.min(pageH,cv.height-y),c=document.createElement('canvas');c.width=cv.width;c.height=h;c.getContext('2d').drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',mg,mg,iw,h/pxPerMm)}
     const blob=pdf.output('blob'),fn=name.replace(/[^\p{L}\p{N} ._-]/gu,'').trim()+'.pdf';
     let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
-    if(d){try{await d.save({filename:fn,data:blob});return}catch(e){if(e&&e.code==='declined')return;toast(L('Η λήψη δεν επιτρέπεται σε αυτή την προβολή.','Downloads are not available in this view.'));return}}
-    pdf.save(fn);
+    if(d){try{await d.save({filename:fn,data:blob});return}catch(e){if(e&&e.code==='declined')return;toast(e&&e.code==='host_unavailable'?L('Αυτή η εφαρμογή δεν αποθηκεύει αρχεία. Ανοίξτε τη σελίδα σε browser ή υπολογιστή για το PDF.','This app cannot save files. Open the page in a browser or on a computer to get the PDF.'):L('Η λήψη δεν επιτρέπεται σε αυτή την προβολή.','Downloads are not available in this view.'));return}}
+    try{pdf.save(fn)}catch(e){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.click()}
+    toast(L('Το PDF δημιουργήθηκε.','PDF created.'));
   }catch(e){document.body.classList.remove('pdfing');toast(L('Δεν δημιουργήθηκε το PDF. Δοκιμάστε ξανά.','The PDF could not be created. Try again.'))}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pdf]');if(!b)return;e.stopImmediatePropagation();const el=b.dataset.pdf==='rp'?b.closest('.rp'):$(b.dataset.pdf);if(!el)return;const t=(el.querySelector('h2,h1')||{}).textContent||'AMG';makePDF(el,'AMG '+t.trim())},true);
