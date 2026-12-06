@@ -315,7 +315,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 <!-- ============ AREA REPORT REQUEST ============ -->
 <main id="v-report" class="wrap" hidden>
-  <div class="head"><div><h1><el>Αξιολόγηση ακινήτου και αναφορά περιοχής</el><en>Property assessment and area report</en></h1><p class="muted" style="max-width:62ch"><el>Στείλτε μας τον σύνδεσμο του ακινήτου σας στο Booking.com ή στο Airbnb και πάρτε δωρεάν τη συνολική αξιολόγησή του (βαθμός AMG 0–100) σε σύγκριση με την περιοχή, τον τομέα και όλη την Αττική, μαζί με την αναφορά της περιοχής: πόσα καταλύματα υπάρχουν, τι βαθμολογίες και τι τιμές πετυχαίνουν σε Airbnb, Booking.com και Google. Τη γράφει το AI Agent της AMG και την ελέγχει η ομάδα μας πριν σας τη στείλουμε.</el><en>Send us your property's Booking.com or Airbnb link and get its free overall assessment (AMG score 0–100) against the area, the sector and all of Attica, together with the area report: how many listings there are and the ratings and prices they reach on Airbnb, Booking.com and Google. Written by the AMG AI Agent and checked by our team before you get it.</en></p></div></div>
+  <div class="head"><div><h1><el>Αξιολόγηση ακινήτου και αναφορά περιοχής</el><en>Property assessment and area report</en></h1><p class="muted" style="max-width:62ch"><el>Στείλτε μας τον σύνδεσμο του ακινήτου σας στο Booking.com ή στο Airbnb και πάρτε δωρεάν, αμέσως μετά την επιβεβαίωση του email σας, την αναφορά της περιοχής σας σε σύγκριση με τον τομέα και όλη την Αττική: πόσα καταλύματα υπάρχουν, τι βαθμολογίες και τι τιμές πετυχαίνουν σε Airbnb, Booking.com και Google. Τη γράφει το AI Agent της AMG.</el><en>Send us your property's Booking.com or Airbnb link and get, right after confirming your email, a free report on your area compared with its sector and all of Attica: how many listings there are and the ratings and prices they reach on Airbnb, Booking.com and Google. Written by the AMG AI Agent.</en></p></div></div>
   <div id="rq-out"></div>
   <div id="rq-form"></div>
 </main>
@@ -638,9 +638,7 @@ function formHTML(kind){const id=kind==='list'?'ls':'rq';return`<form class="pan
     <span></span>
     <label class="w"><el>Σύνδεσμος του ακινήτου στο Booking.com ή στο Airbnb</el><en>Your property's Booking.com or Airbnb link</en><input name="link" type="url" required inputmode="url" placeholder="https://www.booking.com/… ή https://www.airbnb.gr/rooms/…"></label>
     <label><el>Περιοχή</el><en>Area</en><select name="area" required><option value="">${L('Επιλέξτε…','Choose…')}</option>${areaOpts()}</select></label>
-    <label><el>Βαθμολογία</el><en>Rating</en><input name="rating" inputmode="decimal" required data-ph-el="Booking π.χ. 8,7 · Airbnb π.χ. 4,85" placeholder="Booking e.g. 8.7 · Airbnb e.g. 4.85"></label>
-    <label><el>Κριτικές (προαιρετικό)</el><en>Reviews (optional)</en><input name="reviews" type="number" min="0"></label>
-    <p class="muted small w"><el>Μόλις επιβεβαιώσετε το email σας, η αναφορά με τον βαθμό AMG του ακινήτου σας εμφανίζεται αμέσως εδώ.</el><en>As soon as you confirm your email, the report with your property's AMG score appears here.</en></p>
+    <p class="muted small w"><el>Μόλις επιβεβαιώσετε το email σας, η αναφορά της περιοχής σας εμφανίζεται αμέσως εδώ.</el><en>As soon as you confirm your email, the report for your area appears here.</en></p>
     <label class="chk w"><input type="checkbox" name="ok"><span><el>Συμφωνώ να επικοινωνήσει μαζί μου η AMG. Θα λάβω email για να επιβεβαιώσω τη διεύθυνσή μου.</el><en>I agree that AMG may contact me. I will get an email to confirm my address.</en></span></label>
   </div>
   <div class="row"><span class="muted small"><el>Ή καλέστε 6985975270 · amgreach1@gmail.com</el><en>Or call 6985975270 · amgreach1@gmail.com</en></span><button class="btn sun" type="submit">${kind==='list'?LL('Αποστολή στην AMG','Send to AMG'):LL('Ζητήστε την αξιολόγηση','Request the assessment')}</button></div>
@@ -665,10 +663,9 @@ async function submitReq(e){
   if(!/^https:\/\//i.test(r.link)||!linkPlat(r.link)){toast(L('Βάλτε σύνδεσμο από το Booking.com ή το Airbnb (αρχίζει με https://).','Add a Booking.com or Airbnb link (starting with https://).'));return}
   if(!f.elements.ok.checked){toast(L('Χρειάζεται η συγκατάθεσή σας για την επικοινωνία.','Please agree to be contacted.'));return}
   r.name=r.fn+' '+r.ln;r.plat=linkPlat(r.link);
-  const area=v('area'),rt=parseFloat(v('rating').replace(',','.')),rv=v('reviews');
+  const area=v('area');
   if(!area){toast(L('Επιλέξτε την περιοχή του ακινήτου.','Choose the property area.'));return}
-  const mx=r.plat==='ab'?5:10;if(!(rt>0&&rt<=mx)){toast(r.plat==='ab'?L('Η βαθμολογία στο Airbnb είναι από 1 έως 5 (π.χ. 4,85).','Airbnb ratings go from 1 to 5 (e.g. 4.85).'):L('Η βαθμολογία στο Booking.com είναι από 1 έως 10 (π.χ. 8,7).','Booking.com ratings go from 1 to 10 (e.g. 8.7).'));return}
-  const info={title:'',area,beds:'',price:'',bkr:r.plat==='bk'?String(rt):'',bkv:r.plat==='bk'?rv:'',abr:r.plat==='ab'?String(rt):'',abv:r.plat==='ab'?rv:''};
+  const info={title:'',area,beds:'',price:'',bkr:'',bkv:'',abr:'',abv:''};
   const prev=RQ.mine,sameEmail=prev&&prev.email===r.email;
   const doc={...r,managed:!!(prev&&prev.managed),kinds:{...(prev&&prev.status==='pending'&&prev.kinds||{}),[kind]:true},status:'pending',verified:!!(sameEmail&&prev.verified),vcode:'',info,createdAt:Date.now()};
   const b=f.querySelector('[type=submit]');b.disabled=true;
