@@ -1036,8 +1036,8 @@ function mapInit(id,onConfirm){
   const box=$(id);if(!box)return;const prev=MAPS[id];const st=MAPS[id]={lat:prev&&prev.lat||null,lng:prev&&prev.lng||null,area:prev&&prev.area||'',confirmed:false,onConfirm:onConfirm||(prev&&prev.onConfirm)};
   const holder=box.querySelector('.am-map');
   const drawn=()=>{st.kind='drawn';holder.innerHTML=drawnMap(id,st)};
-  const lf=()=>{st.kind='leaflet';holder.innerHTML='<div class="lmap"></div>';const m=L.map(holder.firstChild,{scrollWheelZoom:false,tap:true}).setView([37.98,23.76],11);st.map=m;
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+  const lf=()=>{st.kind='leaflet';holder.innerHTML='<div class="lmap"></div>';const m=window.L.map(holder.firstChild,{scrollWheelZoom:false,tap:true}).setView([37.98,23.76],11);st.map=m;
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
     m.on('click',e=>setPin(id,e.latlng.lat,e.latlng.lng,''));
     if(window.ResizeObserver){st.ro=new ResizeObserver(()=>{try{m.invalidateSize()}catch(e){}});st.ro.observe(holder)}
     if(st.lat)setPin(id,st.lat,st.lng,'')};
@@ -1049,7 +1049,7 @@ function tilesOK(){if(!tileProbe)tileProbe=new Promise(res=>{const i=new Image()
 window.addEventListener('hashchange',()=>setTimeout(()=>{for(const k of Object.keys(MAPS)){const m=MAPS[k]&&MAPS[k].map;if(m)try{m.invalidateSize()}catch(e){}}},120));
 function setPin(id,la,lo,addr){
   const st=MAPS[id],box=$(id);if(!st)return;st.lat=la;st.lng=lo;st.area=nearestArea(la,lo)||'';st.confirmed=false;if(addr)box.querySelector('.am-q').value=addr;
-  if(st.kind==='leaflet'){if(!st.mk){st.mk=L.circleMarker([la,lo],{radius:9,color:'#222',weight:2,fillColor:'#e8b21f',fillOpacity:1}).addTo(st.map)}else st.mk.setLatLng([la,lo]);st.map.setView([la,lo],Math.max(st.map.getZoom(),15))}
+  if(st.kind==='leaflet'){if(!st.mk){st.mk=window.L.circleMarker([la,lo],{radius:9,color:'#222',weight:2,fillColor:'#e8b21f',fillOpacity:1}).addTo(st.map)}else st.mk.setLatLng([la,lo]);st.map.setView([la,lo],Math.max(st.map.getZoom(),15))}
   else box.querySelector('.am-map').innerHTML=drawnMap(id,st);
   const ok=box.querySelector('.am-ok');ok.hidden=false;
   const gm=`<a class="small" href="https://www.google.com/maps/search/?api=1&query=${la.toFixed(6)},${lo.toFixed(6)}" target="_blank" rel="noopener">${LL('Έλεγχος στο Google Maps ↗','Check on Google Maps ↗')}</a>`;
