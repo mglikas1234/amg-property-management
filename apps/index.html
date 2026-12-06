@@ -620,7 +620,7 @@ function reportHTML(area,txt,pr,meta){
   ${gg?`<div class="rp-t"><h3>Google Hotels</h3><p class="muted small">${gg.n} ${LL('ξενοδοχεία, μέση βαθμολογία','hotels, average rating')} ${f1(gg.avg,2)}/5 · ${LL('τιμή 2 βραδιών','2-night price')} ${eur(gg.pm)} (${eur(gg.p25)}–${eur(gg.p75)})</p>${distBars('gg',gg)}</div>`:''}
   ${ab&&ab.rs?`<section class="rp-sec"><h3>${LL('Θέση της περιοχής','Where the area stands')}</h3><p>${LL(`Ανάμεσα σε ${ab.rs[3]} περιοχές του τομέα: ${ab.rs[0]}η σε πλήθος καταλυμάτων, ${ab.rs[1]}η σε τιμή, ${ab.rs[2]}η σε βαθμολογία (Airbnb). Σε όλη την Αττική: ${ab.ra[0]}η, ${ab.ra[1]}η και ${ab.ra[2]}η από ${ab.ra[3]}.`,`Among ${ab.rs[3]} areas in the sector: ${ab.rs[0]} by number of listings, ${ab.rs[1]} by price, ${ab.rs[2]} by rating (Airbnb). Across Attica: ${ab.ra[0]}, ${ab.ra[1]} and ${ab.ra[2]} of ${ab.ra[3]}.`)}</p></section>`:''}
   <section class="rp-sec"><h3>${LL('Προτάσεις','Recommendations')}</h3><el><ul>${lis(txt.rec_el)}</ul></el><en><ul>${lis(txt.rec_en)}</ul></en></section>
-  <footer class="rp-f small muted">${LL('Πηγές: δημόσιες καταχωρήσεις Airbnb, Booking.com και Google Hotels (Δεκέμβριος 2026). Τιμές για 2 βράδια στα μέσα Ιανουαρίου. Η σύνοψη γράφτηκε από το AI Agent της AMG και εγκρίθηκε από την AMG.','Sources: public Airbnb, Booking.com and Google Hotels listings (December 2026). Prices for 2 nights in mid-January. Summary written by the AMG AI Agent and approved by AMG.')} · 6985975270 · amgreach1@gmail.com</footer>
+  <footer class="rp-f small muted">${LL('Πηγές: δημόσιες καταχωρήσεις Airbnb, Booking.com και Google Hotels (Δεκέμβριος 2026). Τιμές για 2 βράδια στα μέσα Ιανουαρίου. Η σύνοψη γράφτηκε από το AI Agent της AMG.','Sources: public Airbnb, Booking.com and Google Hotels listings (December 2026). Prices for 2 nights in mid-January. Summary written by the AMG AI Agent.')} · 6985975270 · amgreach1@gmail.com</footer>
 </article>`;
 }
 
@@ -637,20 +637,23 @@ function formHTML(kind){const id=kind==='list'?'ls':'rq';return`<form class="pan
     <label class="w2">Email<input name="email" type="email" required autocomplete="email"></label>
     <span></span>
     <label class="w"><el>Σύνδεσμος του ακινήτου στο Booking.com ή στο Airbnb</el><en>Your property's Booking.com or Airbnb link</en><input name="link" type="url" required inputmode="url" placeholder="https://www.booking.com/… ή https://www.airbnb.gr/rooms/…"></label>
-    <p class="muted small w"><el>Τα υπόλοιπα (περιοχή, βαθμολογίες, κριτικές, τιμές, χώρους) τα βρίσκει το AI Agent της AMG από τον σύνδεσμο.</el><en>The AMG AI Agent finds the rest (area, ratings, reviews, prices, rooms) from the link.</en></p>
+    <label><el>Περιοχή</el><en>Area</en><select name="area" required><option value="">${L('Επιλέξτε…','Choose…')}</option>${areaOpts()}</select></label>
+    <label><el>Βαθμολογία</el><en>Rating</en><input name="rating" inputmode="decimal" required data-ph-el="Booking π.χ. 8,7 · Airbnb π.χ. 4,85" placeholder="Booking e.g. 8.7 · Airbnb e.g. 4.85"></label>
+    <label><el>Κριτικές (προαιρετικό)</el><en>Reviews (optional)</en><input name="reviews" type="number" min="0"></label>
+    <p class="muted small w"><el>Μόλις επιβεβαιώσετε το email σας, η αναφορά με τον βαθμό AMG του ακινήτου σας εμφανίζεται αμέσως εδώ.</el><en>As soon as you confirm your email, the report with your property's AMG score appears here.</en></p>
     <label class="chk w"><input type="checkbox" name="ok"><span><el>Συμφωνώ να επικοινωνήσει μαζί μου η AMG. Θα λάβω email για να επιβεβαιώσω τη διεύθυνσή μου.</el><en>I agree that AMG may contact me. I will get an email to confirm my address.</en></span></label>
   </div>
   <div class="row"><span class="muted small"><el>Ή καλέστε 6985975270 · amgreach1@gmail.com</el><en>Or call 6985975270 · amgreach1@gmail.com</en></span><button class="btn sun" type="submit">${kind==='list'?LL('Αποστολή στην AMG','Send to AMG'):LL('Ζητήστε την αξιολόγηση','Request the assessment')}</button></div>
 </form>`}
 function statusCard(m){
   const kinds=[m.kinds&&m.kinds.assess?LL('Αξιολόγηση ακινήτου','Property assessment'):'',m.kinds&&m.kinds.list?LL('Καταχώρηση στην AMG','Listing with AMG'):''].filter(Boolean).join(' · ');
-  const st={pending:[LL('Σε επεξεργασία','In progress'),'open'],approved:[LL('Εγκρίθηκε','Approved'),'ok'],rejected:[LL('Δεν εγκρίθηκε','Not approved'),'']}[m.status]||['',''];
+  const st={sent:[LL('Η αναφορά στάλθηκε','Report sent'),'ok'],pending:[LL('Σε επεξεργασία','In progress'),'open'],approved:[LL('Εγκρίθηκε','Approved'),'ok'],rejected:[LL('Δεν εγκρίθηκε','Not approved'),'']}[m.status]||['',''];
   const ver=m.verified?`<p class="small" style="color:var(--ok)">✓ ${LL('Το email σας επιβεβαιώθηκε.','Your email is confirmed.')}</p>`:`<div class="vbox"><p class="small"><b>${LL('Επιβεβαιώστε το email σας.','Confirm your email.')}</b> ${m.mailed?LL(`Σας στείλαμε στο ${esc(m.email)} έναν 6ψήφιο κωδικό (δείτε και τα ανεπιθύμητα). Γράψτε τον εδώ:`,`We sent a 6-digit code to ${esc(m.email)} (check spam too). Enter it here:`):LL(`Θα σας στείλουμε στο ${esc(m.email)} έναν 6ψήφιο κωδικό. Γράψτε τον εδώ:`,`We will send a 6-digit code to ${esc(m.email)}. Enter it here:`)}${m.mailed?` <button class="btn ghost sm" type="button" data-vresend>${LL('Ξανά αποστολή','Resend')}</button>`:''}</p><div class="row" style="justify-content:start"><input class="vcode" inputmode="numeric" maxlength="6" style="max-width:9em" placeholder="000000" value="${esc(m.vcode||'')}"><button class="btn sm" type="button" data-vsend>${LL('Επιβεβαίωση','Confirm')}</button></div>${m.vcode?`<p class="muted small">${LL('Ελέγχουμε τον κωδικό…','Checking your code…')}</p>`:''}</div>`;
-  return`<div class="card" style="margin-bottom:16px;display:grid;gap:8px"><div class="row"><b>${LL('Το αίτημά σας','Your request')}: ${kinds}</b><span class="pill ${st[1]}">${st[0]}</span></div><p class="muted small" style="overflow-wrap:anywhere">${esc(m.link||'')}</p>${ver}${m.status==='pending'&&m.verified?`<p class="muted small">${LL('Το AI Agent συλλέγει τα στοιχεία του ακινήτου και η ομάδα μας ελέγχει το αποτέλεσμα. Συνήθως μέσα σε μία εργάσιμη μέρα.','The AI Agent is gathering your property details and our team checks the result, usually within one working day.')}</p>`:''}</div>`;
+  return`<div class="card" style="margin-bottom:16px;display:grid;gap:8px"><div class="row"><b>${LL('Το αίτημά σας','Your request')}: ${kinds}</b><span class="pill ${st[1]}">${st[0]}</span></div><p class="muted small" style="overflow-wrap:anywhere">${esc(m.link||'')}</p>${ver}</div>`;
 }
 function renderReqView(){
   const m=RQ.mine,ap=RQ.approved;let rep='';
-  if(ap&&ap.reports)ap.reports.forEach(r=>mergeSnap(r.snap));if(ap&&ap.reports&&ap.reports.length)rep=`<h2 style="margin:8px 0 12px">${LL('Οι αναφορές σας','Your reports')}</h2>`+ap.reports.slice().reverse().map(r=>reportHTML(r.area,r,r.req,{at:r.at,approved:true})).join('');
+  if(ap&&ap.reports)ap.reports.forEach(r=>mergeSnap(r.snap));if(ap&&ap.reports&&ap.reports.length)rep=`<h2 style="margin:8px 0 12px">${LL('Οι αναφορές σας','Your reports')}</h2>`+ap.reports.slice().reverse().map(r=>reportHTML(r.area,r,r.req,{at:r.at,approved:!r.auto})).join('');
   const card=m?statusCard(m):'';
   $('rq-out').innerHTML=(m&&m.managed?`<div class="card" style="margin-bottom:14px">${LL('Το ακίνητό σας είναι σε διαχείριση AMG: οι αναφορές σας βρίσκονται στην','Your property is managed by AMG: your reports are in')} <a href="#my"><b>${LL('κονσόλα σας','client console')}</b></a>.</div>`:'')+card+rep;$('ls-out').innerHTML=m&&m.kinds&&m.kinds.list?card:'';if(typeof renderMy==='function'){renderMy();navMy()}
 }
@@ -662,14 +665,18 @@ async function submitReq(e){
   if(!/^https:\/\//i.test(r.link)||!linkPlat(r.link)){toast(L('Βάλτε σύνδεσμο από το Booking.com ή το Airbnb (αρχίζει με https://).','Add a Booking.com or Airbnb link (starting with https://).'));return}
   if(!f.elements.ok.checked){toast(L('Χρειάζεται η συγκατάθεσή σας για την επικοινωνία.','Please agree to be contacted.'));return}
   r.name=r.fn+' '+r.ln;r.plat=linkPlat(r.link);
+  const area=v('area'),rt=parseFloat(v('rating').replace(',','.')),rv=v('reviews');
+  if(!area){toast(L('Επιλέξτε την περιοχή του ακινήτου.','Choose the property area.'));return}
+  const mx=r.plat==='ab'?5:10;if(!(rt>0&&rt<=mx)){toast(r.plat==='ab'?L('Η βαθμολογία στο Airbnb είναι από 1 έως 5 (π.χ. 4,85).','Airbnb ratings go from 1 to 5 (e.g. 4.85).'):L('Η βαθμολογία στο Booking.com είναι από 1 έως 10 (π.χ. 8,7).','Booking.com ratings go from 1 to 10 (e.g. 8.7).'));return}
+  const info={title:'',area,beds:'',price:'',bkr:r.plat==='bk'?String(rt):'',bkv:r.plat==='bk'?rv:'',abr:r.plat==='ab'?String(rt):'',abv:r.plat==='ab'?rv:''};
   const prev=RQ.mine,sameEmail=prev&&prev.email===r.email;
-  const doc={...r,managed:!!(prev&&prev.managed),kinds:{...(prev&&prev.status==='pending'&&prev.kinds||{}),[kind]:true},status:'pending',verified:!!(sameEmail&&prev.verified),vcode:'',info:prev&&prev.link===r.link&&prev.info||null,createdAt:Date.now()};
+  const doc={...r,managed:!!(prev&&prev.managed),kinds:{...(prev&&prev.status==='pending'&&prev.kinds||{}),[kind]:true},status:'pending',verified:!!(sameEmail&&prev.verified),vcode:'',info,createdAt:Date.now()};
   const b=f.querySelector('[type=submit]');b.disabled=true;
   try{
     if(live&&RQ.uid)await db.doc('reqs/'+RQ.uid).set({...doc,uid:RQ.uid});
     else{RQ.uid=RQ.uid||'u'+Math.random().toString(36).slice(2,7);RQ.mine={...doc,uid:RQ.uid,id:RQ.uid};RQ.all=RQ.all.filter(x=>x.id!==RQ.uid).concat([RQ.mine]);renderReqs()}
     f.reset();renderReqView();
-    if(!doc.verified)await autoCode(r.email,r.fn);else toast(L('Λάβαμε το αίτημά σας.','Request received.'));
+    if(!doc.verified)await autoCode(r.email,r.fn);else await deliverReport();
   }catch(err){toast(L('Δεν στάλθηκε. Δοκιμάστε ξανά ή καλέστε 6985975270.','Not sent. Try again or call 6985975270.'))}
   finally{b.disabled=false}
 }
@@ -680,11 +687,24 @@ async function autoCode(email,fn){
   toast(ok?L(`Σας στείλαμε κωδικό στο ${email}. Ελέγξτε και τα ανεπιθύμητα.`,`We emailed a code to ${email}. Check spam too.`):L('Λάβαμε το αίτημά σας. Θα λάβετε σύντομα email με τον κωδικό.','Request received. You will soon get an email with the code.'));
   renderReqView();
 }
+async function deliverReport(){
+  const m=RQ.mine;if(!m||!m.info||!m.info.area)return;
+  if(!RS.areas[m.info.area])await loadMarket();
+  const A0=RS.areas[m.info.area];if(!A0){toast(L('Η αναφορά θα σας σταλεί σύντομα από την AMG.','AMG will send your report shortly.'));return}
+  const pr={...m.info,prop:m.info.title||m.link},t=autoText(m.info.area,pr),z=assess(m.info.area,m.info);
+  const rep={area:m.info.area,...t,req:pr,at:Date.now(),auto:true,snap:{a:m.info.area,area:A0,sec:RS.sec[A0.s],att:RS.att}};
+  const reports=((RQ.approved&&RQ.approved.reports)||[]).filter(x=>x.area!==m.info.area).concat([rep]).slice(m.managed?-30:-5);
+  try{if(live){await db.doc('approved/'+RQ.uid).set({reports});await db.doc('reqs/'+RQ.uid).update({status:'sent',score:z?z.score:null,sentAt:Date.now(),vsynced:false})}
+    else{RQ.approved={reports};Object.assign(m,{status:'sent',score:z?z.score:null,sentAt:Date.now()});RQ.vr.push({id:'v'+Date.now(),uid:m.id,name:m.name,email:m.email,phone:m.phone,link:m.link,area:m.info.area,score:m.score,managed:!!m.managed,at:rep.at,report:rep});renderReqs();renderVisitors()}
+    toast(L('Η αναφορά σας είναι έτοιμη.','Your report is ready.'));renderReqView();
+    setTimeout(()=>{const el=document.querySelector('#rq-out .rp');if(el)el.scrollIntoView({behavior:'smooth'})},300)}
+  catch(e){toast(L('Η αναφορά δεν αποθηκεύτηκε. Δοκιμάστε ξανά.','The report did not save. Try again.'))}
+}
 async function sendVcode(b){
   const c=(b.parentElement.querySelector('.vcode').value||'').replace(/\D/g,'');if(c.length!==6){toast(L('Ο κωδικός έχει 6 ψηφία.','The code has 6 digits.'));return}
   const m=RQ.mine||{},okh=m.chash&&(await sha(c+'|'+RQ.uid))===m.chash,okc=RQ.codes[RQ.uid]===c;
   if(m.chash&&!okh&&!okc){toast(L('Λάθος κωδικός.','Wrong code.'))}
-  try{if(live)await db.doc('reqs/'+RQ.uid).update(okh?{vcode:c,verified:true,verifiedAt:Date.now()}:{vcode:c});else{RQ.mine.vcode=c;if(okh||okc)RQ.mine.verified=true;renderReqs()}renderReqView()}catch(e){toast(L('Δεν αποθηκεύτηκε. Δοκιμάστε ξανά.','Could not save. Try again.'))}
+  try{if(live)await db.doc('reqs/'+RQ.uid).update(okh?{vcode:c,verified:true,verifiedAt:Date.now()}:{vcode:c});else{RQ.mine.vcode=c;if(okh||okc)RQ.mine.verified=true;renderReqs()}if(okh||okc){RQ.mine.verified=true;await deliverReport()}renderReqView()}catch(e){toast(L('Δεν αποθηκεύτηκε. Δοκιμάστε ξανά.','Could not save. Try again.'))}
 }
 
 /* AMG console: requests, email confirmation, AI Agent draft, approval */
@@ -698,7 +718,7 @@ function renderReqs(){
   const pend=list.filter(x=>x.status==='pending').length;
   const k=document.querySelector('.apps a[href="#visitors"] .cnt');if(k)k.textContent=pend?` (${pend})`:'';
   box.innerHTML=list.length?list.map(r=>{const z=r.info&&r.info.area?assess(r.info.area,r.info):null;
-    return`<div class="card item"><div><b>${esc(r.name||'')}</b> ${r.kinds&&r.kinds.assess?`<span class="pill go">${LL('Αξιολόγηση','Assessment')}</span>`:''} ${r.kinds&&r.kinds.list?`<span class="pill go">${LL('Καταχώρηση','Listing')}</span>`:''} <span class="pill ${r.status==='pending'?'open':r.status==='approved'?'ok':''}">${r.status==='pending'?LL('Νέο','New'):r.status==='approved'?LL('Εγκρίθηκε','Approved'):LL('Απορρίφθηκε','Rejected')}</span> ${r.managed?`<span class="pill ok">${LL('Σε διαχείριση AMG','Managed by AMG')}</span> `:''}${r.verified?`<span class="pill ok">✓ email</span>`:`<span class="pill">${r.vcode?LL('λάθος κωδικός','wrong code'):(RQ.codes[r.id]||r.mailed)?LL('κωδικός στάλθηκε','code sent'):LL('email ανεπιβεβαίωτο','email unconfirmed')}</span>`}
+    return`<div class="card item"><div><b>${esc(r.name||'')}</b> ${r.kinds&&r.kinds.assess?`<span class="pill go">${LL('Αξιολόγηση','Assessment')}</span>`:''} ${r.kinds&&r.kinds.list?`<span class="pill go">${LL('Καταχώρηση','Listing')}</span>`:''} <span class="pill ${r.status==='pending'?'open':(r.status==='approved'||r.status==='sent')?'ok':''}">${r.status==='pending'?(r.verified?LL('Νέο','New'):LL('Αναμονή επιβεβαίωσης','Awaiting confirmation')):r.status==='sent'?LL('Στάλθηκε αυτόματα','Sent automatically'):r.status==='approved'?LL('Εγκρίθηκε','Approved'):LL('Απορρίφθηκε','Rejected')}</span> ${r.managed?`<span class="pill ok">${LL('Σε διαχείριση AMG','Managed by AMG')}</span> `:''}${r.verified?`<span class="pill ok">✓ email</span>`:`<span class="pill">${r.vcode?LL('λάθος κωδικός','wrong code'):(RQ.codes[r.id]||r.mailed)?LL('κωδικός στάλθηκε','code sent'):LL('email ανεπιβεβαίωτο','email unconfirmed')}</span>`}
     <p class="muted small">${esc([r.email,r.phone].filter(Boolean).join(' · '))} · ${new Date(r.createdAt).toLocaleString(L('el-GR','en-GB'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</p>
     <p class="small" style="overflow-wrap:anywhere">${/^https:\/\//.test(r.link||'')?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a>`:esc(r.link||'')}</p>
     <p class="small">${r.info?`<b>${LL('Στοιχεία AI Agent','AI Agent details')}:</b> ${esc(infoTxt(r.info))}${z?` · <b>AMG ${z.score}/100</b>`:''}`:`<span class="muted">${LL('Το AI Agent δεν έχει συμπληρώσει ακόμα τα στοιχεία από τον σύνδεσμο.','The AI Agent has not filled in the details from the link yet.')}</span>`}</p></div>
@@ -748,15 +768,20 @@ async function approve(){
 async function reject(id){
   try{if(live)await db.doc('reqs/'+id).update({status:'rejected',decidedAt:Date.now()});else{const r=RQ.all.find(x=>x.id===id);if(r)r.status='rejected';if(RQ.mine&&RQ.mine.id===id)RQ.mine.status='rejected';renderReqs();renderReqView()}toast(L('Το αίτημα απορρίφθηκε.','Request rejected.'))}catch(e){toast(L('Δεν αποθηκεύτηκε.','Could not save.'))}
 }
+let syncing=false;
+async function syncV(){if(syncing||!RQ.admin||!live)return;syncing=true;
+  try{for(const r of RQ.all.filter(x=>x.status==='sent'&&x.vsynced===false)){const d=await db.doc('approved/'+r.id).get();const reps=(d.exists&&d.data().reports)||[];const last=reps[reps.length-1];
+    if(last){await db.collection('vreports').add({uid:r.id,name:r.name||'',email:r.email||'',phone:r.phone||'',link:r.link||'',area:last.area,score:r.score==null?null:r.score,managed:!!r.managed,at:last.at,auto:true,report:last})}
+    await db.doc('reqs/'+r.id).update({vsynced:true})}}catch(e){}syncing=false}
 async function connectReports(){
   $('rq-form').innerHTML=formHTML('assess');$('ls-form').innerHTML=formHTML('list');
   const rall=()=>{renderReqs();renderReqView();renderVisitors();renderReportsPage();navMy()};
   if(!live){RQ.all=[{id:'u1',name:'Sample owner',fn:'Sample',ln:'owner',email:'owner@example.com',phone:'690 000 0099',link:'https://www.booking.com/Share-example',plat:'bk',kinds:{assess:true},verified:true,info:{title:'Marousi Loft',area:'Marousi',bkr:'8.6',bkv:'24',abr:'',abv:'',price:'160',beds:'1'},status:'pending',createdAt:Date.now()-54e5}];RQ.admin=true;rall();return}
   rall();
   try{const c=window.claude,u=await c.use('user');RQ.uid=u?await u.id():null;RQ.admin=u?!!(await u.canEdit()):false;RQ.sample=await c.use('sample')}catch(e){}
-  if(RQ.admin||OPEN_ACCESS)await loadMarket();
+  await loadMarket();$('rq-form').innerHTML=formHTML('assess');$('ls-form').innerHTML=formHTML('list');applyLang();
   if(RQ.uid){db.doc('reqs/'+RQ.uid).onSnapshot(s=>{RQ.mine=s.exists?{id:s.id,...s.data()}:null;renderReqView()},()=>{});db.doc('approved/'+RQ.uid).onSnapshot(s=>{RQ.approved=s.exists?s.data():null;renderReqView()},()=>{})}
-  if(RQ.admin){db.collection('reqs').onSnapshot(s=>{RQ.all=s.docs.map(d=>({id:d.id,...d.data()}));renderReqs();renderVisitors()},()=>{RQ.admin=false;rall()});db.collection('codes').onSnapshot(s=>{RQ.codes={};s.docs.forEach(d=>RQ.codes[d.id]=d.data().code);renderReqs()},()=>{});db.collection('vreports').onSnapshot(s=>{RQ.vr=s.docs.map(d=>({id:d.id,...d.data()}));renderVisitors()},()=>{})}
+  if(RQ.admin){db.collection('reqs').onSnapshot(s=>{RQ.all=s.docs.map(d=>({id:d.id,...d.data()}));renderReqs();renderVisitors();syncV()},()=>{RQ.admin=false;rall()});db.collection('codes').onSnapshot(s=>{RQ.codes={};s.docs.forEach(d=>RQ.codes[d.id]=d.data().code);renderReqs()},()=>{});db.collection('vreports').onSnapshot(s=>{RQ.vr=s.docs.map(d=>({id:d.id,...d.data()}));renderVisitors()},()=>{})}
   rall();
 }
 document.addEventListener('submit',submitReq);
@@ -859,9 +884,9 @@ function renderMy(){
   <div class="card"><h3>${LL('Επόμενοι καθαρισμοί','Upcoming cleans')}</h3>${jobs.length?jobs.map(j=>`<p class="small">${esc(fmtDate(j.date))} · ${esc(j.time)} · ${tl(j.type)}</p>`).join(''):`<p class="muted small">${LL('Κανένας προγραμματισμένος.','None scheduled.')}</p>`}</div></div>
   <div class="head" style="margin:0 0 10px"><h2>${LL('Οι αναφορές σας','Your reports')}</h2><button class="btn sun" type="button" data-my-new>${LL('Νέα αναφορά','New report')}</button></div>
   ${m.status==='pending'?`<p class="card small">${LL('Έχετε αίτημα σε επεξεργασία. Η νέα αναφορά θα εμφανιστεί εδώ μόλις εγκριθεί.','You have a request in progress. The new report will appear here once approved.')}</p>`:''}
-  ${reps.length?reps.map((r,i)=>`<details ${i?'':'open'} class="card" style="margin-bottom:10px"><summary><b>${esc(an(r.area))}</b> · ${fmtD(r.at)}</summary>${reportHTML(r.area,r,r.req,{at:r.at,approved:true})}</details>`).join(''):`<p class="empty">${LL('Δεν υπάρχουν αναφορές ακόμα.','No reports yet.')}</p>`}`;
+  ${reps.length?reps.map((r,i)=>`<details ${i?'':'open'} class="card" style="margin-bottom:10px"><summary><b>${esc(an(r.area))}</b> · ${fmtD(r.at)}</summary>${reportHTML(r.area,r,r.req,{at:r.at,approved:!r.auto})}</details>`).join(''):`<p class="empty">${LL('Δεν υπάρχουν αναφορές ακόμα.','No reports yet.')}</p>`}`;
 }
-async function myNew(){const m=RQ.mine;if(!m)return;
+async function myNew(){const m=RQ.mine;if(!m)return;if(m.verified&&m.info&&m.info.area){await deliverReport();renderMy();return}
   const upd0={kinds:{...(m.kinds||{}),assess:true},status:'pending',createdAt:Date.now()};
   try{if(live)await db.doc('reqs/'+m.id).update(upd0);else{Object.assign(m,upd0);renderReqs();renderVisitors()}renderMy();toast(L('Το αίτημα στάλθηκε στην AMG. Η αναφορά θα εμφανιστεί εδώ.','Request sent to AMG. The report will appear here.'))}catch(e){toast(L('Δεν στάλθηκε.','Not sent.'))}}
 
