@@ -415,6 +415,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="head"><div><h1><el>Παρακολούθηση ακινήτου/ων</el><en>Property monitoring</en></h1><p class="muted"><el>Το ακίνητό σας σε πραγματικό χρόνο: καθαρισμοί, ημερολόγιο, αναφορές.</el><en>Your property in real time: cleaning, calendar, reports.</en></p></div></div>
   <div id="my-body"></div>
 </main>
+<main id="v-users" class="wrap" hidden>
+  <div class="head"><div><h1><el>Διαχείριση χρηστών</el><en>User management</en></h1><p class="muted"><el>Όλοι οι εγγεγραμμένοι χρήστες και επισκέπτες: στοιχεία επικοινωνίας, τρόπος εγγραφής, ακίνητα και αναφορές.</el><en>Every registered user and visitor: contact details, how they signed up, properties and reports.</en></p></div></div>
+  <div id="users-body"></div>
+</main>
 <main id="v-me" class="wrap" hidden>
   <div class="head"><div><h1><el>Η σελίδα μου</el><en>My page</en></h1></div></div>
   <div id="me-body"></div>
@@ -482,8 +486,8 @@ async function connect(){
 function setMode(l){$('mode').innerHTML=l?'Live':LL('Δοκιμή: ενδεικτικά δεδομένα','Preview: sample data, not saved')}
 
 /* ---------- routing ---------- */
-const views=['console','cleaners','list','report','area','yield','reports','visitors','my','me'];
-function route(){let h=location.hash.slice(1);const cv=h==='cv';$('v-cleaners').classList.toggle('cvmode',cv);if(cv)h='cleaners';if(h==='area')h='reports';if(window.AMG_ALLOW&&!AMG_ALLOW.includes(h))h=AMG_DEF;const v=views.includes(h)?h:(window.AMG_DEF||'console');for(const x of views)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.apps a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current');document.querySelectorAll('.apps a').forEach(a=>{if(a.getAttribute('href')==='#'+(v==='reports'?'area':cv?'cv':v))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const dd=document.querySelector('.apps .dd');if(dd){dd.open=false;dd.classList.toggle('cur',!!dd.querySelector('a[aria-current]'))}window.scrollTo(0,0)}
+const views=['console','cleaners','list','report','area','yield','reports','visitors','my','me','users'];
+function route(){let h=location.hash.slice(1);const cv=h==='cv';$('v-cleaners').classList.toggle('cvmode',cv);if(cv)h='cleaners';const ctab=['jobs','props','team','leads'].includes(h)?h:null;if(ctab){h='console';setTimeout(()=>{const b=document.querySelector('#ctabs [data-t="'+ctab+'"]');if(b)b.click()},0)}if(h==='area')h='reports';if(window.AMG_ALLOW&&!AMG_ALLOW.includes(h))h=AMG_DEF;const v=views.includes(h)?h:(window.AMG_DEF||'console');for(const x of views)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.apps a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current');document.querySelectorAll('.apps a').forEach(a=>{if(a.getAttribute('href')==='#'+(ctab||(v==='console'&&document.querySelector('.apps a[href="#jobs"]')?(($('ctabs').querySelector('[aria-selected=true]')||{}).dataset||{}).t||'jobs':v==='reports'?'area':cv?'cv':v)))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const dd=document.querySelector('.apps .dd');if(dd){dd.open=false;dd.classList.toggle('cur',!!dd.querySelector('a[aria-current]'))}window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const dd=document.querySelector('.apps .dd');if(dd&&dd.open&&!dd.contains(e.target))dd.open=false});
 
@@ -815,7 +819,7 @@ async function sendVcode(b){
 /* AMG console: requests, email confirmation, AI Agent draft, approval */
 let draft=null;RQ.codes={};RQ.vr=[];
 const infoTxt=i=>i?[i.title,i.area?an(i.area):'',i.bkr?'Booking '+i.bkr+(i.bkv?' ('+i.bkv+')':''):'',i.abr?'Airbnb '+i.abr+(i.abv?' ('+i.abv+')':''):'',i.price?eur(+i.price)+' / 2':'',i.beds?i.beds+' '+L('υ/δ','bd'):''].filter(Boolean).join(' · '):'';
-function renderReqs(){try{renderListings()}catch(e){}
+function renderReqs(){try{renderListings()}catch(e){}try{renderUsers()}catch(e){}
   const box=$('rq-admin');if(!box)return;
   if(live&&!RQ.admin){box.innerHTML=`<p class="empty">${LL('Μόνο η AMG βλέπει και εγκρίνει αιτήματα.','Only AMG can see and approve requests.')}</p>`;return}
   for(const r of RQ.all){if(!r.verified&&r.vcode&&((RQ.codes[r.id]&&r.vcode===RQ.codes[r.id])||(r.chash&&r.hok))){r.verified=true;if(live)db.doc('reqs/'+r.id).update({verified:true,verifiedAt:Date.now()}).catch(()=>{})}}
@@ -1042,6 +1046,23 @@ function renderMe(){const box=$('me-body');if(!box)return;
    ${reps.length?reps.map((r,i)=>`<details ${i?'':'open'} class="card" style="margin-bottom:10px"><summary><b>${(r.kind||'property')==='area'?LL('Περιοχή','Area'):LL('Ακίνητο','Property')}: ${esc(an(r.area))}</b> · ${fmtD(r.at)}</summary>${reportHTML(r.area,r,r.req,{at:r.at,approved:!r.auto})}</details>`).join(''):`<p class="empty">${LL('Δεν έχετε αναφορές ακόμα. Ζητήστε μία από την Αξιολόγηση Ακινήτου.','No reports yet. Request one from Property assessment.')}</p>`}</section>`;
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a.me-c');if(!a)return;const h=a.getAttribute('href');if(h==='#me-reps'||h==='#me-props'){e.preventDefault();const t=$(h.slice(1)+'-s');if(t)t.scrollIntoView({behavior:'smooth'})}});
+let uq='';
+function renderUsers(){const box=$('users-body');if(!box)return;
+  if(live&&!RQ.admin){box.innerHTML='';return}
+  const q=uq.toLowerCase(),all=RQ.all.filter(r=>r.email||r.acct);
+  const rows=all.filter(r=>!q||[r.name,r.fn,r.ln,r.email,r.phone].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.acctAt||b.createdAt||0)-(a.acctAt||a.createdAt||0));
+  const np=r=>S.properties.filter(p=>p.ownerUid===r.id).length,nr=r=>RQ.vr.filter(v=>v.uid===r.id).length;
+  const how=r=>r.provider==='google'?'Google':r.acct?'Email':LL('Επισκέπτης','Visitor');
+  const dt=r=>{const t=r.acctAt||r.createdAt;return t?new Date(t).toLocaleDateString(L('el-GR','en-GB'),{day:'numeric',month:'short',year:'numeric'}):''};
+  const k=[[all.length,LL('χρήστες','users')],[all.filter(r=>r.acct).length,LL('με λογαριασμό','with an account')],[all.filter(r=>r.verified).length,LL('επιβεβαιωμένο email','email confirmed')],[all.filter(r=>r.managed).length,LL('ιδιοκτήτες σε διαχείριση','managed owners')]];
+  box.innerHTML=`<div style="margin-bottom:14px">${kpi4(k)}</div>
+  <div class="row" style="justify-content:start;gap:10px;margin-bottom:12px"><input id="u-q" type="search" value="${esc(uq)}" data-ph-el="Αναζήτηση: όνομα, email, τηλέφωνο" placeholder="Search: name, email, phone" style="max-width:360px"></div>
+  <div class="scroll"><table><thead><tr><th>${LL('Όνομα','Name')}</th><th>Email</th><th>${LL('Τηλέφωνο','Phone')}</th><th>${LL('Λογαριασμός','Account')}</th><th class="n">${LL('Ακίνητα','Properties')}</th><th class="n">${LL('Αναφορές','Reports')}</th><th>${LL('Ημ/νία','Date')}</th><th></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${esc(r.name||[r.fn,r.ln].filter(Boolean).join(' '))}</b>${r.managed?` <span class="pill ok">${LL('σε διαχείριση','managed')}</span>`:''}</td><td>${r.email?`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:''}${r.verified?' ✓':''}</td><td>${r.phone?`<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>`:''}</td><td>${how(r)}</td><td class="n">${np(r)}</td><td class="n">${nr(r)}</td><td class="small">${dt(r)}</td><td>${r.link&&!r.managed?`<button class="btn ghost sm" type="button" data-rq-manage="${esc(r.id)}">${LL('Ανάθεση διαχείρισης','Take on')}</button>`:''}</td></tr>`).join('')||`<tr><td colspan="8" class="muted">${LL('Δεν υπάρχουν χρήστες ακόμα.','No users yet.')}</td></tr>`}
+  </tbody></table></div>`;
+  if(typeof applyLang==='function')applyLang();
+}
+document.addEventListener('input',e=>{if(e.target.id==='u-q'){uq=e.target.value;const c=e.target.selectionStart;renderUsers();const n=$('u-q');if(n){n.focus();n.setSelectionRange(c,c)}}});
 async function myNew(){const m=RQ.mine;if(!m)return;
   const upd0={kinds:{...(m.kinds||{}),assess:true},status:'pending',createdAt:Date.now()};
   try{if(live)await db.doc('reqs/'+m.id).update(upd0);else{Object.assign(m,upd0);renderReqs();renderVisitors()}renderMy();toast(L('Το αίτημα στάλθηκε στην AMG. Η αναφορά θα εμφανιστεί εδώ.','Request sent to AMG. The report will appear here.'))}catch(e){toast(L('Δεν στάλθηκε.','Not sent.'))}}
@@ -1234,7 +1255,7 @@ const toast=t=>{const e=document.getElementById('toast');if(!e)return;e.textCont
 const auth=FB.auth,fs=FB.fs;auth.languageCode='el';
 const STAFF=window.AMG_MODE==='staff';
 const GATED=STAFF?[]:['v-reports','v-report','v-yield','v-list','v-me','v-my'];
-const ADMINONLY=STAFF?['v-console','v-visitors','v-reports','v-my']:['v-console'];
+const ADMINONLY=STAFF?['v-console','v-visitors','v-users','v-reports','v-my']:['v-console','v-users'];
 let prof=null,unsub=null;
 const usr=()=>auth.currentUser;
 const client=()=>{const u=usr();return !!(u&&!u.isAnonymous)};
