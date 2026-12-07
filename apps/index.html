@@ -77,7 +77,7 @@ html[lang=el] en,html[lang=en] el{display:none}
 <script>
 /* AMG: Firebase back end (Firestore + Auth). Visitors get an anonymous account; AMG staff sign in with Google. */
 (function(){
-  if(!window.firebase||/[?&]demo/.test(location.search)){return}
+  if(!window.firebase||/[?&]demo(&|=|$)/.test(location.search)){return}
   const ADM=['mglikas1@gmail.com','amgreach1@gmail.com'];
   firebase.initializeApp({apiKey:"AIzaSyBXZMRcUATwdmWOBCkcK9e7rTwWCVvoSo4",authDomain:"amg-properties.firebaseapp.com",projectId:"amg-properties",storageBucket:"amg-properties.firebasestorage.app",messagingSenderId:"297519938357",appId:"1:297519938357:web:b0a348bcb1bcc44b746a7c"});
   const auth=firebase.auth(),fs=firebase.firestore();
