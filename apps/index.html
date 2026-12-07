@@ -1295,6 +1295,7 @@ function prefill(){
     if(f.elements.email&&client()){f.elements.email.readOnly=true}
     if(f.elements.ok&&prof.acct)f.elements.ok.checked=true}
 }
+for(const id of GATED.concat(['v-console'])){const m=document.getElementById(id);if(m){m.classList.add('gated');const p=document.createElement('div');p.className='acctgate';p.innerHTML='<p class="muted" style="text-align:center;padding:40px">…</p>';m.prepend(p)}}
 let pf=null;new MutationObserver(()=>{clearTimeout(pf);pf=setTimeout(prefill,120)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('reset',()=>setTimeout(prefill,50),true);
 
