@@ -517,7 +517,7 @@ function renderConsole(){
   const t=localDate(),team=hired();
   $('today').textContent=new Date().toLocaleDateString(L('el-GR','en-GB'),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const todayJobs=S.jobs.filter(j=>j.date===t),open=S.jobs.filter(j=>j.status==='open'&&j.date>=t);
-  const newLeads=S.leads.filter(l=>l.status==='new').length+(typeof RQ!=='undefined'&&RQ.all?RQ.all.filter(r=>r.kinds&&r.kinds.list&&!r.managed).length:0),apps=S.cleaners.filter(c=>c.status==='applied').length;
+  const newLeads=S.leads.filter(l=>l.status==='new').length+(typeof RQ!=='undefined'&&RQ.all?RQ.all.reduce((n,r)=>n+propsOf(r).filter(p=>!p.managed).length,0):0),apps=S.cleaners.filter(c=>c.status==='applied').length;
   $('kpis').innerHTML=[[S.properties.length,LL('ακίνητα','properties')],[todayJobs.length,LL('καθαρισμοί σήμερα','cleans today')],[open.length,LL('εργασίες χωρίς καθαριστή','jobs without a cleaner'),open.length>0],[hired().length,LL('καθαριστές στην ομάδα','cleaners on the team')],[apps,LL('αιτήσεις προς έλεγχο','applications to review'),apps>0],[newLeads,LL('ακίνητα προς διαχείριση','properties to take on'),newLeads>0]].map(([n,l,h])=>`<div class="kpi${h?' hot':''}"><b>${n}</b><span>${l}</span></div>`).join('');
   $('j-prop').innerHTML=S.properties.length?opts(S.properties.map(p=>[p.id,p.name])):'<option value="">'+L('Προσθέστε πρώτα ακίνητο','Add a property first')+'</option>';
   if(!$('j-date').value)$('j-date').value=t;
@@ -777,7 +777,9 @@ async function submitReq(e){
   const doc={...prev,...r,managed:!!prev.managed,kinds:{...(prev.kinds||{}),[kind]:true},verified:!!(sameEmail&&prev.verified),vcode:'',createdAt:Date.now()};
   delete doc.id;
   if(isArea){doc.areaReq=area;doc.areaStatus='pending';doc.areaAt=Date.now();doc.avsynced=true}
-  else{doc.link=link;doc.plat=linkPlat(link);doc.status='pending';if(prev.link!==link)doc.info=null;{const mt=window.AMGMatch&&AMGMatch(link);if(mt)doc.info={...(doc.info||{}),...mt}}if(marea){doc.info={...(doc.info||{}),lat:+mla,lng:+mln,area:marea,addr:madr}}}
+  else{doc.link=link;doc.plat=linkPlat(link);doc.status='pending';if(prev.link!==link)doc.info=null;{const mt=window.AMGMatch&&AMGMatch(link);if(mt)doc.info={...(doc.info||{}),...mt}}{const items=propsOf(prev),old=items.find(x=>x.link===link);let inf=(old&&old.info)||null;if(marea)inf={...(inf||{}),lat:+mla,lng:+mln,area:marea,addr:madr};{const mt=window.AMGMatch&&AMGMatch(link);if(mt)inf={...(inf||{}),...mt}}
+    const it={pid:old?old.pid:'p'+Date.now().toString(36),link,plat:linkPlat(link),info:inf,status:kind==='assess'?'pending':(old?old.status:'listed'),assess:!!(old&&old.assess)||kind==='assess',list:!!(old&&old.list)||kind==='list',managed:!!(old&&old.managed),score:old?old.score==null?null:old.score:null,createdAt:old?old.createdAt:Date.now()};
+    doc.props=items.filter(x=>x.link!==link).concat([it])}if(marea){doc.info={...(doc.info||{}),lat:+mla,lng:+mln,area:marea,addr:madr}}}
   if(madr)doc.addr=madr;
   const b=f.querySelector('[type=submit]');b.disabled=true;
   try{
@@ -798,14 +800,22 @@ async function autoCode(email,fn){
 }
 const propDone=new Set();
 function propInfo(r){const i={...(r.info||{})};if(!i.area&&i.lat&&i.lng)i.area=nearestArea(+i.lat,+i.lng)||'';return i}
-const propReady=r=>r&&r.verified&&r.kinds&&r.kinds.assess&&r.status==='pending'&&r.info&&(r.info.bkr||r.info.abr)&&propInfo(r).area;
-async function deliverProperty(r,asAdmin){
-  if(!propReady(r)||propDone.has(r.id))return;propDone.add(r.id);
-  const info=propInfo(r);if(!RS.areas[info.area])await loadMarket();const A0=RS.areas[info.area];if(!A0)return;
-  const pr={...info,prop:info.title||r.link},t=autoText(info.area,pr),z=assess(info.area,info);
-  const rep={kind:'property',area:info.area,...t,req:pr,at:Date.now(),auto:true,snap:{a:info.area,area:A0,sec:RS.sec[A0.s],att:RS.att}};
-  try{if(live){const ref=db.doc('approved/'+r.id);const cur=asAdmin?((await ref.get()).data()||{}):(RQ.approved||{});const reports=(cur.reports||[]).filter(x=>!((x.kind||'property')==='property'&&x.area===info.area)).concat([rep]).slice(r.managed?-30:-5);await ref.set({reports});await db.doc('reqs/'+r.id).update({status:'sent',info,score:z?z.score:null,sentAt:Date.now(),vsynced:false})}
-    else{r.status='sent';r.info=info;r.score=z?z.score:null;const cur=(RQ.mine&&RQ.mine.id===r.id&&RQ.approved)||{};const reports=(cur.reports||[]).filter(x=>!((x.kind||'property')==='property'&&x.area===info.area)).concat([rep]);if(RQ.mine&&RQ.mine.id===r.id)RQ.approved={reports};RQ.vr.push({id:'v'+Date.now(),uid:r.id,name:r.name,email:r.email,phone:r.phone,link:r.link,kind:'property',area:info.area,score:r.score,managed:!!r.managed,at:rep.at,report:rep});renderReqs();renderVisitors();renderReqView()}}catch(e){propDone.delete(r.id)}
+/* every owner can hand AMG several properties: each one is an item in r.props */
+function propsOf(r){if(!r)return[];if(Array.isArray(r.props)&&r.props.length)return r.props;
+  return r.link?[{pid:'p0',link:r.link,plat:r.plat,info:r.info||null,status:r.status||'pending',assess:!!(r.kinds&&r.kinds.assess),list:!!(r.kinds&&r.kinds.list),managed:!!r.managed,score:r.score==null?null:r.score,createdAt:r.createdAt||0}]:[]}
+const itemReady=(r,p)=>!!(r&&r.verified&&p&&p.assess&&p.status==='pending'&&p.info&&(p.info.bkr||p.info.abr)&&propInfo(p).area);
+const propReady=r=>propsOf(r).some(p=>itemReady(r,p));
+async function deliverProperty(r,asAdmin){for(const p of propsOf(r).filter(p=>itemReady(r,p)))await deliverItem(r,p,asAdmin)}
+async function deliverItem(r,p,asAdmin){
+  const key=r.id+'|'+p.pid;if(propDone.has(key))return;propDone.add(key);
+  const info=propInfo(p);if(!RS.areas[info.area])await loadMarket();const A0=RS.areas[info.area];if(!A0){propDone.delete(key);return}
+  const pr={...info,prop:info.title||p.link,link:p.link,pid:p.pid},t=autoText(info.area,pr),z=assess(info.area,info);
+  const rep={kind:'property',pid:p.pid,area:info.area,...t,req:pr,at:Date.now(),auto:true,snap:{a:info.area,area:A0,sec:RS.sec[A0.s],att:RS.att}};
+  const keep=x=>!((x.kind||'property')==='property'&&(x.pid===p.pid||(!x.pid&&((x.req&&x.req.link)===p.link||(p.pid==='p0'&&x.area===info.area)))));
+  const np=propsOf(r).map(x=>x.pid===p.pid?{...x,status:'sent',info,score:z?z.score:null,sentAt:Date.now()}:x);
+  const upd={props:np,vsynced:false};if(p.link===r.link)Object.assign(upd,{status:'sent',info,score:z?z.score:null,sentAt:Date.now()});
+  try{if(live){const ref=db.doc('approved/'+r.id);const cur=asAdmin?((await ref.get()).data()||{}):(RQ.approved||{});const reports=(cur.reports||[]).filter(keep).concat([rep]).slice(-40);await ref.set({reports});await db.doc('reqs/'+r.id).update(upd);Object.assign(r,upd)}
+    else{Object.assign(r,upd);const cur=(RQ.mine&&RQ.mine.id===r.id&&RQ.approved)||{};const reports=(cur.reports||[]).filter(keep).concat([rep]);if(RQ.mine&&RQ.mine.id===r.id)RQ.approved={reports};RQ.vr.push({id:'v'+Date.now(),uid:r.id,name:r.name,email:r.email,phone:r.phone,link:p.link,kind:'property',area:info.area,score:z?z.score:null,managed:!!p.managed,at:rep.at,report:rep});renderReqs();renderVisitors();renderReqView()}}catch(e){propDone.delete(key)}
 }
 window.AMG.view=()=>renderReqView();
 async function deliverArea(){
@@ -984,12 +994,15 @@ function exportCSV(){
   const data='\ufeff'+lines.join('\n'),fn='AMG επισκέπτες.csv';
   (async()=>{try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:fn,data});return}}catch(e){return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=fn;a.click()})();
 }
-async function assignMgmt(id){
-  const r=RQ.all.find(x=>x.id===id);if(!r)return;
-  if(!r.info||!r.info.area){toast(L('Συμπληρώστε πρώτα τα στοιχεία του ακινήτου (περιοχή) με το «Ετοίμασε αναφορά».','Fill in the property details (area) first with "Draft report".'));return}
-  const pr={name:r.info.title||r.link,area:r.info.area,addr:'',beds:+r.info.beds||1,plat:r.plat==='ab'?'Airbnb':'Booking.com',link:r.link,ownerUid:id,owner:r.name,ownerEmail:r.email,ownerPhone:r.phone};
-  try{await add('properties',pr);if(live)await db.doc('reqs/'+id).update({managed:true,managedAt:Date.now()});else{r.managed=true;if(RQ.mine&&RQ.mine.id===id)RQ.mine.managed=true;renderReqs();renderVisitors();renderMy();navMy()}
-    toast(L(`Ανατέθηκε η διαχείριση. Ο/Η ${r.name} βλέπει πλέον την κονσόλα του/της.`,`Management assigned. ${r.name} now has a client console.`))}catch(e){}
+async function assignMgmt(key){
+  const [id,pid]=String(key).split('|'),r=RQ.all.find(x=>x.id===id);if(!r)return;
+  const items=propsOf(r),p=items.find(x=>x.pid===pid)||items.find(x=>!x.managed);if(!p)return;
+  const info=propInfo(p);
+  if(!info.area){toast(L('Λείπει η περιοχή του ακινήτου. Θα συμπληρωθεί αυτόματα από τον σύνδεσμο ή από το «Ετοίμασε αναφορά».','The property area is missing. It is filled from the link or with "Draft report".'));return}
+  const pr={name:info.title||p.link,area:info.area,addr:info.addr||'',beds:+info.beds||1,plat:p.plat==='ab'?'Airbnb':'Booking.com',link:p.link,ownerUid:id,owner:r.name,ownerEmail:r.email,ownerPhone:r.phone};
+  const np=items.map(x=>x.pid===p.pid?{...x,managed:true,managedAt:Date.now()}:x);
+  try{await add('properties',pr);if(live)await db.doc('reqs/'+id).update({props:np,managed:true,managedAt:Date.now()});else{r.props=np;r.managed=true;if(RQ.mine&&RQ.mine.id===id){RQ.mine.props=np;RQ.mine.managed=true}renderReqs();renderVisitors();renderMy();navMy()}
+    toast(L(`Η AMG ανέλαβε το «${pr.name}». Ο/Η ${r.name} το βλέπει πλέον στην Παρακολούθηση ακινήτου.`,`AMG took on "${pr.name}". ${r.name} now sees it in Property monitoring.`))}catch(e){}
 }
 
 /* client console (managed owners) */
@@ -1041,8 +1054,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-unbl
 var meTab='props';
 function renderMe(){const box=$('me-body');if(!box)return;
   const m=RQ.mine||(!live&&RQ.all[0])||{},reps=(RQ.approved&&RQ.approved.reports||[]).slice().reverse();reps.forEach(r=>mergeSnap(r.snap));
-  const managed=S.properties.filter(p=>m.id&&p.ownerUid===m.id);
-  const listed=m.link&&!managed.some(p=>p.link===m.link)?[{name:(m.info&&m.info.title)||'',link:m.link,area:m.info&&m.info.area,plat:m.plat}]:[];
+  const managed=S.properties.filter(p=>m.id&&p.ownerUid===m.id),items=propsOf(m);
+  const listed=items.filter(it=>!managed.some(p=>p.link===it.link));
   const lk=(u,pl)=>/^https:\/\//.test(u||'')?` · <a href="${esc(u)}" target="_blank" rel="noopener">${pl==='ab'||/airbnb/i.test(u)?'Airbnb':'Booking.com'}</a>`:'';
   box.innerHTML=`<div class="card" style="margin-bottom:16px"><b>${esc(m.name||[m.fn,m.ln].filter(Boolean).join(' '))}</b> <span class="muted small">${esc(m.email||'')}${m.phone?' · '+esc(m.phone):''}</span></div>
   <div class="me-grid">
@@ -1052,11 +1065,11 @@ function renderMe(){const box=$('me-body');if(!box)return;
   </div>
   <section class="card" id="me-props-s" style="margin:18px 0"${meTab==='props'?'':' hidden'}><div class="head" style="margin:0 0 8px"><h2 style="margin:0">${LL('Τα ακίνητά μου','My properties')}</h2><div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost sm" href="#report">${LL('Αξιολόγηση ακινήτου','Property assessment')}</a><a class="btn sun sm" href="#list">${LL('Καταχωρήστε ακίνητο','List a property')}</a></div></div>
    ${managed.map(p=>`<p><b>${esc(p.name)}</b> <span class="pill ok">${LL('Σε διαχείριση AMG','Managed by AMG')}</span><br><span class="small muted">${esc(an(p.area||''))}${lk(p.link)}</span> · <a class="small" href="#my">${LL('Παρακολούθηση live','Monitor live')}</a></p>`).join('')}
-   ${listed.map(p=>`<p><b>${esc(p.name||LL('Το ακίνητό σας','Your property'))}</b> <span class="pill open">${m.kinds&&m.kinds.list?LL('Καταχωρήθηκε · η AMG θα σας καλέσει','Listed · AMG will call you'):LL('Αξιολόγηση','Assessment')}</span><br><span class="small muted">${esc(p.area?an(p.area):'')}${lk(p.link,p.plat)}</span></p>`).join('')}
+   ${listed.map(p=>{const i=propInfo(p);return`<p><b>${esc(i.title||LL('Το ακίνητό σας','Your property'))}</b> <span class="pill ${p.status==='sent'?'ok':'open'}">${p.status==='sent'?LL('Η αξιολόγηση είναι στις αναφορές σας','Assessment in your reports'):p.assess&&p.status==='pending'?LL('Σε αξιολόγηση','Being assessed'):LL('Καταχωρήθηκε · η AMG θα σας καλέσει','Listed · AMG will call you')}</span><br><span class="small muted">${esc(i.area?an(i.area):'')}${lk(p.link,p.plat)}</span></p>`}).join('')}
    ${managed.length+listed.length?'':`<p class="muted">${LL('Δεν έχετε δηλώσει ακόμα ακίνητο.','You have not added a property yet.')}</p>`}
    ${managed.length?'':`<p class="small muted">${LL('Η παρακολούθηση σε πραγματικό χρόνο (καθαρισμοί, ημερολόγιο, κλείσιμο ημερομηνιών) ενεργοποιείται όταν η AMG αναλάβει τη διαχείριση.','Real-time monitoring (cleaning, calendar, blocking dates) opens once AMG takes on the management.')}</p>`}</section>
   <section id="me-reps-s" style="margin-top:18px"${meTab==='reps'?'':' hidden'}><h2>${LL('Οι αναφορές μου','My reports')}</h2>
-   ${reps.length?reps.map((r,i)=>`<details ${i?'':'open'} class="card" style="margin-bottom:10px"><summary><b>${(r.kind||'property')==='area'?LL('Περιοχή','Area'):LL('Ακίνητο','Property')}: ${esc(an(r.area))}</b> · ${fmtD(r.at)}</summary>${reportHTML(r.area,r,r.req,{at:r.at,approved:!r.auto})}</details>`).join(''):`<p class="empty">${LL('Δεν έχετε αναφορές ακόμα. Ζητήστε μία από την Αξιολόγηση Ακινήτου.','No reports yet. Request one from Property assessment.')}</p>`}</section>`;
+   ${reps.length?reps.map((r,i)=>`<details ${i?'':'open'} class="card" style="margin-bottom:10px"><summary><b>${(r.kind||'property')==='area'?LL('Περιοχή','Area')+': '+esc(an(r.area)):LL('Ακίνητο','Property')+': '+esc((r.req&&r.req.title)||an(r.area))+' · '+esc(an(r.area))}</b> · ${fmtD(r.at)}</summary>${reportHTML(r.area,r,r.req,{at:r.at,approved:!r.auto})}</details>`).join(''):`<p class="empty">${LL('Δεν έχετε αναφορές ακόμα. Ζητήστε μία από την Αξιολόγηση Ακινήτου.','No reports yet. Request one from Property assessment.')}</p>`}</section>`;
 }
 
 let uq='';
@@ -1064,20 +1077,20 @@ function renderUsers(){const box=$('users-body');if(!box)return;
   if(live&&!RQ.admin){box.innerHTML='';return}
   const q=uq.toLowerCase(),all=RQ.all.filter(r=>r.email||r.acct);
   const rows=all.filter(r=>!q||[r.name,r.fn,r.ln,r.email,r.phone].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.acctAt||b.createdAt||0)-(a.acctAt||a.createdAt||0));
-  const np=r=>S.properties.filter(p=>p.ownerUid===r.id).length,nr=r=>RQ.vr.filter(v=>v.uid===r.id).length;
+  const np=r=>Math.max(propsOf(r).length,S.properties.filter(p=>p.ownerUid===r.id).length),nr=r=>RQ.vr.filter(v=>v.uid===r.id).length;
   const how=r=>r.provider==='google'?'Google':r.acct?'Email':LL('Επισκέπτης','Visitor');
   const dt=r=>{const t=r.acctAt||r.createdAt;return t?new Date(t).toLocaleDateString(L('el-GR','en-GB'),{day:'numeric',month:'short',year:'numeric'}):''};
   const k=[[all.length,LL('χρήστες','users')],[all.filter(r=>r.acct).length,LL('με λογαριασμό','with an account')],[all.filter(r=>r.verified).length,LL('επιβεβαιωμένο email','email confirmed')],[all.filter(r=>r.managed).length,LL('ιδιοκτήτες σε διαχείριση','managed owners')]];
   box.innerHTML=`<div style="margin-bottom:14px">${kpi4(k)}</div>
   <div class="row" style="justify-content:start;gap:10px;margin-bottom:12px"><input id="u-q" type="search" value="${esc(uq)}" data-ph-el="Αναζήτηση: όνομα, email, τηλέφωνο" placeholder="Search: name, email, phone" style="max-width:360px"></div>
   <div class="scroll"><table><thead><tr><th>${LL('Όνομα','Name')}</th><th>Email</th><th>${LL('Τηλέφωνο','Phone')}</th><th>${LL('Λογαριασμός','Account')}</th><th class="n">${LL('Ακίνητα','Properties')}</th><th class="n">${LL('Αναφορές','Reports')}</th><th>${LL('Ημ/νία','Date')}</th><th></th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td><b>${esc(r.name||[r.fn,r.ln].filter(Boolean).join(' '))}</b>${r.managed?` <span class="pill ok">${LL('σε διαχείριση','managed')}</span>`:''}</td><td>${r.email?`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:''}${r.verified?' ✓':''}</td><td>${r.phone?`<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>`:''}</td><td>${how(r)}</td><td class="n">${np(r)}</td><td class="n">${nr(r)}</td><td class="small">${dt(r)}</td><td>${r.link&&!r.managed?`<button class="btn ghost sm" type="button" data-rq-manage="${esc(r.id)}">${LL('Ανάθεση διαχείρισης','Take on')}</button>`:''}</td></tr>`).join('')||`<tr><td colspan="8" class="muted">${LL('Δεν υπάρχουν χρήστες ακόμα.','No users yet.')}</td></tr>`}
+  ${rows.map(r=>`<tr><td><b>${esc(r.name||[r.fn,r.ln].filter(Boolean).join(' '))}</b>${r.managed?` <span class="pill ok">${LL('σε διαχείριση','managed')}</span>`:''}</td><td>${r.email?`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:''}${r.verified?' ✓':''}</td><td>${r.phone?`<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>`:''}</td><td>${how(r)}</td><td class="n">${np(r)}</td><td class="n">${nr(r)}</td><td class="small">${dt(r)}</td><td>${propsOf(r).some(p=>!p.managed)?`<a class="btn ghost sm" href="#leads">${LL('Ακίνητα προς ανάθεση','Properties to take on')}</a>`:''}</td></tr>`).join('')||`<tr><td colspan="8" class="muted">${LL('Δεν υπάρχουν χρήστες ακόμα.','No users yet.')}</td></tr>`}
   </tbody></table></div>`;
   if(typeof applyLang==='function')applyLang();
 }
 document.addEventListener('input',e=>{if(e.target.id==='u-q'){uq=e.target.value;const c=e.target.selectionStart;renderUsers();const n=$('u-q');if(n){n.focus();n.setSelectionRange(c,c)}}});
-window.AMGFill=async(id,info)=>{const r=RQ.all.find(x=>x.id===id);if(!r)return'not found';if(!RQ.admin)return'not admin';const inf={...(r.info||{}),...info};if(live)await db.doc('reqs/'+id).update({info:inf});const r2={...r,info:inf};if(!propReady(r2))return'not ready';await deliverProperty(r2,true);return'sent'};
-window.AMGPending=()=>RQ.all.filter(r=>r.kinds&&r.kinds.assess&&r.status==='pending'&&r.verified&&r.link).map(r=>({id:r.id,link:r.link,area:(r.info&&r.info.area)||'',name:r.name||''}));
+window.AMGFill=async(id,info,pid)=>{const r=RQ.all.find(x=>x.id===id);if(!r)return'not found';if(!RQ.admin)return'not admin';const items=propsOf(r),p=items.find(x=>x.pid===pid)||items.find(x=>x.assess&&x.status==='pending');if(!p)return'no pending property';const inf={...(p.info||{}),...info};const np=items.map(x=>x.pid===p.pid?{...x,info:inf}:x);const upd={props:np};if(p.link===r.link)upd.info=inf;if(live)await db.doc('reqs/'+id).update(upd);Object.assign(r,upd);const p2=np.find(x=>x.pid===p.pid);if(!itemReady(r,p2))return'not ready';await deliverItem(r,p2,true);return'sent'};
+window.AMGPending=()=>RQ.all.flatMap(r=>r.verified?propsOf(r).filter(p=>p.assess&&p.status==='pending'&&p.link).map(p=>({id:r.id,pid:p.pid,link:p.link,area:(p.info&&p.info.area)||'',name:r.name||''})):[]);
 async function myNew(){const m=RQ.mine;if(!m)return;
   const upd0={kinds:{...(m.kinds||{}),assess:true},status:'pending',createdAt:Date.now()};
   try{if(live)await db.doc('reqs/'+m.id).update(upd0);else{Object.assign(m,upd0);renderReqs();renderVisitors()}renderMy();toast(L('Το αίτημα στάλθηκε στην AMG. Η αναφορά θα εμφανιστεί εδώ.','Request sent to AMG. The report will appear here.'))}catch(e){toast(L('Δεν στάλθηκε.','Not sent.'))}}
@@ -1243,17 +1256,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pdf]');if(
 /* AMG: properties submitted through "List your property", shown in Property management */
 function renderListings(){const box=$('listings');if(!box)return;
   if(live&&!RQ.admin){box.innerHTML='';return}
-  const rows=RQ.all.filter(r=>r.kinds&&r.kinds.list).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  const card=r=>{const i=r.info||{},nm=[r.fn,r.ln].filter(Boolean).join(' ')||r.name||'',ad=r.addr||i.addr||'';
-    const where=[i.area?an(i.area):'',ad].filter(Boolean).map(esc).join(' · ');
-    const lk=r.link&&/^https:\/\//.test(r.link)?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${r.plat==='ab'?'Airbnb':'Booking.com'}</a>`:'';
-    const dt=r.createdAt?new Date(r.createdAt).toLocaleDateString(L('el-GR','en-GB'),{day:'numeric',month:'short'}):'';
-    return`<div class="card item"><div><b>${esc(i.title||nm||r.email||'')}</b> ${r.managed?`<span class="pill ok">${LL('Σε διαχείριση AMG','Managed by AMG')}</span>`:`<span class="pill open">${LL('Νέο','New')}</span>`} ${r.verified?'<span class="pill ok">✓ email</span>':`<span class="pill">${LL('email χωρίς επιβεβαίωση','email not confirmed')}</span>`}
-      <p class="small">${esc(nm)}${r.phone?' · <a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a>':''}${r.email?' · '+esc(r.email):''}</p>
+  const rows=RQ.all.flatMap(r=>propsOf(r).map(p=>({r,p}))).sort((a,b)=>(b.p.createdAt||0)-(a.p.createdAt||0));
+  const card=({r,p})=>{const i=propInfo(p),nm=[r.fn,r.ln].filter(Boolean).join(' ')||r.name||'';
+    const where=[i.area?an(i.area):'',i.addr||''].filter(Boolean).map(esc).join(' · ');
+    const lk=p.link&&/^https:\/\//.test(p.link)?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${p.plat==='ab'?'Airbnb':'Booking.com'}</a>`:'';
+    const dt=p.createdAt?new Date(p.createdAt).toLocaleDateString(L('el-GR','en-GB'),{day:'numeric',month:'short'}):'';
+    const st=p.managed?`<span class="pill ok">${LL('Σε διαχείριση AMG','Managed by AMG')}</span>`:p.status==='sent'?`<span class="pill ok">${LL('Αξιολόγηση στάλθηκε','Assessment sent')}</span>`:p.assess&&p.status==='pending'?`<span class="pill open">${LL('Σε αξιολόγηση','Being assessed')}</span>`:`<span class="pill open">${LL('Νέο','New')}</span>`;
+    return`<div class="card item"><div><b>${esc(i.title||p.link||'')}</b> ${st} ${p.list?`<span class="pill go">${LL('Καταχώρηση','Listing')}</span>`:''}
+      <p class="small">${esc(nm)}${r.phone?' · <a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a>':''}${r.email?' · '+esc(r.email):''}${propsOf(r).length>1?` · <b>${propsOf(r).length}</b> ${LL('ακίνητα','properties')}`:''}</p>
       <p class="small muted">${[where,lk,dt].filter(Boolean).join(' · ')}</p></div>
-      <div>${r.managed?'':`<button class="btn sm" type="button" data-rq-manage="${esc(r.id)}">${LL('Ανάθεση διαχείρισης','Take on management')}</button>`}</div></div>`};
-  box.innerHTML=`<h3 style="margin:4px 0 10px">${LL('Δηλωμένα ακίνητα προς διαχείριση','Properties submitted for management')} <span class="muted">${rows.length}</span></h3>`
-    +(rows.map(card).join('')||`<div class="empty">${LL('Δεν έχει δηλωθεί ακόμα ακίνητο από το «Καταχωρήστε ακίνητο».','No properties submitted yet from "List your property".')}</div>`)
+      <div>${p.managed?'':`<button class="btn sm" type="button" data-rq-manage="${esc(r.id+'|'+p.pid)}">${LL('Ανάθεση διαχείρισης','Take on management')}</button>`}</div></div>`};
+  box.innerHTML=`<h3 style="margin:4px 0 10px">${LL('Ακίνητα ιδιοκτητών','Owner properties')} <span class="muted">${rows.length}</span></h3>`
+    +(rows.map(card).join('')||`<div class="empty">${LL('Δεν έχει δηλωθεί ακόμα ακίνητο.','No properties submitted yet.')}</div>`)
     +(S.leads.length?`<h3 style="margin:22px 0 10px">${LL('Παλαιότερες φόρμες ιδιοκτητών','Earlier owner forms')}</h3>`:'');
 }
 /*END AREAREPORTS*/
