@@ -758,7 +758,7 @@ async function submitReq(e){
   const v=n=>f.elements[n]?(f.elements[n].value||'').trim():'',kind=f.dataset.kind,isArea=kind==='area';
   const r={fn:v('fn'),ln:v('ln'),email:v('email'),phone:v('phone')};
   if(!r.fn||!r.ln||!r.phone||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email)){toast(L('Συμπληρώστε όνομα, επώνυμο, σωστό email και τηλέφωνο.','Add your first and last name, a valid email and a phone.'));return}
-  const link=v('link'),mla=v('lat'),mln=v('lng'),madr=v('addr'),marea=v('maparea');let area=v('area')||(isArea?marea:'');
+  const link=((v('link').match(/https?:\/\/[^\s<>"']+/i)||[''])[0]).replace(/^http:/i,'https:').replace(/[).,;]+$/,''),mla=v('lat'),mln=v('lng'),madr=v('addr'),marea=v('maparea');let area=v('area')||(isArea?marea:'');
   if(isArea&&!area){toast(L('Επιλέξτε την περιοχή.','Choose the area.'));return}
   if(!isArea&&(!/^https:\/\//i.test(link)||!linkPlat(link))){toast(L('Βάλτε σύνδεσμο από το Booking.com ή το Airbnb (αρχίζει με https://).','Add a Booking.com or Airbnb link (starting with https://).'));return}
   if(!f.elements.ok.checked){toast(L('Χρειάζεται η συγκατάθεσή σας για την επικοινωνία.','Please agree to be contacted.'));return}
@@ -888,7 +888,7 @@ async function syncV(){if(syncing||!RQ.admin||!live)return;syncing=true;
 async function connectReports(){
   $('rq-form').innerHTML=formHTML('assess');$('ls-form').innerHTML=formHTML('list');$('ar-form').innerHTML=formHTML('area');['assessmap','listmap','areamap'].forEach(i=>mapInit(i));
   const rall=()=>{renderReqs();renderReqView();renderVisitors();renderReportsPage();renderYield();navMy()};
-  if(!live){RQ.all=[{id:'u1',name:'Sample owner',fn:'Sample',ln:'owner',email:'owner@example.com',phone:'690 000 0099',link:'https://www.booking.com/Share-example',plat:'bk',kinds:{assess:true},verified:true,info:{title:'Marousi Loft',area:'Marousi',bkr:'8.6',bkv:'24',abr:'',abv:'',price:'160',beds:'1'},status:'pending',createdAt:Date.now()-54e5}];RQ.admin=true;rall();return}
+  if(!live){RQ.all=[{id:'u1',name:'Sample owner',fn:'Sample',ln:'owner',email:'owner@example.com',phone:'690 000 0099',link:'https://www.booking.com/searchresults.html?ss=Marousi%2C+Athens',plat:'bk',kinds:{assess:true},verified:true,info:{title:'Marousi Loft',area:'Marousi',bkr:'8.6',bkv:'24',abr:'',abv:'',price:'160',beds:'1'},status:'pending',createdAt:Date.now()-54e5}];RQ.admin=true;rall();return}
   rall();
   try{const c=window.claude,u=await c.use('user');RQ.uid=u?await u.id():null;RQ.admin=u?!!(await u.canEdit()):false;RQ.sample=await c.use('sample')}catch(e){}
   await loadMarket();renderYield();$('rq-form').innerHTML=formHTML('assess');$('ls-form').innerHTML=formHTML('list');$('ar-form').innerHTML=formHTML('area');['assessmap','listmap','areamap'].forEach(i=>mapInit(i));applyLang();
