@@ -770,7 +770,7 @@ async function submitReq(e){
   const link=((v('link').match(/https?:\/\/[^\s<>"']+/i)||[''])[0]).replace(/^http:/i,'https:').replace(/[).,;]+$/,''),mla=v('lat'),mln=v('lng'),madr=v('addr'),marea=v('maparea');let area=v('area')||(isArea?marea:'');
   if(isArea&&!area){toast(L('Επιλέξτε την περιοχή.','Choose the area.'));return}
   if(!isArea&&(!/^https:\/\//i.test(link)||!linkPlat(link))){toast(L('Βάλτε σύνδεσμο από το Booking.com ή το Airbnb (αρχίζει με https://).','Add a Booking.com or Airbnb link (starting with https://).'));return}
-  if(!isArea&&!/airbnb\.[a-z.]+\/(rooms|h|slink)\/|abnb\.me\/|booking\.com\/(hotel\/|Share-)/i.test(link)){toast(L('Χρειαζόμαστε τον σύνδεσμο της αγγελίας σας. Στην εφαρμογή Booking.com ή Airbnb ανοίξτε το κατάλυμα, πατήστε Κοινοποίηση → Αντιγραφή συνδέσμου και επικολλήστε τον εδώ.','We need the link to your listing. In the Booking.com or Airbnb app open the place, tap Share → Copy link and paste it here.'));return}
+  if(!isArea&&(/admin\.booking\.com|\/hoteladmin\/|extranet/i.test(link)||!/airbnb\.[a-z.]+\/(rooms|h|slink)\/|abnb\.me\/|booking\.com\/(hotel\/[a-z]{2}\/|Share-)/i.test(link))){toast(L('Χρειαζόμαστε τον σύνδεσμο της αγγελίας σας. Στην εφαρμογή Booking.com ή Airbnb ανοίξτε το κατάλυμα, πατήστε Κοινοποίηση → Αντιγραφή συνδέσμου και επικολλήστε τον εδώ.','We need the link to your listing. In the Booking.com or Airbnb app open the place, tap Share → Copy link and paste it here.'));return}
   if(!f.elements.ok.checked){toast(L('Χρειάζεται η συγκατάθεσή σας για την επικοινωνία.','Please agree to be contacted.'));return}
   r.name=r.fn+' '+r.ln;
   const prev=RQ.mine||{},sameEmail=prev.email===r.email;
