@@ -516,7 +516,7 @@ function renderCleaners(){
   const team=hired();
   $('me').innerHTML=opts([['',L('Επιλέξτε το όνομά σας','Choose your name')]].concat(team.map(c=>[c.id,c.name])),me||'');
   const c=cleaner(me),t=localDate();
-  if(!c||c.status!=='hired'){$('cl-jobs').innerHTML='<div class="empty">'+LL('Επιλέξτε το όνομά σας για να δείτε τις εργασίες σας. Νέος/α; Κάντε αίτηση παρακάτω.','Choose your name to see your jobs. New here? Apply below.')+'</div>';}
+  if(!c||c.status!=='hired'){$('cl-jobs').innerHTML='<div class="empty">'+LL('Επιλέξτε το όνομά σας για να δείτε τις εργασίες σας. Νέος/α; <a href="#cv">Υποβολή βιογραφικού</a>.','Choose your name to see your jobs. New here? <a href="#cv">Submit your CV</a>.')+'</div>';}
   else{
     const mine=S.jobs.filter(j=>j.cleanerId===me&&j.status!=='done'&&j.date>=localDate(new Date(Date.now()-864e5)));
     $('cl-jobs').innerHTML=mine.map(j=>{const p=prop(j.propId);const ck=j.checks||{};const n=CHECKS.filter(([k])=>ck[k]).length;
