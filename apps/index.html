@@ -112,7 +112,7 @@ html[lang=el] en,html[lang=en] el{display:none}
 <header class="top">
   <div class="in">
     <a class="logo" href="#console"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#f2b632"/><path d="M8 30V17l12-8 12 8v13" fill="none" stroke="#0c2a4a" stroke-width="3.2" stroke-linejoin="round"/><rect x="16" y="20" width="8" height="10" rx="1" fill="#0c2a4a"/></svg>AMG Operations</a>
-    <nav class="apps" aria-label="Apps"><a href="#report"><el>Αξιολόγηση Ακινήτου</el><en>Property assessment</en></a><a href="#area"><el>Αξιολόγηση Περιοχής</el><en>Area report</en></a><a href="#yield"><el>Βραχυχρόνια ή Μακροχρόνια;</el><en>Short or long-term?</en></a><a href="#list"><el>Καταχωρήστε ακίνητο</el><en>List your property</en></a><a href="#my" hidden><el>Η κονσόλα μου</el><en>My console</en></a><details class="dd"><summary><el>Διαχείριση ακινήτων</el><en>Property management</en></summary><div class="ddm"><a href="#console"><el>Επιλογή Ακινήτου</el><en>Select property</en></a><a href="#cleaners"><el>Εφαρμογή προγραμματισμού καθαρισμού</el><en>Cleaning scheduling app</en></a><a href="#cv"><el>Υποβολή βιογραφικού</el><en>Submit your CV</en></a></div></details></nav>
+    <nav class="apps" aria-label="Apps"><a href="#report"><el>Αξιολόγηση Ακινήτου</el><en>Property assessment</en></a><a href="#area"><el>Αξιολόγηση Περιοχής</el><en>Area report</en></a><a href="#yield"><el>Βραχυχρόνια ή Μακροχρόνια;</el><en>Short or long-term?</en></a><a href="#list"><el>Καταχωρήστε ακίνητο</el><en>List your property</en></a><details class="dd"><summary><el>Διαχείριση ακινήτων</el><en>Property management</en></summary><div class="ddm"><a href="#console"><el>Κονσόλα διαχείρισης AMG</el><en>AMG management console</en></a><a href="#my"><el>Επιλογή Ακινήτου</el><en>Select property</en></a><a href="#cleaners"><el>Εφαρμογή προγραμματισμού καθαρισμού</el><en>Cleaning scheduling app</en></a><a href="#cv"><el>Υποβολή βιογραφικού</el><en>Submit your CV</en></a></div></details></nav>
     <span id="mode">…</span>
     <button class="btn ghost sm" id="fb-login" type="button" hidden style="white-space:nowrap;background:#f2b632;color:#0c2a4a;border:0;font-weight:700"></button>
     <button class="lang" id="lang" type="button" aria-label="Language / Γλώσσα"><el>EN</el><en>ΕΛ</en></button>
@@ -153,7 +153,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <main id="v-console" class="wrap" hidden>
   <div class="head">
-    <div><h1><el>Διαχείριση ακινήτων</el><en>Property management</en></h1><p class="muted" id="today"></p></div>
+    <div><h1><el>Κονσόλα διαχείρισης AMG</el><en>AMG management console</en></h1><p class="muted" id="today"></p></div>
     <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn vislink" href="#visitors"><el>Αναφορές επισκεπτών</el><en>Visitor reports</en><span class="cnt"></span></a></div>
   </div>
   <div class="kpis" id="kpis"></div>
@@ -361,7 +361,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 <!-- ============ AMG: VISITOR REPORTS DATABASE ============ -->
 <main id="v-visitors" class="wrap" hidden>
-  <div class="head"><div><a class="small" href="#console">← <el>Διαχείριση ακινήτων</el><en>Property management</en></a><h1><el>Αναφορές επισκεπτών</el><en>Visitor reports</en></h1><p class="muted" style="max-width:70ch"><el>Η βάση δεδομένων με όλους τους επισκέπτες που ζήτησαν αξιολόγηση ή καταχώρηση και κάθε αναφορά που εγκρίθηκε. Στείλτε κωδικό, ετοιμάστε και εγκρίνετε αναφορές, και αναθέστε τη διαχείριση: τότε ο πελάτης αποκτά δική του κονσόλα με τις αναφορές του.</el><en>The database of every visitor who asked for an assessment or listing and every approved report. Send codes, draft and approve reports, and assign management: the client then gets a console with their reports.</en></p></div></div>
+  <div class="head"><div><a class="small" href="#console">← <el>Κονσόλα διαχείρισης AMG</el><en>AMG management console</en></a><h1><el>Αναφορές επισκεπτών</el><en>Visitor reports</en></h1><p class="muted" style="max-width:70ch"><el>Η βάση δεδομένων με όλους τους επισκέπτες που ζήτησαν αξιολόγηση ή καταχώρηση και κάθε αναφορά που εγκρίθηκε. Στείλτε κωδικό, ετοιμάστε και εγκρίνετε αναφορές, και αναθέστε τη διαχείριση: τότε ο πελάτης αποκτά δική του κονσόλα με τις αναφορές του.</el><en>The database of every visitor who asked for an assessment or listing and every approved report. Send codes, draft and approve reports, and assign management: the client then gets a console with their reports.</en></p></div></div>
   <div id="vis-ctl" hidden>
     <div id="vis-kpis" style="margin-bottom:14px"></div>
     <div class="row noprint" style="justify-content:start;gap:10px;margin-bottom:12px;flex-wrap:wrap"><input id="vis-q" type="search" style="max-width:22em" data-ph-el="Αναζήτηση: όνομα, email, περιοχή…" placeholder="Search: name, email, area…"><select id="vis-st" style="max-width:14em"><option value="" data-el="Όλα">All</option><option value="pending" data-el="Σε αναμονή">Pending</option><option value="approved" data-el="Εγκρίθηκαν">Approved</option><option value="rejected" data-el="Απορρίφθηκαν">Rejected</option><option value="managed" data-el="Σε διαχείριση AMG">Managed by AMG</option></select><button class="btn ghost sm" type="button" data-vis-csv><el>Εξαγωγή CSV</el><en>Export CSV</en></button></div>
@@ -409,7 +409,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 <!-- ============ CLIENT CONSOLE ============ -->
 <main id="v-my" class="wrap" hidden>
-  <div class="head"><div><h1><el>Η κονσόλα μου</el><en>My console</en></h1></div></div>
+  <div class="head"><div><h1><el>Επιλογή Ακινήτου</el><en>Select property</en></h1></div></div>
   <div id="my-body"></div>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -968,7 +968,7 @@ async function assignMgmt(id){
 }
 
 /* client console (managed owners) */
-function navMy(){const a=document.querySelector('.apps a[href="#my"]');if(a)a.hidden=!(RQ.mine&&RQ.mine.managed)&&live;
+function navMy(){const a=document.querySelector('a.mylink');if(a)a.hidden=!(RQ.mine&&RQ.mine.managed)&&live;
   document.querySelectorAll('a.vislink').forEach(x=>x.hidden=live&&!RQ.admin);document.querySelectorAll('.apps a[href="#area"]').forEach(x=>x.hidden=live&&!RQ.admin&&!OPEN_ACCESS)}
 function renderMy(){
   const box=$('my-body');if(!box)return;const m=RQ.mine;
@@ -1208,6 +1208,10 @@ function apply(){
   for(const id of GATED){const m=document.getElementById(id);if(!m)continue;
     let p=m.querySelector(':scope>.acctgate');if(!p){p=document.createElement('div');p.className='acctgate';m.prepend(p)}
     m.classList.toggle('gated',g);p.innerHTML=g?panel():''}
+  const cm=document.getElementById('v-console');
+  if(cm){let p=cm.querySelector(':scope>.acctgate');if(!p){p=document.createElement('div');p.className='acctgate';cm.prepend(p)}
+    const ad=FB.isAdmin();cm.classList.toggle('gated',!ad);
+    p.innerHTML=ad?'':`<div class="panel acct" style="text-align:center"><p style="font-size:40px;margin:0">🔒</p><h2>${LL('Κονσόλα διαχείρισης AMG','AMG management console')}</h2><p class="muted">${LL('Μόνο για την ομάδα της AMG Property Management.','For the AMG Property Management team only.')}</p><div><button class="btn sun" type="button" data-ac="amg">${LL('Σύνδεση AMG','AMG sign-in')}</button></div></div>`}
   const b=document.getElementById('fb-login');
   if(b&&client()&&!FB.isAdmin()){b.hidden=false;b.innerHTML=LL('Αποσύνδεση','Sign out');b.title=usr().email||'';b.onclick=()=>FB.signOut()}
   for(const t of document.querySelectorAll('.acctgate [data-ph-el]'))t.placeholder=L(t.dataset.phEl,t.placeholder);
@@ -1228,6 +1232,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ac]'
   if(a==='tab-up'||a==='tab-in'){tab=a==='tab-up'?'up':'in';apply();return}
   b.disabled=true;
   try{
+    if(a==='amg'){await FB.signIn();return}
     if(a==='check'){await u.reload();if(usr().emailVerified){await fs.doc('reqs/'+u.uid).set({verified:true,email:u.email,verifiedAt:Date.now()},{merge:true});location.reload()}else toast(L('Δεν έχει επιβεβαιωθεί ακόμα. Πατήστε τον σύνδεσμο στο email.','Not confirmed yet. Click the link in the email.'))}
     else if(a==='resend'){await u.sendEmailVerification({url:location.href});toast(L('Στάλθηκε ξανά.','Sent again.'))}
     else if(a==='out')await FB.signOut();
