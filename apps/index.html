@@ -1344,20 +1344,12 @@ function apply(){
   prefill();
 }
 function prefill(){
-  if(!ok()||!prof)return;
-  const em=prof.email||(usr()&&usr().email)||'',full=!!(prof.fn&&prof.ln&&prof.phone&&em);
+  const u=usr();if(!u||u.isAnonymous)return;
+  const p=prof||{},nm=(u.displayName||'').trim().split(/\s+/);
+  const v={fn:p.fn||nm[0]||'',ln:p.ln||nm.slice(1).join(' ')||'',phone:p.phone||u.phoneNumber||'',email:p.email||u.email||''};
   for(const f of document.querySelectorAll('form.rqf')){
-    const set=(n,v)=>{const el=f.elements[n];if(el&&!el.value&&v)el.value=v};
-    set('fn',prof.fn);set('ln',prof.ln);set('phone',prof.phone);set('email',em);
-    if(f.elements.email&&client())f.elements.email.readOnly=true;
-    if(f.elements.ok)f.elements.ok.checked=true;
-    /* signed-in users are not asked again for name, phone or email */
-    for(const n of ['fn','ln','phone','email']){const el=f.elements[n],lb=el&&el.closest('label');if(lb)lb.hidden=full}
-    const okl=f.elements.ok&&f.elements.ok.closest('label');if(okl)okl.hidden=full;
-    let who=f.querySelector('.acwho');
-    if(full){if(!who){who=document.createElement('p');who.className='acwho small muted';who.style.margin='0';f.prepend(who)}
-      who.innerHTML=`${LL('Ως','As')} <b>${esc(prof.fn+' '+prof.ln)}</b> · ${esc(em)} · ${esc(prof.phone)}`}
-    else if(who)who.remove()}
+    for(const n of ['fn','ln','phone','email']){const el=f.elements[n];if(el&&!el.value&&v[n])el.value=v[n]}
+    if(f.elements.ok)f.elements.ok.checked=true}
 }
 for(const id of GATED.concat(ADMINONLY)){const m=document.getElementById(id);if(m){m.classList.add('gated');const p=document.createElement('div');p.className='acctgate';p.innerHTML='<p class="muted" style="text-align:center;padding:40px">…</p>';m.prepend(p)}}
 let pf=null;new MutationObserver(()=>{clearTimeout(pf);pf=setTimeout(prefill,120)}).observe(document.body,{childList:true,subtree:true});
