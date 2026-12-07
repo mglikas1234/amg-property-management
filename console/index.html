@@ -845,7 +845,7 @@ async function sendVcode(b){
 /* AMG console: requests, email confirmation, AI Agent draft, approval */
 let draft=null;RQ.codes={};RQ.vr=[];
 const infoTxt=i=>i?[i.title,i.area?an(i.area):'',i.bkr?'Booking '+i.bkr+(i.bkv?' ('+i.bkv+')':''):'',i.abr?'Airbnb '+i.abr+(i.abv?' ('+i.abv+')':''):'',i.price?eur(+i.price)+' / 2':'',i.beds?i.beds+' '+L('υ/δ','bd'):''].filter(Boolean).join(' · '):'';
-function renderReqs(){try{renderListings()}catch(e){}try{renderUsers()}catch(e){}try{renderRank()}catch(e){}
+function renderReqs(){try{renderListings()}catch(e){}try{renderUsers()}catch(e){}try{renderRank()}catch(e){}try{if(typeof renderMy==='function')renderMy()}catch(e){}
   const box=$('rq-admin');if(!box)return;
   if(live&&!RQ.admin){box.innerHTML=`<p class="empty">${LL('Μόνο η AMG βλέπει και εγκρίνει αιτήματα.','Only AMG can see and approve requests.')}</p>`;return}
   for(const r of RQ.all){if(!r.verified&&r.vcode&&((RQ.codes[r.id]&&r.vcode===RQ.codes[r.id])||(r.chash&&r.hok))){r.verified=true;if(live)db.doc('reqs/'+r.id).update({verified:true,verifiedAt:Date.now()}).catch(()=>{})}}
