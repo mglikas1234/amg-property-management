@@ -424,6 +424,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="head"><div><h1><el>Παρακολούθηση ακινήτου/ων</el><en>Property monitoring</en></h1><p class="muted"><el>Το ακίνητό σας σε πραγματικό χρόνο: καθαρισμοί, ημερολόγιο, αναφορές.</el><en>Your property in real time: cleaning, calendar, reports.</en></p></div></div>
   <div id="my-body"></div>
 </main>
+<main id="v-rank" class="wrap" hidden>
+  <div class="head"><div><h1><el>Κατάταξη</el><en>Rankings</en></h1><p class="muted"><el>Κατάταξη περιοχών σε όλη την Αττική ή ανά τομέα, και κατάταξη των ακινήτων των ιδιοκτητών. Μόνο για τον διαχειριστή.</el><en>Area ranking for all of Attica or by sector, and ranking of owner properties. Administrator only.</en></p></div></div>
+  <div id="rank-body"></div>
+</main>
 <main id="v-users" class="wrap" hidden>
   <div class="head"><div><h1><el>Διαχείριση χρηστών</el><en>User management</en></h1><p class="muted"><el>Όλοι οι εγγεγραμμένοι χρήστες και επισκέπτες: στοιχεία επικοινωνίας, τρόπος εγγραφής, ακίνητα και αναφορές.</el><en>Every registered user and visitor: contact details, how they signed up, properties and reports.</en></p></div></div>
   <div id="users-body"></div>
@@ -497,7 +501,7 @@ async function connect(){
 function setMode(l){$('mode').innerHTML=l?'Live':LL('Δοκιμή: ενδεικτικά δεδομένα','Preview: sample data, not saved')}
 
 /* ---------- routing ---------- */
-const views=['console','cleaners','list','report','area','yield','reports','visitors','my','me','users'];
+const views=['console','cleaners','list','report','area','yield','reports','visitors','my','me','users','rank'];
 function route(){let h=location.hash.slice(1);const cv=h==='cv';$('v-cleaners').classList.toggle('cvmode',cv);if(cv)h='cleaners';if(h==='myprops'||h==='myreports'){meTab=h==='myprops'?'props':'reps';h='me';try{renderMe()}catch(e){}}const ctab=['jobs','props','team','leads'].includes(h)?h:null;if(ctab){h='console';setTimeout(()=>{const b=document.querySelector('#ctabs [data-t="'+ctab+'"]');if(b)b.click()},0)}if(h==='area')h='reports';if(window.AMG_ALLOW&&!AMG_ALLOW.includes(h))h=AMG_DEF;const v=views.includes(h)?h:(window.AMG_DEF||'console');for(const x of views)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.apps a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current');document.querySelectorAll('.apps a').forEach(a=>{if(a.getAttribute('href')==='#'+(ctab||(v==='console'&&document.querySelector('.apps a[href="#jobs"]')?(($('ctabs').querySelector('[aria-selected=true]')||{}).dataset||{}).t||'jobs':v==='me'?(meTab==='props'?'myprops':'myreports'):v==='reports'?'area':cv?'cv':v)))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const dd=document.querySelector('.apps .dd');if(dd){dd.open=false;dd.classList.toggle('cur',!!dd.querySelector('a[aria-current]'))}window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const dd=document.querySelector('.apps .dd');if(dd&&dd.open&&!dd.contains(e.target))dd.open=false});
@@ -841,7 +845,7 @@ async function sendVcode(b){
 /* AMG console: requests, email confirmation, AI Agent draft, approval */
 let draft=null;RQ.codes={};RQ.vr=[];
 const infoTxt=i=>i?[i.title,i.area?an(i.area):'',i.bkr?'Booking '+i.bkr+(i.bkv?' ('+i.bkv+')':''):'',i.abr?'Airbnb '+i.abr+(i.abv?' ('+i.abv+')':''):'',i.price?eur(+i.price)+' / 2':'',i.beds?i.beds+' '+L('υ/δ','bd'):''].filter(Boolean).join(' · '):'';
-function renderReqs(){try{renderListings()}catch(e){}try{renderUsers()}catch(e){}
+function renderReqs(){try{renderListings()}catch(e){}try{renderUsers()}catch(e){}try{renderRank()}catch(e){}
   const box=$('rq-admin');if(!box)return;
   if(live&&!RQ.admin){box.innerHTML=`<p class="empty">${LL('Μόνο η AMG βλέπει και εγκρίνει αιτήματα.','Only AMG can see and approve requests.')}</p>`;return}
   for(const r of RQ.all){if(!r.verified&&r.vcode&&((RQ.codes[r.id]&&r.vcode===RQ.codes[r.id])||(r.chash&&r.hok))){r.verified=true;if(live)db.doc('reqs/'+r.id).update({verified:true,verifiedAt:Date.now()}).catch(()=>{})}}
@@ -1095,6 +1099,30 @@ window.AMGPending=()=>RQ.all.flatMap(r=>r.verified?propsOf(r).filter(p=>p.assess
 function infoForLink(link){if(!link)return null;const pool=RQ.all.concat(RQ.mine?[RQ.mine]:[]);for(const r of pool)for(const p of propsOf(r))if(p.link===link&&p.info)return propInfo(p);return null}
 function rankBadge(info){const i=info||{};if(!i.area||!(i.bkr||i.abr)||!RS.areas[i.area])return'';const z=assess(i.area,i);if(!z)return'';
   return z.plats.map(p=>`<span class="rk">${p.k==='ab'?'Airbnb':'Booking.com'} ${p.k==='ab'?(+p.x).toFixed(2):f1(p.x)}${p.k==='ab'?'/5':'/10'} · ${LL('θέση','rank')} <b>${p.ra}</b> ${LL('από','of')} ${p.na} ${LL('στην περιοχή','in')} ${esc(an(i.area))} · ${LL('θέση','rank')} <b>${p.ratt}</b> ${LL('από','of')} ${p.natt.toLocaleString('el-GR')} ${LL('στην Αττική','in Attica')}</span>`).join('')}
+/* AMG console: ranking of areas (Attica or one sector) and of the properties owners gave AMG */
+let rkSec='*',rkBy='bk';
+function renderRank(){const box=$('rank-body');if(!box)return;
+  if(live&&!RQ.admin){box.innerHTML='';return}
+  if(!hasRS()){box.innerHTML=`<p class="muted">${LL('Φόρτωση στοιχείων αγοράς…','Loading market data…')}</p>`;return}
+  const val=A=>rkBy==='bk'?(A.bk&&A.bk.avg):rkBy==='ab'?(A.ab&&A.ab.avg):rkBy==='n'?((A.ab?A.ab.n:0)+(A.bk?A.bk.n:0)):((A.bk&&A.bk.pm)||(A.ab&&A.ab.pm));
+  const rows=Object.keys(RS.areas).filter(k=>rkSec==='*'||RS.areas[k].s===rkSec).map(k=>({k,A:RS.areas[k],v:val(RS.areas[k])||0})).sort((a,b)=>b.v-a.v);
+  const sb=(v,l)=>`<button type="button" class="btn ${rkSec===v?'':'ghost '}sm" data-rk-sec="${v}">${l}</button>`;
+  const f2=x=>x==null?'–':(+x).toFixed(2),n0=x=>x==null?'–':(+x).toLocaleString('el-GR');
+  const items=RQ.all.flatMap(r=>propsOf(r).map(p=>({r,p,i:propInfo(p)}))).filter(x=>x.i.area&&(x.i.bkr||x.i.abr)&&RS.areas[x.i.area]).map(x=>({...x,z:assess(x.i.area,x.i)})).filter(x=>x.z).sort((a,b)=>b.z.score-a.z.score);
+  box.innerHTML=`<section class="card" style="margin-bottom:18px"><h2 style="margin-top:0">${LL('Κατάταξη περιοχών','Area ranking')}</h2>
+   <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:start;margin-bottom:10px">${sb('*',LL('Όλη η Αττική','All of Attica'))}${Object.entries(SECN).map(([k,v])=>sb(k,LL(v[0],v[1]))).join('')}
+   <label style="margin-left:auto;display:flex;gap:8px;align-items:center">${LL('Κατάταξη με','Rank by')}<select id="rk-by"><option value="bk"${rkBy==='bk'?' selected':''}>${LL('Βαθμολογία Booking.com','Booking.com rating')}</option><option value="ab"${rkBy==='ab'?' selected':''}>${LL('Βαθμολογία Airbnb','Airbnb rating')}</option><option value="n"${rkBy==='n'?' selected':''}>${LL('Πλήθος καταλυμάτων','Number of listings')}</option><option value="p"${rkBy==='p'?' selected':''}>${LL('Τιμή 2 βραδιών','Price for 2 nights')}</option></select></label></div>
+   <div class="scroll"><table><thead><tr><th class="n">#</th><th>${LL('Περιοχή','Area')}</th><th>${LL('Τομέας','Sector')}</th><th class="n">Airbnb</th><th class="n">★ Airbnb</th><th class="n">Booking</th><th class="n">★ Booking</th><th class="n">${LL('Τιμή 2 βραδιών','2 nights')}</th><th></th></tr></thead><tbody>
+   ${rows.map((x,i)=>`<tr><td class="n"><b>${i+1}</b></td><td><b>${esc(an(x.k))}</b></td><td class="small">${LL(SECN[x.A.s][0],SECN[x.A.s][1])}</td><td class="n">${n0(x.A.ab&&x.A.ab.n)}</td><td class="n">${f2(x.A.ab&&x.A.ab.avg)}</td><td class="n">${n0(x.A.bk&&x.A.bk.n)}</td><td class="n">${x.A.bk&&x.A.bk.avg!=null?f1(x.A.bk.avg):'–'}</td><td class="n">${eur((x.A.bk&&x.A.bk.pm)||(x.A.ab&&x.A.ab.pm)||0)}</td><td><button class="btn ghost sm" type="button" data-open-area="${esc(x.k)}">${LL('Αναφορά','Report')}</button></td></tr>`).join('')}
+   </tbody></table></div></section>
+  <section class="card"><h2 style="margin-top:0">${LL('Κατάταξη ακινήτων ιδιοκτητών','Owner property ranking')}</h2><p class="small muted">${LL('Τα ακίνητα που μας έδωσαν οι ιδιοκτήτες, με θέση στην περιοχή, στον τομέα και σε όλη την Αττική.','Properties owners gave us, with their rank in the area, the sector and all of Attica.')}</p>
+   <div class="scroll"><table><thead><tr><th class="n">#</th><th>${LL('Ακίνητο','Property')}</th><th>${LL('Ιδιοκτήτης','Owner')}</th><th>${LL('Περιοχή','Area')}</th><th>${LL('Βαθμολογία','Rating')}</th><th class="n">${LL('Θέση περιοχής','Area rank')}</th><th class="n">${LL('Θέση τομέα','Sector rank')}</th><th class="n">${LL('Θέση Αττικής','Attica rank')}</th><th class="n">AMG</th><th></th></tr></thead><tbody>
+   ${items.map((x,i)=>{const p=x.z.plats[0];return`<tr><td class="n"><b>${i+1}</b></td><td><b>${esc(x.i.title||x.p.link)}</b>${/^https:\/\//.test(x.p.link||'')?` <a class="small" href="${esc(x.p.link)}" target="_blank" rel="noopener">↗</a>`:''}</td><td class="small">${esc(x.r.name||'')}</td><td>${esc(an(x.i.area))}</td><td class="small">${x.z.plats.map(q=>`${q.k==='ab'?'Airbnb':'Booking'} ${q.k==='ab'?(+q.x).toFixed(2):f1(q.x)}`).join('<br>')}</td><td class="n">${p.ra}/${p.na}</td><td class="n">${p.rsec}/${n0(p.nsec)}</td><td class="n">${p.ratt}/${n0(p.natt)}</td><td class="n"><b>${x.z.score}</b></td><td>${x.p.managed?`<span class="pill ok">${LL('σε διαχείριση','managed')}</span>`:''}</td></tr>`}).join('')||`<tr><td colspan="10" class="muted">${LL('Δεν υπάρχουν ακόμα ακίνητα με βαθμολογία.','No rated properties yet.')}</td></tr>`}
+   </tbody></table></div></section>`;
+  if(typeof applyLang==='function')applyLang();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rk-sec]');if(b){rkSec=b.dataset.rkSec;renderRank()}});
+document.addEventListener('change',e=>{if(e.target.id==='rk-by'){rkBy=e.target.value;renderRank()}});
 async function myNew(){const m=RQ.mine;if(!m)return;
   const upd0={kinds:{...(m.kinds||{}),assess:true},status:'pending',createdAt:Date.now()};
   try{if(live)await db.doc('reqs/'+m.id).update(upd0);else{Object.assign(m,upd0);renderReqs();renderVisitors()}renderMy();toast(L('Το αίτημα στάλθηκε στην AMG. Η αναφορά θα εμφανιστεί εδώ.','Request sent to AMG. The report will appear here.'))}catch(e){toast(L('Δεν στάλθηκε.','Not sent.'))}}
@@ -1288,7 +1316,7 @@ const toast=t=>{const e=document.getElementById('toast');if(!e)return;e.textCont
 const auth=FB.auth,fs=FB.fs;auth.languageCode='el';
 const STAFF=window.AMG_MODE==='staff';
 const GATED=STAFF?['v-cleaners']:['v-reports','v-report','v-yield','v-list','v-me','v-my'];
-const ADMINONLY=STAFF?['v-console','v-visitors','v-users','v-reports','v-my']:['v-console','v-users'];
+const ADMINONLY=STAFF?['v-console','v-visitors','v-users','v-reports','v-rank','v-my']:['v-console','v-users','v-rank'];
 let prof=null,unsub=null;
 const usr=()=>auth.currentUser;
 const client=()=>{const u=usr();return !!(u&&!u.isAnonymous)};
