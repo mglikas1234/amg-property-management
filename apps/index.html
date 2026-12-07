@@ -110,7 +110,7 @@ html[lang=el] en,html[lang=en] el{display:none}
 <header class="top">
   <div class="in">
     <a class="logo" href="#console"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#f2b632"/><path d="M8 30V17l12-8 12 8v13" fill="none" stroke="#0c2a4a" stroke-width="3.2" stroke-linejoin="round"/><rect x="16" y="20" width="8" height="10" rx="1" fill="#0c2a4a"/></svg>AMG Operations</a>
-    <nav class="apps" aria-label="Apps"><a href="#cleaners"><el>Εφαρμογή διαχείρισης καθαρισμού</el><en>Cleaning management app</en></a><a href="#list"><el>Καταχωρήστε ακίνητο</el><en>List your property</en></a><a href="#report"><el>Αξιολόγηση ακινήτου</el><en>Property assessment</en></a><a href="#area"><el>Αξιολόγηση περιοχής</el><en>Area report</en></a><a href="#yield"><el>Βραχυχρόνια ή μακροχρόνια;</el><en>Short or long-term?</en></a><a href="#my" hidden><el>Η κονσόλα μου</el><en>My console</en></a><a href="#visitors"><el>Αναφορές επισκεπτών</el><en>Visitor reports</en><span class="cnt"></span></a><a href="#reports"><el>Αναφορές</el><en>Reports</en></a><a href="#console"><el>Κονσόλα διαχείρισης</el><en>Management console</en></a></nav>
+    <nav class="apps" aria-label="Apps"><a href="#report"><el>Αξιολόγηση Ακινήτου</el><en>Property assessment</en></a><a href="#area"><el>Αξιολόγηση Περιοχής</el><en>Area report</en></a><a href="#yield"><el>Βραχυχρόνια ή Μακροχρόνια;</el><en>Short or long-term?</en></a><a href="#list"><el>Καταχωρήστε ακίνητο</el><en>List your property</en></a><a href="#reports"><el>Αναφορές</el><en>Reports</en></a><a href="#my" hidden><el>Η κονσόλα μου</el><en>My console</en></a><a href="#console"><el>Κονσόλα διαχείρισης</el><en>Management console</en></a><a href="#cleaners"><el>Εφαρμογή διαχείρισης καθαρισμού</el><en>Cleaning management app</en></a></nav>
     <span id="mode">…</span>
     <button class="btn ghost sm" id="fb-login" type="button" hidden style="white-space:nowrap;background:#f2b632;color:#0c2a4a;border:0;font-weight:700"></button>
     <button class="lang" id="lang" type="button" aria-label="Language / Γλώσσα"><el>EN</el><en>ΕΛ</en></button>
@@ -152,7 +152,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <main id="v-console" class="wrap" hidden>
   <div class="head">
     <div><h1><el>Κονσόλα διαχείρισης</el><en>Management console</en></h1><p class="muted" id="today"></p></div>
-    <a class="btn ghost" href="#list"><el>+ Νέος ιδιοκτήτης</el><en>+ New property lead</en></a>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn vislink" href="#visitors"><el>Αναφορές επισκεπτών</el><en>Visitor reports</en><span class="cnt"></span></a><a class="btn ghost" href="#list"><el>+ Νέος ιδιοκτήτης</el><en>+ New property lead</en></a></div>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="tabs" role="tablist" id="ctabs">
@@ -357,7 +357,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 <!-- ============ AMG: VISITOR REPORTS DATABASE ============ -->
 <main id="v-visitors" class="wrap" hidden>
-  <div class="head"><div><h1><el>Αναφορές επισκεπτών</el><en>Visitor reports</en></h1><p class="muted" style="max-width:70ch"><el>Η βάση δεδομένων με όλους τους επισκέπτες που ζήτησαν αξιολόγηση ή καταχώρηση και κάθε αναφορά που εγκρίθηκε. Στείλτε κωδικό, ετοιμάστε και εγκρίνετε αναφορές, και αναθέστε τη διαχείριση: τότε ο πελάτης αποκτά δική του κονσόλα με τις αναφορές του.</el><en>The database of every visitor who asked for an assessment or listing and every approved report. Send codes, draft and approve reports, and assign management: the client then gets a console with their reports.</en></p></div></div>
+  <div class="head"><div><a class="small" href="#console">← <el>Κονσόλα διαχείρισης</el><en>Management console</en></a><h1><el>Αναφορές επισκεπτών</el><en>Visitor reports</en></h1><p class="muted" style="max-width:70ch"><el>Η βάση δεδομένων με όλους τους επισκέπτες που ζήτησαν αξιολόγηση ή καταχώρηση και κάθε αναφορά που εγκρίθηκε. Στείλτε κωδικό, ετοιμάστε και εγκρίνετε αναφορές, και αναθέστε τη διαχείριση: τότε ο πελάτης αποκτά δική του κονσόλα με τις αναφορές του.</el><en>The database of every visitor who asked for an assessment or listing and every approved report. Send codes, draft and approve reports, and assign management: the client then gets a console with their reports.</en></p></div></div>
   <div id="vis-ctl" hidden>
     <div id="vis-kpis" style="margin-bottom:14px"></div>
     <div class="row noprint" style="justify-content:start;gap:10px;margin-bottom:12px;flex-wrap:wrap"><input id="vis-q" type="search" style="max-width:22em" data-ph-el="Αναζήτηση: όνομα, email, περιοχή…" placeholder="Search: name, email, area…"><select id="vis-st" style="max-width:14em"><option value="" data-el="Όλα">All</option><option value="pending" data-el="Σε αναμονή">Pending</option><option value="approved" data-el="Εγκρίθηκαν">Approved</option><option value="rejected" data-el="Απορρίφθηκαν">Rejected</option><option value="managed" data-el="Σε διαχείριση AMG">Managed by AMG</option></select><button class="btn ghost sm" type="button" data-vis-csv><el>Εξαγωγή CSV</el><en>Export CSV</en></button></div>
@@ -806,7 +806,7 @@ function renderReqs(){
   for(const r of RQ.all){if(!r.verified&&r.vcode&&((RQ.codes[r.id]&&r.vcode===RQ.codes[r.id])||(r.chash&&r.hok))){r.verified=true;if(live)db.doc('reqs/'+r.id).update({verified:true,verifiedAt:Date.now()}).catch(()=>{})}}
   if(RQ.admin)RQ.all.filter(propReady).forEach(r=>setTimeout(()=>deliverProperty(r,true),0));const qq=(typeof vq==='string'?vq:'').toLowerCase();const list=RQ.all.filter(r=>(!vst||(vst==='managed'?r.managed:r.status===vst))&&(!qq||[r.name,r.email,r.phone,r.link,r.info&&r.info.area?an(r.info.area):''].join(' ').toLowerCase().includes(qq))).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.createdAt-a.createdAt);
   const pend=list.filter(x=>x.status==='pending').length;
-  const k=document.querySelector('.apps a[href="#visitors"] .cnt');if(k)k.textContent=pend?` (${pend})`:'';
+  const k=document.querySelector('a.vislink .cnt');if(k)k.textContent=pend?` (${pend})`:'';
   box.innerHTML=list.length?list.map(r=>{const z=r.info&&r.info.area?assess(r.info.area,r.info):null;
     return`<div class="card item"><div><b>${esc(r.name||'')}</b> ${r.kinds&&r.kinds.assess?`<span class="pill go">${LL('Αξιολόγηση ακινήτου','Property')}</span>`:''} ${r.kinds&&r.kinds.area?`<span class="pill go">${LL('Περιοχή','Area')}: ${esc(an(r.areaReq||''))}${r.areaStatus==='sent'?' ✓':''}</span>`:''} ${r.kinds&&r.kinds.list?`<span class="pill go">${LL('Καταχώρηση','Listing')}</span>`:''} <span class="pill ${r.status==='pending'?'open':(r.status==='approved'||r.status==='sent')?'ok':''}">${r.status==='pending'?(r.verified?LL('Νέο','New'):LL('Αναμονή επιβεβαίωσης','Awaiting confirmation')):r.status==='sent'?LL('Στάλθηκε αυτόματα','Sent automatically'):r.status==='approved'?LL('Εγκρίθηκε','Approved'):LL('Απορρίφθηκε','Rejected')}</span> ${r.managed?`<span class="pill ok">${LL('Σε διαχείριση AMG','Managed by AMG')}</span> `:''}${r.verified?`<span class="pill ok">✓ email</span>`:`<span class="pill">${r.vcode?LL('λάθος κωδικός','wrong code'):(RQ.codes[r.id]||r.mailed)?LL('κωδικός στάλθηκε','code sent'):LL('email ανεπιβεβαίωτο','email unconfirmed')}</span>`}
     <p class="muted small">${esc([r.email,r.phone].filter(Boolean).join(' · '))} · ${new Date(r.createdAt).toLocaleString(L('el-GR','en-GB'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</p>
@@ -963,7 +963,7 @@ async function assignMgmt(id){
 
 /* client console (managed owners) */
 function navMy(){const a=document.querySelector('.apps a[href="#my"]');if(a)a.hidden=!(RQ.mine&&RQ.mine.managed)&&live;
-  document.querySelectorAll('.apps a[href="#visitors"]').forEach(x=>x.hidden=live&&!RQ.admin);document.querySelectorAll('.apps a[href="#reports"]').forEach(x=>x.hidden=live&&!RQ.admin&&!OPEN_ACCESS)}
+  document.querySelectorAll('a.vislink').forEach(x=>x.hidden=live&&!RQ.admin);document.querySelectorAll('.apps a[href="#reports"]').forEach(x=>x.hidden=live&&!RQ.admin&&!OPEN_ACCESS)}
 function renderMy(){
   const box=$('my-body');if(!box)return;const m=RQ.mine;
   if(!m||!m.managed){box.innerHTML=`<div class="panel"><p>${LL('Η κονσόλα πελάτη ενεργοποιείται όταν αναθέσετε τη διαχείριση του ακινήτου σας στην AMG.','The client console opens once you assign your property to AMG.')}</p><a class="btn" href="#list">${LL('Καταχωρήστε το ακίνητό σας','List your property')}</a></div>`;return}
