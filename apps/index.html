@@ -1234,22 +1234,33 @@ const GATED=['v-reports','v-report','v-yield','v-list','v-me','v-my'];
 let prof=null,unsub=null;
 const usr=()=>auth.currentUser;
 const client=()=>{const u=usr();return !!(u&&!u.isAnonymous)};
-const ok=()=>FB.isAdmin()||(client()&&usr().emailVerified);
+const vfd=u=>!!(u&&(u.emailVerified||(u.providerData||[]).some(p=>p.providerId==='facebook.com')));
+const ok=()=>FB.isAdmin()||(client()&&vfd(usr())&&!!(prof&&prof.phone));
 const err=e=>{const c=(e&&e.code)||'';return c.includes('email-already-in-use')||c.includes('credential-already-in-use')?L('Υπάρχει ήδη λογαριασμός με αυτό το email. Πατήστε «Σύνδεση».','An account with this email already exists. Use "Sign in".')
   :c.includes('weak-password')?L('Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.','The password needs at least 8 characters.')
   :c.includes('invalid-email')?L('Το email δεν είναι σωστό.','That email is not valid.')
   :c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-login')?L('Λάθος email ή κωδικός.','Wrong email or password.')
+  :c==='x-diff'?L('Υπάρχει ήδη λογαριασμός με αυτό το email. Συνδεθείτε με τον τρόπο που κάνατε την εγγραφή.','An account with this email already exists. Sign in the way you registered.')
+  :c==='x-off'?L('Η σύνδεση με αυτόν τον τρόπο δεν έχει ενεργοποιηθεί ακόμα. Χρησιμοποιήστε email και κωδικό.','This sign-in option is not switched on yet. Please use email and password.')
+  :c.includes('popup-blocked')?L('Ο browser μπλόκαρε το παράθυρο σύνδεσης. Επιτρέψτε τα αναδυόμενα παράθυρα και δοκιμάστε ξανά.','The browser blocked the sign-in window. Allow pop-ups and try again.')
   :c.includes('too-many-requests')?L('Πολλές προσπάθειες. Δοκιμάστε σε λίγα λεπτά.','Too many attempts. Try again in a few minutes.')
   :L('Δεν ολοκληρώθηκε. Δοκιμάστε ξανά.','That did not complete. Please try again.')};
 let tab='up';
 function panel(){
   const u=usr();
-  if(client()&&!u.emailVerified)return`<div class="panel acct"><h2>${LL('Επιβεβαιώστε το email σας','Confirm your email')}</h2>
+  if(client()&&vfd(u)&&!(prof&&prof.phone))return`<div class="panel acct"><h2>${LL('Ένα τελευταίο βήμα','One last step')}</h2>
+    <p>${LL('Συνδεθήκατε ως','Signed in as')} <b>${esc(u.displayName||u.email||'')}</b>. ${LL('Προσθέστε ένα τηλέφωνο επικοινωνίας για να ολοκληρωθεί ο λογαριασμός σας.','Add a contact phone to finish your account.')}</p>
+    <form class="acp" style="display:grid;gap:12px"><label>${LL('Τηλέφωνο','Phone')}<input name="phone" type="tel" required autocomplete="tel"></label>
+    <label class="small" style="display:flex;gap:8px;align-items:start;font-weight:400"><input type="checkbox" name="ok" required style="width:auto;margin-top:3px">${LL('Συμφωνώ να επικοινωνήσει μαζί μου η AMG Property Management για τις αναφορές μου.','I agree that AMG Property Management may contact me about my reports.')}</label>
+    <div class="row" style="gap:8px;justify-content:start"><button class="btn sun" type="submit">${LL('Ολοκλήρωση','Finish')}</button><button class="btn ghost" type="button" data-ac="out">${LL('Αποσύνδεση','Sign out')}</button></div></form></div>`;
+  if(client()&&!vfd(u))return`<div class="panel acct"><h2>${LL('Επιβεβαιώστε το email σας','Confirm your email')}</h2>
     <p>${LL('Σας στείλαμε σύνδεσμο επιβεβαίωσης στο','We sent a confirmation link to')} <b>${esc(u.email)}</b>. ${LL('Πατήστε τον (ελέγξτε και τα ανεπιθύμητα) και μετά «Επιβεβαίωσα».','Click it (check spam too), then "I have confirmed".')}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:start"><button class="btn sun" type="button" data-ac="check">${LL('Επιβεβαίωσα','I have confirmed')}</button><button class="btn ghost" type="button" data-ac="resend">${LL('Στείλτε ξανά το email','Send the email again')}</button><button class="btn ghost" type="button" data-ac="out">${LL('Αποσύνδεση','Sign out')}</button></div></div>`;
   const up=tab==='up';
   return`<div class="panel acct"><h2>${LL('Δημιουργήστε λογαριασμό για να συνεχίσετε','Create an account to continue')}</h2>
   <p class="muted">${LL('Οι αναφορές, η καταχώρηση ακινήτου και η προσωπική σας σελίδα («Οι αναφορές μου», «Τα ακίνητά μου», «Παρακολούθηση ακινήτου») είναι για εγγεγραμμένους χρήστες. Η εγγραφή είναι δωρεάν και γίνεται μία φορά.','Reports, listing a property and your personal page (My reports, My properties, Property monitoring) are for registered users. Registration is free and done once.')}</p>
+  <div class="soc"><button class="btn sbtn" type="button" data-ac="g"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>${LL('Συνέχεια με Google','Continue with Google')}</button><button class="btn sbtn fb" type="button" data-ac="f"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#fff" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>${LL('Συνέχεια με Facebook','Continue with Facebook')}</button></div>
+  <p class="small muted" style="text-align:center;margin:0">${LL('ή με email και κωδικό','or with email and password')}</p>
   <div class="tabs" role="tablist" style="margin:4px 0 0"><button role="tab" type="button" data-ac="tab-up" aria-selected="${up}">${LL('Εγγραφή','Register')}</button><button role="tab" type="button" data-ac="tab-in" aria-selected="${!up}">${LL('Σύνδεση','Sign in')}</button></div>
   <form class="acf" data-mode="${up?'up':'in'}" style="display:grid;gap:12px">
    ${up?`<div class="grid2"><label>${LL('Όνομα','First name')}<input name="fn" required autocomplete="given-name"></label><label>${LL('Επώνυμο','Last name')}<input name="ln" required autocomplete="family-name"></label></div>
@@ -1260,8 +1271,9 @@ function panel(){
    <div class="row" style="gap:10px;flex-wrap:wrap;justify-content:start"><button class="btn sun" type="submit">${up?LL('Δημιουργία λογαριασμού','Create account'):LL('Σύνδεση','Sign in')}</button>${up?'':`<button class="btn ghost" type="button" data-ac="reset">${LL('Ξέχασα τον κωδικό','Forgot password')}</button>`}</div>
   </form></div>`;
 }
+let lastK='';const gk=()=>[ok(),client(),vfd(usr()),!!(prof&&prof.phone),FB.isAdmin()].join();
 function apply(){
-  const g=!ok();
+  lastK=gk();const g=!ok();
   for(const id of GATED){const m=document.getElementById(id);if(!m)continue;
     let p=m.querySelector(':scope>.acctgate');if(!p){p=document.createElement('div');p.className='acctgate';m.prepend(p)}
     m.classList.toggle('gated',g);p.innerHTML=g?panel():''}
@@ -1291,6 +1303,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ac]'
   b.disabled=true;
   try{
     if(a==='amg'){await FB.signIn();return}
+    if(a==='g'||a==='f'){await social(a);return}
     if(a==='check'){await u.reload();if(usr().emailVerified){await fs.doc('reqs/'+u.uid).set({verified:true,email:u.email,verifiedAt:Date.now()},{merge:true});location.hash='#me';location.reload()}else toast(L('Δεν έχει επιβεβαιωθεί ακόμα. Πατήστε τον σύνδεσμο στο email.','Not confirmed yet. Click the link in the email.'))}
     else if(a==='resend'){await u.sendEmailVerification({url:location.href});toast(L('Στάλθηκε ξανά.','Sent again.'))}
     else if(a==='out')await FB.signOut();
@@ -1313,13 +1326,33 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('form.acf'
   }catch(x){toast(err(x))}finally{btn.disabled=false}
 },true);
 
+
+async function social(k){
+  const P=k==='g'?new firebase.auth.GoogleAuthProvider():new firebase.auth.FacebookAuthProvider();
+  if(k==='g')P.setCustomParameters({prompt:'select_account'});
+  const u0=usr();
+  try{if(u0&&u0.isAnonymous)await u0.linkWithPopup(P);else await auth.signInWithPopup(P)}
+  catch(e){const c=e&&e.code||'';
+    if((c.includes('credential-already-in-use')||c.includes('email-already-in-use'))&&e.credential)await auth.signInWithCredential(e.credential);
+    else if(c.includes('account-exists-with-different-credential'))throw{code:'x-diff'};
+    else if(c.includes('operation-not-allowed')||c.includes('invalid-api-key')||c.includes('configuration-not-found'))throw{code:'x-off'};
+    else if(c.includes('popup-closed')||c.includes('cancelled-popup'))return;
+    else throw e}
+  const u=usr(),ref=fs.doc('reqs/'+u.uid),d=await ref.get(),p=d.exists?d.data():{},nm=(u.displayName||'').trim().split(/\s+/);
+  await ref.set({fn:p.fn||nm[0]||'',ln:p.ln||nm.slice(1).join(' '),name:p.name||u.displayName||'',email:p.email||u.email||'',acct:true,acctAt:p.acctAt||Date.now(),uid:u.uid,provider:k==='g'?'google':'facebook',verified:true},{merge:true});
+  location.hash='#me';location.reload();
+}
+document.addEventListener('submit',async e=>{const f=e.target.closest('form.acp');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
+  const ph=f.elements.phone.value.trim();if(ph.replace(/\D/g,'').length<8){toast(L('Γράψτε ένα σωστό τηλέφωνο.','Enter a valid phone number.'));return}
+  try{const u=usr();await fs.doc('reqs/'+u.uid).set({phone:ph,acct:true},{merge:true});prof={...(prof||{}),phone:ph,acct:true};apply();toast(L('Ο λογαριασμός σας είναι έτοιμος.','Your account is ready.'))}catch(x){toast(err(x))}
+},true);
 FB.ready.then(()=>{auth.onAuthStateChanged(u=>{
   if(unsub){unsub();unsub=null}
   if(u&&!u.isAnonymous){unsub=fs.doc('reqs/'+u.uid).onSnapshot(d=>{prof=d.exists?d.data():null;
-    if(u.emailVerified&&prof&&!prof.verified)fs.doc('reqs/'+u.uid).set({verified:true,email:u.email},{merge:true}).catch(()=>{});prefill()},()=>{})}
+    if(vfd(u)&&prof&&!prof.verified)fs.doc('reqs/'+u.uid).set({verified:true,email:u.email||prof.email||''},{merge:true}).catch(()=>{});const k=gk();if(k!==lastK)apply();else prefill()},()=>{})}
   apply()})});
 })();
 </script>
-<style>main.gated>:not(.acctgate){display:none!important}.acctgate .acct{max-width:620px;margin:10px auto 24px;display:grid;gap:12px}.acctgate .acct h2{margin:0}</style>
+<style>.soc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.sbtn{display:flex;gap:10px;align-items:center;justify-content:center;background:#fff;color:#1f1f1f;border:1px solid #c9d1db}.sbtn.fb{background:#1877f2;color:#fff;border-color:#1877f2}main.gated>:not(.acctgate){display:none!important}.acctgate .acct{max-width:620px;margin:10px auto 24px;display:grid;gap:12px}.acctgate .acct h2{margin:0}</style>
 </body>
 </html>
