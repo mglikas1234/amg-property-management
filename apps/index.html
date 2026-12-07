@@ -107,12 +107,13 @@ html[lang=el] en,html[lang=en] el{display:none}
 .apps a[aria-current=page]{background:#fff;color:#0c2a4a;opacity:1}
 #mode{font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);white-space:nowrap}
 .apps .dd{position:relative}.apps .dd summary{list-style:none;cursor:pointer;color:#fff;padding:9px 14px;border-radius:999px;font-weight:600;font-size:15px;opacity:.85;user-select:none}.apps .dd summary::-webkit-details-marker{display:none}.apps .dd summary::after{content:" ▾";font-size:12px}.apps .dd.cur summary{background:#fff;color:#0c2a4a;opacity:1}.apps .ddm{position:absolute;left:0;top:calc(100% + 6px);background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;display:grid;min-width:280px;z-index:30}.apps .ddm a{color:#0c2a4a;opacity:1;border-radius:10px}.apps .ddm a:hover{background:#f1f4f8}.apps .ddm a[aria-current=page]{background:#0c2a4a;color:#fff}@media(max-width:700px){.apps .ddm{left:0;right:auto}}
+.ow-top{display:flex;gap:14px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}.ow-top label{flex:0 1 26em}.ow-live{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:14px;color:#1d7a45}.ow-live i{width:10px;height:10px;border-radius:50%;background:#22a35a;box-shadow:0 0 0 0 rgba(34,163,90,.6);animation:owp 1.8s infinite}@keyframes owp{70%{box-shadow:0 0 0 8px rgba(34,163,90,0)}100%{box-shadow:0 0 0 0 rgba(34,163,90,0)}}.ow-bar{height:10px;border-radius:6px;background:var(--panel);overflow:hidden;margin:6px 0 10px}.ow-bar i{display:block;height:100%;background:#22a35a}.ow-chk{list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:14px}.ow-chk li{color:var(--mut)}.ow-chk li.on{color:inherit}.ow-cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}.ow-d{border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;display:grid;gap:2px;font-size:13px;min-height:62px}.ow-d small{color:var(--mut);font-size:11px}.ow-d.t{border-color:#0c2a4a;border-width:2px}.ow-d.b{background:#fff1d6}.ow-d.c span{font-size:14px}
 #v-cleaners.cvmode .phone>:not(#applyForm){display:none}#v-cleaners.cvmode #applyForm{margin-top:0}#v-cleaners:not(.cvmode) #applyForm{display:none!important}
 </style>
 <header class="top">
   <div class="in">
     <a class="logo" href="#console"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#f2b632"/><path d="M8 30V17l12-8 12 8v13" fill="none" stroke="#0c2a4a" stroke-width="3.2" stroke-linejoin="round"/><rect x="16" y="20" width="8" height="10" rx="1" fill="#0c2a4a"/></svg>AMG Operations</a>
-    <nav class="apps" aria-label="Apps"><a href="#report"><el>Αξιολόγηση Ακινήτου</el><en>Property assessment</en></a><a href="#area"><el>Αξιολόγηση Περιοχής</el><en>Area report</en></a><a href="#yield"><el>Βραχυχρόνια ή Μακροχρόνια;</el><en>Short or long-term?</en></a><a href="#list"><el>Καταχωρήστε ακίνητο</el><en>List your property</en></a><details class="dd"><summary><el>Διαχείριση ακινήτων</el><en>Property management</en></summary><div class="ddm"><a href="#console"><el>Κονσόλα διαχείρισης AMG</el><en>AMG management console</en></a><a href="#my"><el>Επιλογή Ακινήτου</el><en>Select property</en></a><a href="#cleaners"><el>Εφαρμογή προγραμματισμού καθαρισμού</el><en>Cleaning scheduling app</en></a><a href="#cv"><el>Υποβολή βιογραφικού</el><en>Submit your CV</en></a></div></details></nav>
+    <nav class="apps" aria-label="Apps"><a href="#report"><el>Αξιολόγηση Ακινήτου</el><en>Property assessment</en></a><a href="#area"><el>Αξιολόγηση Περιοχής</el><en>Area report</en></a><a href="#yield"><el>Βραχυχρόνια ή Μακροχρόνια;</el><en>Short or long-term?</en></a><a href="#list"><el>Καταχωρήστε ακίνητο</el><en>List your property</en></a><details class="dd"><summary><el>Διαχείριση ακινήτων</el><en>Property management</en></summary><div class="ddm"><a href="#console"><el>Κονσόλα διαχείρισης AMG</el><en>AMG management console</en></a><a href="#my"><el>Διαχείριση ακινήτου ιδιοκτήτη (live)</el><en>Owner property app (live)</en></a><a href="#cleaners"><el>Εφαρμογή προγραμματισμού καθαρισμού</el><en>Cleaning scheduling app</en></a><a href="#cv"><el>Υποβολή βιογραφικού</el><en>Submit your CV</en></a></div></details></nav>
     <span id="mode">…</span>
     <button class="btn ghost sm" id="fb-login" type="button" hidden style="white-space:nowrap;background:#f2b632;color:#0c2a4a;border:0;font-weight:700"></button>
     <button class="lang" id="lang" type="button" aria-label="Language / Γλώσσα"><el>EN</el><en>ΕΛ</en></button>
@@ -409,7 +410,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 <!-- ============ CLIENT CONSOLE ============ -->
 <main id="v-my" class="wrap" hidden>
-  <div class="head"><div><h1><el>Επιλογή Ακινήτου</el><en>Select property</en></h1></div></div>
+  <div class="head"><div><h1><el>Διαχείριση ακινήτου ιδιοκτήτη</el><en>Owner property app</en></h1><p class="muted"><el>Το ακίνητό σας σε πραγματικό χρόνο: καθαρισμοί, ημερολόγιο, αναφορές.</el><en>Your property in real time: cleaning, calendar, reports.</en></p></div></div>
   <div id="my-body"></div>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -431,7 +432,7 @@ const applyLang=()=>{const g=document.documentElement.lang==='en';for(const o of
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3200)};
 
 /* ---------- data layer: live db when available, otherwise a preview in memory ---------- */
-const S={properties:[],jobs:[],cleaners:[],leads:[]};
+const S={properties:[],jobs:[],cleaners:[],leads:[],blocks:[]};
 let db=null,assets=null,live=false;
 const sort=()=>{S.jobs.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))};
 const add=async(col,data)=>{data.createdAt=Date.now();if(col==='jobs'&&data.propId){const p=S.properties.find(x=>x.id===data.propId);data.ownerUid=(p&&p.ownerUid)||null}if(live){try{await db.collection(col).add(data)}catch(e){toast(e.code==='quota_exceeded'?L('Ο χώρος είναι γεμάτος: διαγράψτε παλιά στοιχεία.','Storage is full: remove old items first.'):L('Δεν αποθηκεύτηκε. Ελέγξτε την πρόσβασή σας και δοκιμάστε ξανά.','Could not save. Check your access and try again.'));throw e}}else{S[col].push({id:Math.random().toString(36).slice(2),...data});renderAll()}};
@@ -444,6 +445,7 @@ function previewSeed(){
   S.cleaners=[{id:'c1',name:'Maria P.',phone:'690 000 0001',areas:['Kolonaki','Psychiko'],exp:'3+ years',status:'hired'},{id:'c2',name:'Eleni K.',phone:'690 000 0002',areas:['Kifisia','Marousi'],exp:'Hotel or Airbnb experience',status:'hired'},{id:'c3',name:'Nikos D.',phone:'690 000 0003',areas:['Chalandri'],exp:'1–3 years',status:'applied',car:'Motorbike',days:'Weekends'}];
   S.jobs=[{id:'j1',propId:'p1',date:t,time:'11:00',type:'Turnover clean',pay:35,status:'in_progress',cleanerId:'c1',checks:{beds:true,bath:true}},{id:'j2',propId:'p2',date:t,time:'12:30',type:'Turnover clean',pay:40,status:'assigned',cleanerId:'c2'},{id:'j3',propId:'p1',date:tm,time:'11:00',type:'Linen change',pay:20,status:'open'},{id:'j4',propId:'p2',date:localDate(new Date(Date.now()-864e5)),time:'10:00',type:'Deep clean',pay:70,status:'done',cleanerId:'c2'}];
   S.leads=[{id:'l1',name:'Sample owner',phone:'690 000 0099',email:'',area:'Marousi',type:'Apartment',beds:2,baths:1,sqm:80,svc:'Not sure: compare both',status:'new',estimate:1580,createdAt:Date.now()-36e5,photos:[]}];
+  S.blocks=[{id:'b1',propId:'p1',ownerUid:'u1',from:localDate(new Date(Date.now()+9*864e5)),to:localDate(new Date(Date.now()+11*864e5)),note:'Family visit'}];
   sort();
 }
 
@@ -463,7 +465,7 @@ async function connect(){
     b.onclick=()=>(inn?FB.signOut():FB.signIn()).catch(e=>toast(L('Η σύνδεση δεν ολοκληρώθηκε.','Sign-in did not complete.')));
     if(!FB.isAdmin()){clearTimeout(timer);$('mode').textContent='Live';
       const sub=(col,q)=>q.onSnapshot(snap=>{S[col]=snap.docs.map(d=>({id:d.id,...d.data()}));sort();renderAll()},()=>{});
-      if(fu){sub('properties',db.collection('properties').where('ownerUid','==',fu.uid));sub('jobs',db.collection('jobs').where('ownerUid','==',fu.uid))}
+      if(fu){sub('properties',db.collection('properties').where('ownerUid','==',fu.uid));sub('jobs',db.collection('jobs').where('ownerUid','==',fu.uid));sub('blocks',db.collection('blocks').where('ownerUid','==',fu.uid))}
       return}}
   for(const col of Object.keys(S)){
     db.collection(col).onSnapshot(snap=>{clearTimeout(timer);if(!snap.metadata.fromCache)$('mode').textContent='Live';S[col]=snap.docs.map(d=>({id:d.id,...d.data()}));sort();renderAll()},
@@ -970,19 +972,48 @@ async function assignMgmt(id){
 /* client console (managed owners) */
 function navMy(){const a=document.querySelector('a.mylink');if(a)a.hidden=!(RQ.mine&&RQ.mine.managed)&&live;
   document.querySelectorAll('a.vislink').forEach(x=>x.hidden=live&&!RQ.admin);document.querySelectorAll('.apps a[href="#area"]').forEach(x=>x.hidden=live&&!RQ.admin&&!OPEN_ACCESS)}
+let ownSel='';
 function renderMy(){
-  const box=$('my-body');if(!box)return;const m=RQ.mine;
-  if(!m||!m.managed){box.innerHTML=`<div class="panel"><p>${LL('Η κονσόλα πελάτη ενεργοποιείται όταν αναθέσετε τη διαχείριση του ακινήτου σας στην AMG.','The client console opens once you assign your property to AMG.')}</p><a class="btn" href="#list">${LL('Καταχωρήστε το ακίνητό σας','List your property')}</a></div>`;return}
-  const props=S.properties.filter(p=>p.ownerUid===m.id),t=localDate();
-  const jobs=S.jobs.filter(j=>props.some(p=>p.id===j.propId)&&j.date>=t).slice(0,8);
+  const box=$('my-body');if(!box)return;const m=RQ.mine,t=localDate();
+  const mine=RQ.admin||!live?S.properties:S.properties.filter(p=>m&&p.ownerUid===m.id);
+  if(!mine.length){box.innerHTML=`<div class="panel"><p>${LL('Η εφαρμογή ιδιοκτήτη ενεργοποιείται όταν αναθέσετε τη διαχείριση του ακινήτου σας στην AMG.','The owner app opens once you assign your property to AMG.')}</p><a class="btn" href="#list">${LL('Καταχωρήστε το ακίνητό σας','List your property')}</a></div>`;return}
+  if(!mine.some(p=>p.id===ownSel))ownSel=mine[0].id;
+  const p=mine.find(x=>x.id===ownSel),js=S.jobs.filter(j=>j.propId===p.id);
+  const today=js.filter(j=>j.date===t),cur=today.find(j=>j.status==='in_progress')||today.find(j=>j.status!=='done')||today[today.length-1];
+  const next=js.filter(j=>j.date>t&&j.status!=='done').slice(0,6),past=js.filter(j=>j.status==='done').slice(-6).reverse();
+  const bl=(S.blocks||[]).filter(b=>b.propId===p.id&&b.to>=t).sort((a,b)=>a.from.localeCompare(b.from));
+  const hm=ms=>ms?new Date(ms).toLocaleTimeString(L('el-GR','en-GB'),{hour:'2-digit',minute:'2-digit'}):'';
+  const nChk=j=>Object.values(j.checks||{}).filter(Boolean).length;
+  const statusCard=()=>{if(!cur)return`<div class="card ow-now"><h3>${LL('Σήμερα','Today')}</h3><p class="muted">${LL('Δεν υπάρχει καθαρισμός σήμερα.','No cleaning today.')}</p></div>`;
+    const c=cleaner(cur.cleanerId),st=STAT[cur.status]||STAT.open,n=nChk(cur);
+    return`<div class="card ow-now"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${LL('Σήμερα','Today')} · ${esc(cur.time)} · ${tl(cur.type)}</h3><span class="pill ${st[1]}">${st[0]}</span></div>
+    <p class="small">${c?LL('Καθαρίστρια/ής: ','Cleaner: ')+'<b>'+esc(c.name)+'</b>':LL('Ορίζεται καθαριστής από την AMG.','AMG is assigning a cleaner.')}${cur.startedAt?' · '+LL('ξεκίνησε ','started ')+hm(cur.startedAt):''}${cur.doneAt?' · '+LL('ολοκληρώθηκε ','finished ')+hm(cur.doneAt):''}</p>
+    <div class="ow-bar" aria-label="${n}/${CHECKS.length}"><i style="width:${Math.round(n/CHECKS.length*100)}%"></i></div>
+    <ul class="ow-chk">${CHECKS.map(([k,l])=>`<li class="${(cur.checks||{})[k]?'on':''}">${(cur.checks||{})[k]?'✓':'○'} ${l}</li>`).join('')}</ul>
+    ${cur.issue?`<p class="card small" style="border-color:#e0a100"><b>${LL('Σημείωση καθαριστή:','Cleaner note:')}</b> ${esc(cur.issue)}</p>`:''}</div>`};
+  const days=[...Array(30)].map((_,i)=>{const d=localDate(new Date(Date.now()+i*864e5)),cl=js.some(j=>j.date===d),b=bl.some(x=>x.from<=d&&x.to>=d);const dd=new Date(d+'T12:00');
+    return`<div class="ow-d${b?' b':''}${cl?' c':''}${i===0?' t':''}" title="${esc(fmtDate(d))}"><small>${dd.toLocaleDateString(L('el-GR','en-GB'),{weekday:'short'})}</small><b>${dd.getDate()}</b><span>${cl?'🧹':''}${b?'🔒':''}</span></div>`}).join('');
   const reps=(RQ.approved&&RQ.approved.reports||[]).slice().reverse();reps.forEach(r=>mergeSnap(r.snap));
-  box.innerHTML=`<p class="muted" style="margin-bottom:14px">${LL(`Καλώς ήρθατε, ${esc(m.fn||m.name||'')}.`,`Welcome, ${esc(m.fn||m.name||'')}.`)}</p>
-  <div class="grid2" style="margin-bottom:18px"><div class="card"><h3>${LL('Τα ακίνητά σας','Your properties')}</h3>${props.length?props.map(p=>`<p><b>${esc(p.name)}</b><br><span class="muted small">${esc(an(p.area||''))}${/^https:\/\//.test(p.link||'')?` · <a href="${esc(p.link)}" target="_blank" rel="noopener">${LL('καταχώρηση','listing')}</a>`:''}</span></p>`).join(''):`<p class="muted small">${LL('Η ομάδα μας ετοιμάζει την καρτέλα του ακινήτου σας.','Our team is setting up your property.')}</p>`}</div>
-  <div class="card"><h3>${LL('Επόμενοι καθαρισμοί','Upcoming cleans')}</h3>${jobs.length?jobs.map(j=>`<p class="small">${esc(fmtDate(j.date))} · ${esc(j.time)} · ${tl(j.type)}</p>`).join(''):`<p class="muted small">${LL('Κανένας προγραμματισμένος.','None scheduled.')}</p>`}</div></div>
-  <div class="head" style="margin:0 0 10px"><h2>${LL('Οι αναφορές σας','Your reports')}</h2><button class="btn sun" type="button" data-my-new>${LL('Νέα αναφορά','New report')}</button></div>
+  box.innerHTML=`<div class="ow-top"><label><el>Επιλογή Ακινήτου</el><en>Select property</en><select id="own-sel">${opts(mine.map(x=>[x.id,x.name+(x.area?' · '+an(x.area):'')]),p.id)}</select></label>
+    <span class="ow-live"><i></i> Live · ${LL('ενημέρωση','updated')} ${hm(Date.now())}</span></div>
+  <div class="grid2" style="margin-bottom:18px">${statusCard()}
+   <div class="card"><h3>${LL('Επόμενοι καθαρισμοί','Upcoming cleans')}</h3>${next.length?next.map(j=>`<p class="small">${esc(fmtDate(j.date))} · ${esc(j.time)} · ${tl(j.type)} <span class="pill ${(STAT[j.status]||STAT.open)[1]}">${(STAT[j.status]||STAT.open)[0]}</span></p>`).join(''):`<p class="muted small">${LL('Κανένας προγραμματισμένος.','None scheduled.')}</p>`}
+   <h3 style="margin-top:14px">${LL('Ολοκληρωμένοι','Completed')}</h3>${past.length?past.map(j=>`<p class="small">${esc(fmtDate(j.date))} · ${tl(j.type)} · ${nChk(j)}/${CHECKS.length} ✓${j.issue?' · ⚠ '+esc(j.issue):''}</p>`).join(''):`<p class="muted small">${LL('Κανένας ακόμα.','None yet.')}</p>`}</div></div>
+  <div class="card" style="margin-bottom:18px"><h3>${LL('Ημερολόγιο 30 ημερών','Next 30 days')}</h3><p class="small muted">🧹 ${LL('καθαρισμός','cleaning')} · 🔒 ${LL('κλειστό για δική σας χρήση','blocked for your own use')}</p><div class="ow-cal">${days}</div>
+   <form id="own-block" class="row" style="gap:10px;flex-wrap:wrap;align-items:end;justify-content:start;margin-top:14px"><label>${LL('Από','From')}<input type="date" name="from" required min="${t}"></label><label>${LL('Έως','To')}<input type="date" name="to" required min="${t}"></label><label style="flex:1 1 12em">${LL('Σημείωση','Note')}<input name="note" maxlength="140" data-ph-el="π.χ. έρχεται η οικογένεια" placeholder="e.g. family visiting"></label><button class="btn sun" type="submit">${LL('Κλείσιμο ημερομηνιών','Block dates')}</button></form>
+   ${bl.length?`<div style="margin-top:10px">${bl.map(b=>`<p class="small">🔒 ${esc(fmtDate(b.from))} – ${esc(fmtDate(b.to))}${b.note?' · '+esc(b.note):''} <button class="btn ghost sm" type="button" data-unblock="${esc(b.id)}">${LL('Άνοιγμα','Unblock')}</button></p>`).join('')}</div>`:''}</div>
+  <div class="card" style="margin-bottom:18px"><h3>${LL('Κρατήσεις και έσοδα','Bookings and earnings')}</h3><p class="small muted">${LL('Οι κρατήσεις Airbnb και Booking.com και τα έσοδα θα εμφανίζονται εδώ μόλις συνδεθεί το ημερολόγιο του ακινήτου με την AMG.','Airbnb and Booking.com bookings and earnings will show here once the property calendar is connected to AMG.')} ${LL('Για οτιδήποτε:','For anything:')} <a href="tel:+306985975270">698 597 5270</a></p></div>
+  ${m?`<div class="head" style="margin:0 0 10px"><h2>${LL('Οι αναφορές σας','Your reports')}</h2><button class="btn sun" type="button" data-my-new>${LL('Νέα αναφορά','New report')}</button></div>
   ${m.status==='pending'?`<p class="card small">${LL('Έχετε αίτημα σε επεξεργασία. Η νέα αναφορά θα εμφανιστεί εδώ μόλις εγκριθεί.','You have a request in progress. The new report will appear here once approved.')}</p>`:''}
-  ${reps.length?reps.map((r,i)=>`<details ${i?'':'open'} class="card" style="margin-bottom:10px"><summary><b>${esc(an(r.area))}</b> · ${fmtD(r.at)}</summary>${reportHTML(r.area,r,r.req,{at:r.at,approved:!r.auto})}</details>`).join(''):`<p class="empty">${LL('Δεν υπάρχουν αναφορές ακόμα.','No reports yet.')}</p>`}`;
+  ${reps.length?reps.map((r,i)=>`<details ${i?'':'open'} class="card" style="margin-bottom:10px"><summary><b>${esc(an(r.area))}</b> · ${fmtD(r.at)}</summary>${reportHTML(r.area,r,r.req,{at:r.at,approved:!r.auto})}</details>`).join(''):`<p class="empty">${LL('Δεν υπάρχουν αναφορές ακόμα.','No reports yet.')}</p>`}`:''}`;
+  if(typeof applyLang==='function')applyLang();
 }
+document.addEventListener('change',e=>{if(e.target.id==='own-sel'){ownSel=e.target.value;renderMy()}});
+document.addEventListener('submit',async e=>{const f=e.target.closest('#own-block');if(!f)return;e.preventDefault();
+  const fr=f.elements.from.value,to=f.elements.to.value;if(!fr||!to||to<fr){toast(L('Ελέγξτε τις ημερομηνίες.','Check the dates.'));return}
+  const p=S.properties.find(x=>x.id===ownSel);if(!p)return;
+  try{await add('blocks',{propId:p.id,ownerUid:p.ownerUid||(RQ.mine&&RQ.mine.id)||null,from:fr,to,note:f.elements.note.value.trim()});toast(L('Οι ημερομηνίες κλείστηκαν. Ενημερώθηκε η AMG.','Dates blocked. AMG has been notified.'))}catch(x){}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-unblock]');if(!b)return;try{await del('blocks',b.dataset.unblock);if(live)toast(L('Οι ημερομηνίες άνοιξαν.','Dates unblocked.'))}catch(x){toast(L('Δεν αποθηκεύτηκε.','Could not save.'))}});
 async function myNew(){const m=RQ.mine;if(!m)return;
   const upd0={kinds:{...(m.kinds||{}),assess:true},status:'pending',createdAt:Date.now()};
   try{if(live)await db.doc('reqs/'+m.id).update(upd0);else{Object.assign(m,upd0);renderReqs();renderVisitors()}renderMy();toast(L('Το αίτημα στάλθηκε στην AMG. Η αναφορά θα εμφανιστεί εδώ.','Request sent to AMG. The report will appear here.'))}catch(e){toast(L('Δεν στάλθηκε.','Not sent.'))}}

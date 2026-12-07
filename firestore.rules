@@ -33,6 +33,12 @@ service cloud.firestore {
       allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
     }
 
+    // Owner app: dates the owner blocks for their own use
+    match /blocks/{id} {
+      allow read, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+    }
+
     // Public forms: owners listing a property, cleaners applying
     match /leads/{id} {
       allow create: if signedIn() && request.resource.data.status == 'new';
