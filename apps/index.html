@@ -364,6 +364,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <label><el>Υπνοδωμάτια</el><en>Bedrooms</en><select id="y-beds"><option value="0" data-el="Στούντιο">Studio</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4+</option></select></label>
       <label><el>Όροφος</el><en>Floor</en><select id="y-floor"></select></label>
       <label class="w2"><el>Πληρότητα βραχυχρόνιας</el><en>Short-term occupancy</en><div style="display:flex;gap:10px;align-items:center"><input id="y-occ" type="range" min="25" max="90" step="1" value="60" style="flex:1"><b id="y-occv" style="min-width:9em"></b></div></label>
+      <label class="w2"><el>Ενοίκιο μακροχρόνιας (€ τον μήνα)</el><en>Long-term rent (€ a month)</en><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn ghost sm" type="button" data-rent-step="-5">−5%</button><input id="y-rent" inputmode="numeric" style="max-width:9em;text-align:right"><button class="btn ghost sm" type="button" data-rent-step="5">+5%</button><button class="btn ghost sm" type="button" data-rent-step="10">+10%</button><button class="btn ghost sm" type="button" id="y-rent-reset" hidden><el>Επαναφορά εκτίμησης</el><en>Reset estimate</en></button></div></label>
       <label><el>Αξία ακινήτου € (προαιρετικά)</el><en>Property value € (optional)</en><input id="y-value" inputmode="numeric" data-ph-el="για απόδοση %" placeholder="for yield %"></label>
       <label class="chk w2"><input type="checkbox" id="y-mgmt" checked><span><el>Με διαχείριση από την AMG (20%)</el><en>Managed by AMG (20%)</en></span></label>
     </div>
@@ -967,7 +968,10 @@ const RENT={"Kolonaki":[14,'r'],"Neapoli":[13,'r'],"Koukaki":[10.6,'r'],"Makrygi
 const RENT_ZONE={C:9.8,N:10.3,S:11.1,W:7.4,E:9.2};
 const OCC={C:.65,N:.55,S:.6,W:.5,E:.55};
 const NOAMA=['Plaka','Monastiraki-Psyrri','Thiseio','Syntagma','Makrygianni-Acropoli','Koukaki','Petralona','Gazi-Kerameikos','Metaxourgeio','Omonia','Exarchia','Neapoli','Kolonaki','Pangrati','Mets'];
-const rentOf=a=>RENT[a]||[RENT_ZONE[RS.areas[a]?RS.areas[a].s:'C']||9.2,'e'];
+/* Asking rents (Spitogatos 2026, €/m² for small homes) where published; elsewhere REMAX contract rents raised by the typical gap between asking and contract rents (×1.3) */
+const RENT_ASK={"Kolonaki":17,"Koukaki":16.1,"Mets":15.6,"Patisia":11.5,"Kypseli":11.8};
+const ASK_F=1.3,SOUTH_ASK=13.3;
+const rentOf=a=>{if(RENT_ASK[a])return[RENT_ASK[a],'a'];const s=RS.areas[a]?RS.areas[a].s:'C';if(s==='S'&&!RENT[a])return[SOUTH_ASK,'a'];const b=RENT[a]||[RENT_ZONE[s]||9.2,'e'];return[+(b[0]*ASK_F).toFixed(1),b[1]==='r'?'r':'e']};
 function yieldCalc(a,o){
   const A=RS.areas[a];if(!A)return null;
   const pm2=(A.bk&&A.bk.pm)||(A.ab&&A.ab.pm)||(RS.sec[A.s].bk&&RS.sec[A.s].bk.pm);
@@ -977,12 +981,12 @@ function yieldCalc(a,o){
   const gross=night*nights,stays=nights/3.5;
   const st={night,occ,nights,gross,platform:gross*.15,cleaning:stays*(o.beds>=2?35:25),utilities:12*(o.type==='house'?220:150),supplies:gross*.03,mgmt:o.mgmt?gross*.2:0};
   st.costs=st.platform+st.cleaning+st.utilities+st.supplies+st.mgmt;st.net=gross-st.costs;
-  const [rate,src]=rentOf(a),rent=rate*o.sqm*(o.type==='house'?1.05:1)*(1+flR);
-  const lt={rate,src,rent,gross:rent*12,vacancy:rent*.5,maint:rent*12*.05};lt.costs=lt.vacancy+lt.maint;lt.net=lt.gross-lt.costs;
+  const [rate0,src0]=rentOf(a),est=rate0*o.sqm*(o.type==='house'?1.05:1)*(1+flR),rent=o.rentM>0?o.rentM:est,rate=rent/o.sqm,src=o.rentM>0?'u':src0;
+  const lt={rate,src,rent,est,gross:rent*12,vacancy:rent*.5,maint:rent*12*.05};lt.costs=lt.vacancy+lt.maint;lt.net=lt.gross-lt.costs;
   const be=(lt.net+st.utilities)/(night*365*(1-.15-.03-(o.mgmt?.2:0))-365/3.5*(o.beds>=2?35:25));
   return{A,st,lt,be:Math.max(0,Math.min(1,be)),noama:NOAMA.includes(a)};
 }
-let yState={area:'',type:'apt',sqm:65,beds:1,mgmt:true,value:'',floor:'1',occ:null,addr:''};
+let yState={area:'',type:'apt',sqm:65,beds:1,mgmt:true,value:'',floor:'1',occ:null,addr:'',rentM:0};
 function renderYield(){
   const box=$('y-out');if(!box)return;
   if(!hasRS()){box.innerHTML=noDataHTML();return}
@@ -990,6 +994,7 @@ function renderYield(){
   const a=yState.area;if(!a){box.innerHTML=`<p class="empty">${LL('Διαλέξτε περιοχή ή γράψτε διεύθυνση για να δείτε τη σύγκριση.','Pick an area or type an address to see the comparison.')}</p>`;return}
   const y=yieldCalc(a,yState);if(!y){box.innerHTML='';return}
   const oc=$('y-occ');if(oc){oc.value=Math.round(y.st.occ*100);$('y-occv').textContent=Math.round(y.st.occ*100)+'%'+(yState.occ==null?' '+L('(εκτίμηση περιοχής)','(area estimate)'):'')}
+  const ri=$('y-rent');if(ri&&!yState._typing){ri.value=Math.round(y.lt.rent)}const rr=$('y-rent-reset');if(rr)rr.hidden=!(yState.rentM>0);
   const ms=MAPS.ymap,fl=FLOORS.find(f=>f[0]===yState.floor)||FLOORS[2];
   const st=y.st,lt=y.lt,diff=st.net-lt.net,win=diff>0,val=+String(yState.value).replace(/[^\d]/g,'')||0;
   const pc=x=>val?` · ${(x/val*100).toFixed(1).replace('.',L(',','.'))}% ${LL('απόδοση','yield')}`:'';
@@ -998,12 +1003,12 @@ function renderYield(){
   <div class="rp-k4" style="margin-bottom:14px"><div><b>${eur(Math.round(st.net/12))}</b><span>${LL('βραχυχρόνια: καθαρά τον μήνα','short-term: net per month')}</span></div><div><b>${eur(Math.round(lt.net/12))}</b><span>${LL('μακροχρόνια: καθαρά τον μήνα','long-term: net per month')}</span></div><div><b style="color:${win?'var(--ok)':'var(--warn)'}">${win?'+':'−'}${eur(Math.abs(Math.round(diff)))}</b><span>${LL('διαφορά τον χρόνο υπέρ','yearly difference in favour of')} ${win?LL('βραχυχρόνιας','short-term'):LL('μακροχρόνιας','long-term')}</span></div><div><b>${Math.round(y.be*100)}%</b><span>${LL('πληρότητα για να ισοφαρίσει','occupancy needed to break even')}</span></div></div>
   <div class="rp-2">
    <div class="card"><h3>${LL('Βραχυχρόνια (Airbnb / Booking.com)','Short-term (Airbnb / Booking.com)')}</h3><p class="muted small">${eur(Math.round(st.night))} ${LL('τη βραδιά','a night')} · ${LL('πληρότητα','occupancy')} ${Math.round(st.occ*100)}% (${st.nights} ${LL('βράδια','nights')})</p><div class="scroll"><table><tbody>${row(LL('Έσοδα','Revenue'),st.gross)}${row(LL('Προμήθεια πλατφόρμας (15%)','Platform fee (15%)'),st.platform,1)}${row(LL('Καθαρισμοί','Cleaning'),st.cleaning,1)}${row(LL('Ρεύμα, νερό, internet','Utilities and internet'),st.utilities,1)}${row(LL('Αναλώσιμα (3%)','Supplies (3%)'),st.supplies,1)}${yState.mgmt?row(LL('Διαχείριση AMG (20%)','AMG management (20%)'),st.mgmt,1):''}<tr><th scope="row"><b>${LL('Καθαρά τον χρόνο','Net per year')}</b></th><td class="n"><b>${eur(Math.round(st.net))}</b>${pc(st.net)}</td></tr></tbody></table></div></div>
-   <div class="card"><h3>${LL('Μακροχρόνια μίσθωση','Long-term rental')}</h3><p class="muted small">${f1(lt.rate)} €/m² ${LL('τον μήνα','a month')}${lt.src==='e'?` (${LL('εκτίμηση από τον μέσο όρο της ζώνης','estimate from the zone average')})`:''} · ${eur(Math.round(lt.rent))} ${LL('τον μήνα','a month')}</p><div class="scroll"><table><tbody>${row(LL('Ενοίκια','Rent'),lt.gross)}${row(LL('Κενό μισθώσεων (½ μήνας)','Vacancy (½ month)'),lt.vacancy,1)}${row(LL('Συντήρηση (5%)','Maintenance (5%)'),lt.maint,1)}<tr><th scope="row"><b>${LL('Καθαρά τον χρόνο','Net per year')}</b></th><td class="n"><b>${eur(Math.round(lt.net))}</b>${pc(lt.net)}</td></tr></tbody></table></div></div>
+   <div class="card"><h3>${LL('Μακροχρόνια μίσθωση','Long-term rental')}</h3><p class="muted small">${eur(Math.round(lt.rent))} ${LL('τον μήνα','a month')} · ${f1(lt.rate)} €/m² · ${lt.src==='u'?LL('δικό σας ενοίκιο','your own rent'):lt.src==='a'?LL('ζητούμενο ενοίκιο της περιοχής (Spitogatos 2026)','area asking rent (Spitogatos 2026)'):lt.src==='r'?LL('εκτίμηση ζητούμενου ενοικίου από REMAX 2026','asking-rent estimate from REMAX 2026'):LL('εκτίμηση από τον μέσο όρο της ζώνης','estimate from the zone average')}</p><div class="scroll"><table><tbody>${row(LL('Ενοίκια','Rent'),lt.gross)}${row(LL('Κενό μισθώσεων (½ μήνας)','Vacancy (½ month)'),lt.vacancy,1)}${row(LL('Συντήρηση (5%)','Maintenance (5%)'),lt.maint,1)}<tr><th scope="row"><b>${LL('Καθαρά τον χρόνο','Net per year')}</b></th><td class="n"><b>${eur(Math.round(lt.net))}</b>${pc(lt.net)}</td></tr></tbody></table></div></div>
   </div>
-  <p class="small muted" style="margin-top:12px">${LL('Ποσά πριν από φόρο εισοδήματος, ΕΝΦΙΑ και κοινόχρηστα. Το τέλος ανθεκτικότητας ανά διανυκτέρευση το πληρώνει ο επισκέπτης. Οι τιμές της βραχυχρόνιας βγαίνουν από τη διάμεση τιμή της περιοχής στα στοιχεία AMG (Δεκ. 2026), προσαρμοσμένη στο μέγεθος. Η πληρότητα είναι εκτίμηση ανά περιοχή από τα στοιχεία AMG (τιμές και βαθμολογίες σε σχέση με τον τομέα), με βάση την πληρότητα της Αθήνας 61–65% κατά το AirDNA· αλλάζει με το ρυθμιστικό. Ο όροφος προσαρμόζει ενοίκιο και τιμή βραδιάς. Τα ενοίκια από την έρευνα REMAX Ελλάς 2026. Ενδεικτικός υπολογισμός, όχι επενδυτική συμβουλή.','Amounts before income tax, property tax and building fees. The per-night climate resilience fee is paid by the guest. Short-term prices come from the area median in AMG data (Dec 2026), adjusted for size. Occupancy is a per-area estimate from AMG data (prices and ratings against the sector), anchored on the AirDNA figure of 61–65% for Athens; adjust it with the slider. The floor adjusts rent and nightly price. Rents from the REMAX Greece 2026 survey. An indicative calculation, not investment advice.')}</p>
+  <p class="small muted" style="margin-top:12px">${LL('Ποσά πριν από φόρο εισοδήματος, ΕΝΦΙΑ και κοινόχρηστα. Το τέλος ανθεκτικότητας ανά διανυκτέρευση το πληρώνει ο επισκέπτης. Οι τιμές της βραχυχρόνιας βγαίνουν από τη διάμεση τιμή της περιοχής στα στοιχεία AMG (Δεκ. 2026), προσαρμοσμένη στο μέγεθος. Η πληρότητα είναι εκτίμηση ανά περιοχή από τα στοιχεία AMG (τιμές και βαθμολογίες σε σχέση με τον τομέα), με βάση την πληρότητα της Αθήνας 61–65% κατά το AirDNA· αλλάζει με το ρυθμιστικό. Ο όροφος προσαρμόζει ενοίκιο και τιμή βραδιάς. Τα ενοίκια είναι εκτίμηση ζητούμενου ενοικίου: ζητούμενες τιμές Spitogatos 2026 όπου υπάρχουν, αλλιώς τιμές συμβολαίων REMAX 2026 αυξημένες κατά 30%. Μπορείτε να βάλετε το δικό σας ενοίκιο. Ενδεικτικός υπολογισμός, όχι επενδυτική συμβουλή.','Amounts before income tax, property tax and building fees. The per-night climate resilience fee is paid by the guest. Short-term prices come from the area median in AMG data (Dec 2026), adjusted for size. Occupancy is a per-area estimate from AMG data (prices and ratings against the sector), anchored on the AirDNA figure of 61–65% for Athens; adjust it with the slider. The floor adjusts rent and nightly price. Rents are asking-rent estimates: Spitogatos 2026 asking rents where published, otherwise REMAX 2026 contract rents raised by 30%. You can enter your own rent. An indicative calculation, not investment advice.')}</p>
   <div class="row" style="margin-top:12px"><span class="small">${LL('Θέλετε ακριβή πρόταση για το δικό σας ακίνητο;','Want an exact proposal for your property?')}</span><a class="btn sun noprint" href="#list">${LL('Καταχωρήστε το ακίνητο','List your property')}</a></div></div>`;
 }
-function readYield(e){const g=id=>$(id),na=g('y-area').value;if(na!==yState.area)yState.occ=null;if(e&&e.target&&e.target.id==='y-occ')yState.occ=+g('y-occ').value/100;yState={...yState,area:na,type:g('y-type').value,sqm:Math.max(15,+g('y-sqm').value||65),beds:+g('y-beds').value,mgmt:g('y-mgmt').checked,value:g('y-value').value,floor:g('y-floor').value};g('y-floor').disabled=yState.type==='house';renderYield()}
+function readYield(e){const g=id=>$(id),na=g('y-area').value;if(na!==yState.area){yState.occ=null;yState.rentM=0}yState._typing=!!(e&&e.target&&e.target.id==='y-rent');if(yState._typing)yState.rentM=Math.max(0,+String(g('y-rent').value).replace(/[^\d]/g,'')||0);if(e&&e.target&&e.target.id==='y-occ')yState.occ=+g('y-occ').value/100;yState={...yState,area:na,type:g('y-type').value,sqm:Math.max(15,+g('y-sqm').value||65),beds:+g('y-beds').value,mgmt:g('y-mgmt').checked,value:g('y-value').value,floor:g('y-floor').value};g('y-floor').disabled=yState.type==='house';renderYield()}
 async function geoAddr(){
   const q=$('y-addr').value.trim();if(!q)return;$('y-geo').textContent=L('Αναζήτηση διεύθυνσης…','Looking up the address…');
   try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=gr&q='+encodeURIComponent(q+', Αττική'),{headers:{'Accept-Language':'el'}});const j=await r.json();
@@ -1012,7 +1017,8 @@ async function geoAddr(){
   catch(e){$('y-geo').textContent=L('Δεν μπόρεσα να εντοπίσω τη διεύθυνση εδώ. Διαλέξτε την περιοχή από τη λίστα.','Could not look up the address here. Pick the area from the list.')}
 }
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#y-form'))readYield(e)});
-document.addEventListener('input',e=>{if(e.target.id==='y-sqm'||e.target.id==='y-value'||e.target.id==='y-occ')readYield(e)});
+document.addEventListener('input',e=>{if(['y-sqm','y-value','y-occ','y-rent'].includes(e.target.id))readYield(e)});
+document.addEventListener('click',e=>{const b=e.target.closest('#y-rent-reset,[data-rent-step]');if(!b)return;if(b.id==='y-rent-reset')yState.rentM=0;else{const cur=yState.rentM>0?yState.rentM:(+$('y-rent').value||0);yState.rentM=Math.max(50,Math.round(cur*(1+(+b.dataset.rentStep)/100)/10)*10)}yState._typing=false;renderYield()});
 
 
 /* ===== Floors, per-area occupancy, address map, PDF ===== */
