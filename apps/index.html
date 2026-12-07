@@ -445,7 +445,7 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clear
 const S={properties:[],jobs:[],cleaners:[],leads:[],blocks:[]};
 let db=null,assets=null,live=false;
 const sort=()=>{S.jobs.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))};
-const add=async(col,data)=>{data.createdAt=Date.now();if(col==='jobs'&&data.propId){const p=S.properties.find(x=>x.id===data.propId);data.ownerUid=(p&&p.ownerUid)||null}if(live){try{await db.collection(col).add(data)}catch(e){toast(e.code==='quota_exceeded'?L('Ο χώρος είναι γεμάτος: διαγράψτε παλιά στοιχεία.','Storage is full: remove old items first.'):L('Δεν αποθηκεύτηκε. Ελέγξτε την πρόσβασή σας και δοκιμάστε ξανά.','Could not save. Check your access and try again.'));throw e}}else{S[col].push({id:Math.random().toString(36).slice(2),...data});renderAll()}};
+const add=async(col,data)=>{data.createdAt=Date.now();if(col==='jobs'&&data.propId){const p=S.properties.find(x=>x.id===data.propId);data.ownerUid=(p&&p.ownerUid)||null;if(p){data.propName=p.name||'';data.propArea=p.area||'';data.propAddr=p.addr||''}}if(col==='cleaners'&&window.AMGFB&&AMGFB.auth.currentUser){const u=AMGFB.auth.currentUser;data.uid=u.uid;if(!data.email&&u.email)data.email=u.email}if(live){try{await db.collection(col).add(data)}catch(e){toast(e.code==='quota_exceeded'?L('Ο χώρος είναι γεμάτος: διαγράψτε παλιά στοιχεία.','Storage is full: remove old items first.'):L('Δεν αποθηκεύτηκε. Ελέγξτε την πρόσβασή σας και δοκιμάστε ξανά.','Could not save. Check your access and try again.'));throw e}}else{S[col].push({id:Math.random().toString(36).slice(2),...data});renderAll()}};
 const upd=async(col,id,data)=>{if(live){try{await db.collection(col).doc(id).update(data)}catch(e){toast(L('Η αλλαγή δεν αποθηκεύτηκε.','Could not save that change.'));throw e}}else{Object.assign(S[col].find(x=>x.id===id)||{},data);renderAll()}};
 const del=async(col,id)=>{if(live){await db.collection(col).doc(id).delete()}else{S[col]=S[col].filter(x=>x.id!==id);renderAll()}};
 
@@ -476,7 +476,9 @@ async function connect(){
     b.onclick=()=>{if(!inn&&own){location.hash='#me';return}(inn?FB.signOut():FB.signIn()).catch(e=>toast(L('Η σύνδεση δεν ολοκληρώθηκε.','Sign-in did not complete.')))};
     if(!FB.isAdmin()){clearTimeout(timer);$('mode').textContent='Live';
       const sub=(col,q)=>q.onSnapshot(snap=>{S[col]=snap.docs.map(d=>({id:d.id,...d.data()}));sort();renderAll()},()=>{});
-      if(fu){sub('properties',db.collection('properties').where('ownerUid','==',fu.uid));sub('jobs',db.collection('jobs').where('ownerUid','==',fu.uid));sub('blocks',db.collection('blocks').where('ownerUid','==',fu.uid))}
+      const st=fu&&!fu.isAnonymous?await db.doc('staff/'+fu.uid).get().catch(()=>null):null;
+      if(st&&st.exists){me=st.data().cleanerId;sub('jobs',db.collection('jobs'));sub('cleaners',db.collection('cleaners').where('uid','==',fu.uid))}
+      else if(fu){sub('properties',db.collection('properties').where('ownerUid','==',fu.uid));sub('jobs',db.collection('jobs').where('ownerUid','==',fu.uid));sub('blocks',db.collection('blocks').where('ownerUid','==',fu.uid))}
       return}}
   for(const col of Object.keys(S)){
     db.collection(col).onSnapshot(snap=>{clearTimeout(timer);if(!snap.metadata.fromCache)$('mode').textContent='Live';S[col]=snap.docs.map(d=>({id:d.id,...d.data()}));sort();renderAll()},
@@ -492,7 +494,7 @@ window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const dd=document.querySelector('.apps .dd');if(dd&&dd.open&&!dd.contains(e.target))dd.open=false});
 
 /* ---------- helpers ---------- */
-const prop=id=>S.properties.find(p=>p.id===id)||{name:'Unknown property',area:''};
+const prop=id=>S.properties.find(p=>p.id===id)||(j=>j&&j.propName?{id,name:j.propName,area:j.propArea||'',addr:j.propAddr||''}:{name:'Unknown property',area:''})(S.jobs.find(x=>x.propId===id));
 const cleaner=id=>S.cleaners.find(c=>c.id===id);
 const hired=()=>S.cleaners.filter(c=>c.status==='hired');
 const opts=(arr,sel)=>arr.map(([v,t])=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`).join('');
@@ -531,7 +533,7 @@ function renderCleaners(){
   const team=hired();
   $('me').innerHTML=opts([['',L('Επιλέξτε το όνομά σας','Choose your name')]].concat(team.map(c=>[c.id,c.name])),me||'');
   const c=cleaner(me),t=localDate();
-  if(!c||c.status!=='hired'){$('cl-jobs').innerHTML='<div class="empty">'+LL('Επιλέξτε το όνομά σας για να δείτε τις εργασίες σας. Νέος/α; <a href="#cv">Υποβολή βιογραφικού</a>.','Choose your name to see your jobs. New here? <a href="#cv">Submit your CV</a>.')+'</div>';}
+  if(!c||c.status!=='hired'){$('cl-jobs').innerHTML='<div class="empty">'+(window.AMGFB&&!RQ.admin?LL('Ο λογαριασμός σας δεν έχει ενεργοποιηθεί ακόμα για εργασίες. Αν δεν το έχετε κάνει, κάντε <a href="#cv">Υποβολή βιογραφικού</a>. Μόλις σας προσλάβει η AMG, εδώ θα βλέπετε τις εργασίες σας.','Your account is not active for jobs yet. If you have not, <a href="#cv">submit your CV</a>. Once AMG hires you, your jobs show here.'):LL('Επιλέξτε το όνομά σας για να δείτε τις εργασίες σας. Νέος/α; <a href="#cv">Υποβολή βιογραφικού</a>.','Choose your name to see your jobs. New here? <a href="#cv">Submit your CV</a>.'))+'</div>';}
   else{
     const mine=S.jobs.filter(j=>j.cleanerId===me&&j.status!=='done'&&j.date>=localDate(new Date(Date.now()-864e5)));
     $('cl-jobs').innerHTML=mine.map(j=>{const p=prop(j.propId);const ck=j.checks||{};const n=CHECKS.filter(([k])=>ck[k]).length;
@@ -573,14 +575,14 @@ let RQREADY=false;
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.closest('#ctabs')&&d.t){for(const x of $('ctabs').children)x.setAttribute('aria-selected',x===b);for(const s of document.querySelectorAll('[data-p]'))s.hidden=s.dataset.p!==d.t;return}
-  if(d.hire){await upd('cleaners',d.hire,{status:'hired'});toast(L('Ο καθαριστής προσλήφθηκε','Cleaner hired'))}
-  if(d.decline){await upd('cleaners',d.decline,{status:'declined'})}
+  if(d.hire){await upd('cleaners',d.hire,{status:'hired'});{const c=S.cleaners.find(x=>x.id===d.hire);if(live&&c&&c.uid)await db.doc('staff/'+c.uid).set({cleanerId:d.hire,role:'cleaner',name:c.name||''})}toast(L('Ο καθαριστής προσλήφθηκε','Cleaner hired'))}
+  if(d.decline){await upd('cleaners',d.decline,{status:'declined'});{const c=S.cleaners.find(x=>x.id===d.decline);if(live&&c&&c.uid)await db.doc('staff/'+c.uid).delete().catch(()=>{})}}
   if(d.deljob){await del('jobs',d.deljob);toast(L('Η εργασία ακυρώθηκε','Job cancelled'))}
   if(d.delprop){await del('properties',d.delprop)}
   if(d.start){await upd('jobs',d.start,{status:'in_progress',startedAt:Date.now()})}
   if(d.finish){const ta=document.querySelector(`[data-issue="${CSS.escape(d.finish)}"]`);await upd('jobs',d.finish,{status:'done',doneAt:Date.now(),issue:ta?ta.value.trim():''});toast(L('Ολοκληρώθηκε. Ευχαριστούμε!','Job finished. Thank you!'))}
   if(d.claim){const j=S.jobs.find(x=>x.id===d.claim);if(!j||j.status!=='open'){toast(L('Την ανέλαβε ήδη κάποιος άλλος.','Someone already took this job.'));return}
-    if(live){const ref=db.collection('jobs').doc(d.claim);const l=await ref.acquire({holder:me,ttlMs:5000});if(!l.acquired){toast(L('Κάποιος την αναλαμβάνει αυτή τη στιγμή.','Someone is taking this job right now.'));return}const cur=(await ref.get()).data();if(cur.status!=='open'){toast(L('Την ανέλαβε ήδη κάποιος άλλος.','Someone already took this job.'));return}}
+    if(live){const ref=db.collection('jobs').doc(d.claim);try{await db.runTransaction(async tx=>{const c=(await tx.get(ref)).data();if(!c||c.status!=='open')throw new Error('taken');tx.update(ref,{status:'assigned',cleanerId:me})});toast(L('Η εργασία είναι δική σας','Job is yours'))}catch(x){toast(L('Την ανέλαβε ήδη κάποιος άλλος.','Someone already took this job.'))}return}
     await upd('jobs',d.claim,{status:'assigned',cleanerId:me});toast(L('Η εργασία είναι δική σας','Job is yours'))}
 });
 document.addEventListener('change',async e=>{
@@ -1254,7 +1256,7 @@ const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const toast=t=>{const e=document.getElementById('toast');if(!e)return;e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',4200)};
 const auth=FB.auth,fs=FB.fs;auth.languageCode='el';
 const STAFF=window.AMG_MODE==='staff';
-const GATED=STAFF?[]:['v-reports','v-report','v-yield','v-list','v-me','v-my'];
+const GATED=STAFF?['v-cleaners']:['v-reports','v-report','v-yield','v-list','v-me','v-my'];
 const ADMINONLY=STAFF?['v-console','v-visitors','v-users','v-reports','v-my']:['v-console','v-users'];
 let prof=null,unsub=null;
 const usr=()=>auth.currentUser;
@@ -1307,6 +1309,8 @@ function apply(){
     const ad=FB.isAdmin();cm.classList.toggle('gated',!ad);
     p.innerHTML=ad?'':`<div class="panel acct" style="text-align:center"><p style="font-size:40px;margin:0">🔒</p><h2>${LL('Κονσόλα διαχείρισης AMG','AMG management console')}</h2><p class="muted">${LL('Μόνο για την ομάδα της AMG Property Management.','For the AMG Property Management team only.')}</p><div><button class="btn sun" type="button" data-ac="amg">${LL('Σύνδεση AMG','AMG sign-in')}</button></div></div>`}
   document.querySelectorAll('a.melink').forEach(x=>x.hidden=!client());}
+  if(STAFF)document.querySelectorAll('.apps a').forEach(x=>{const h=x.getAttribute('href');x.hidden=!FB.isAdmin()&&h!=='#cleaners'&&h!=='#cv'});
+  {const ms=document.getElementById('me');const lb=ms&&ms.closest('label');if(lb)lb.hidden=!FB.isAdmin()&&client()}
   const b=document.getElementById('fb-login');
   if(b&&client()&&!FB.isAdmin()){b.hidden=false;b.innerHTML=LL('Αποσύνδεση','Sign out');b.title=usr().email||'';b.onclick=()=>FB.signOut()}
   for(const t of document.querySelectorAll('.acctgate [data-ph-el]'))t.placeholder=L(t.dataset.phEl,t.placeholder);

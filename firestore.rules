@@ -6,47 +6,30 @@ service cloud.firestore {
       return signedIn() && request.auth.token.email_verified == true
         && request.auth.token.email.lower() in ['mglikas1@gmail.com', 'amgreach1@gmail.com'];
     }
+    function isCleaner() { return signedIn() && exists(/databases/$(database)/documents/staff/$(request.auth.uid)); }
+    function myCleanerId() { return get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.cleanerId; }
 
-    // AMG staff can do everything
-    match /{document=**} {
-      allow read, write: if isAdmin();
-    }
-
-    // Market statistics: public read
-    match /market/{doc} {
-      allow read: if true;
-    }
-
-    // A visitor's own request and own reports (keyed by their account id)
-    match /reqs/{uid} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
-    }
-    match /approved/{uid} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
-    }
-
-    // Client console: only the properties and jobs assigned to this client
-    match /properties/{id} {
-      allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
-    }
+    match /{document=**} { allow read, write: if isAdmin(); }
+    match /market/{doc} { allow read: if true; }
+    match /reqs/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
+    match /approved/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
+    match /properties/{id} { allow read: if signedIn() && resource.data.ownerUid == request.auth.uid; }
     match /jobs/{id} {
-      allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow read: if isCleaner() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow update: if isCleaner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cleanerId', 'status', 'checks', 'startedAt', 'doneAt', 'issue'])
+        && ((resource.data.status == 'open' && request.resource.data.status == 'assigned' && request.resource.data.cleanerId == myCleanerId())
+            || (resource.data.cleanerId == myCleanerId() && request.resource.data.cleanerId == myCleanerId()));
     }
-
-    // Owner app: dates the owner blocks for their own use
     match /blocks/{id} {
       allow read, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
     }
-
-    // Public forms: owners listing a property, cleaners applying
-    match /leads/{id} {
-      allow create: if signedIn() && request.resource.data.status == 'new';
-    }
+    match /staff/{uid} { allow read: if signedIn() && request.auth.uid == uid; }
+    match /leads/{id} { allow create: if signedIn() && request.resource.data.status == 'new'; }
     match /cleaners/{id} {
-      allow create: if signedIn() && request.resource.data.status == 'applied';
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.status == 'applied' && request.resource.data.uid == request.auth.uid;
     }
-
-    // codes and vreports: staff only (covered by the first rule)
   }
 }
