@@ -1169,6 +1169,9 @@ route();showStep();estimate();applyLang();connect().then(()=>{connectReports();R
 /* AMG: every report needs an account (email + password, email confirmed by link). Firebase build only. */
 (function(){
 const FB=window.AMGFB;if(!FB)return;
+const L=(el,en)=>document.documentElement.lang==='en'?en:el,LL=(el,en)=>`<el>${el}</el><en>${en}</en>`;
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=document.getElementById('toast');if(!e)return;e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',4200)};
 const auth=FB.auth,fs=FB.fs;auth.languageCode='el';
 const GATED=['v-reports','v-report','v-yield'];
 let prof=null,unsub=null;
@@ -1207,7 +1210,7 @@ function apply(){
     m.classList.toggle('gated',g);p.innerHTML=g?panel():''}
   const b=document.getElementById('fb-login');
   if(b&&client()&&!FB.isAdmin()){b.hidden=false;b.innerHTML=LL('Αποσύνδεση','Sign out');b.title=usr().email||'';b.onclick=()=>FB.signOut()}
-  if(typeof applyLang==='function')applyLang();
+  for(const t of document.querySelectorAll('.acctgate [data-ph-el]'))t.placeholder=L(t.dataset.phEl,t.placeholder);
   prefill();
 }
 function prefill(){
