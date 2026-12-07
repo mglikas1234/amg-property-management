@@ -458,8 +458,9 @@ async function connect(){
   const timer=setTimeout(()=>{$('mode').textContent=L('Αναμονή δεδομένων…','Waiting for data…')},10000);
   const FB=window.AMGFB;
   if(FB){const fu=await FB.ready;const b=$('fb-login');b.hidden=false;
-    b.innerHTML=FB.isAdmin()?LL('Αποσύνδεση','Sign out'):LL('Σύνδεση AMG','AMG sign-in');
-    b.onclick=()=>(FB.isAdmin()?FB.signOut():FB.signIn()).catch(e=>toast(L('Η σύνδεση δεν ολοκληρώθηκε.','Sign-in did not complete.')));
+    const inn=FB.isAdmin()||(fu&&!fu.isAnonymous);
+    b.innerHTML=inn?LL('Αποσύνδεση','Sign out'):LL('Σύνδεση AMG','AMG sign-in');
+    b.onclick=()=>(inn?FB.signOut():FB.signIn()).catch(e=>toast(L('Η σύνδεση δεν ολοκληρώθηκε.','Sign-in did not complete.')));
     if(!FB.isAdmin()){clearTimeout(timer);$('mode').textContent='Live';
       const sub=(col,q)=>q.onSnapshot(snap=>{S[col]=snap.docs.map(d=>({id:d.id,...d.data()}));sort();renderAll()},()=>{});
       if(fu){sub('properties',db.collection('properties').where('ownerUid','==',fu.uid));sub('jobs',db.collection('jobs').where('ownerUid','==',fu.uid))}
@@ -1164,5 +1165,95 @@ function renderListings(){const box=$('listings');if(!box)return;
 route();showStep();estimate();applyLang();connect().then(()=>{connectReports();RQREADY=true});
 }
 </script>
+<script>
+/* AMG: every report needs an account (email + password, email confirmed by link). Firebase build only. */
+(function(){
+const FB=window.AMGFB;if(!FB)return;
+const auth=FB.auth,fs=FB.fs;auth.languageCode='el';
+const GATED=['v-reports','v-report','v-yield'];
+let prof=null,unsub=null;
+const usr=()=>auth.currentUser;
+const client=()=>{const u=usr();return !!(u&&!u.isAnonymous)};
+const ok=()=>FB.isAdmin()||(client()&&usr().emailVerified);
+const err=e=>{const c=(e&&e.code)||'';return c.includes('email-already-in-use')||c.includes('credential-already-in-use')?L('Υπάρχει ήδη λογαριασμός με αυτό το email. Πατήστε «Σύνδεση».','An account with this email already exists. Use "Sign in".')
+  :c.includes('weak-password')?L('Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.','The password needs at least 8 characters.')
+  :c.includes('invalid-email')?L('Το email δεν είναι σωστό.','That email is not valid.')
+  :c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-login')?L('Λάθος email ή κωδικός.','Wrong email or password.')
+  :c.includes('too-many-requests')?L('Πολλές προσπάθειες. Δοκιμάστε σε λίγα λεπτά.','Too many attempts. Try again in a few minutes.')
+  :L('Δεν ολοκληρώθηκε. Δοκιμάστε ξανά.','That did not complete. Please try again.')};
+let tab='up';
+function panel(){
+  const u=usr();
+  if(client()&&!u.emailVerified)return`<div class="panel acct"><h2>${LL('Επιβεβαιώστε το email σας','Confirm your email')}</h2>
+    <p>${LL('Σας στείλαμε σύνδεσμο επιβεβαίωσης στο','We sent a confirmation link to')} <b>${esc(u.email)}</b>. ${LL('Πατήστε τον (ελέγξτε και τα ανεπιθύμητα) και μετά «Επιβεβαίωσα».','Click it (check spam too), then "I have confirmed".')}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:start"><button class="btn sun" type="button" data-ac="check">${LL('Επιβεβαίωσα','I have confirmed')}</button><button class="btn ghost" type="button" data-ac="resend">${LL('Στείλτε ξανά το email','Send the email again')}</button><button class="btn ghost" type="button" data-ac="out">${LL('Αποσύνδεση','Sign out')}</button></div></div>`;
+  const up=tab==='up';
+  return`<div class="panel acct"><h2>${LL('Οι αναφορές της AMG είναι για εγγεγραμμένους χρήστες','AMG reports are for registered users')}</h2>
+  <p class="muted">${LL('Η εγγραφή είναι δωρεάν και γίνεται μία φορά. Μετά βλέπετε όλες τις αναφορές με το email και τον κωδικό σας.','Registration is free and done once. After that you see every report with your email and password.')}</p>
+  <div class="tabs" role="tablist" style="margin:4px 0 0"><button role="tab" type="button" data-ac="tab-up" aria-selected="${up}">${LL('Εγγραφή','Register')}</button><button role="tab" type="button" data-ac="tab-in" aria-selected="${!up}">${LL('Σύνδεση','Sign in')}</button></div>
+  <form class="acf" data-mode="${up?'up':'in'}" style="display:grid;gap:12px">
+   ${up?`<div class="grid2"><label>${LL('Όνομα','First name')}<input name="fn" required autocomplete="given-name"></label><label>${LL('Επώνυμο','Last name')}<input name="ln" required autocomplete="family-name"></label></div>
+   <label>${LL('Τηλέφωνο','Phone')}<input name="phone" type="tel" required autocomplete="tel"></label>`:''}
+   <label>Email<input name="email" type="email" required autocomplete="email"></label>
+   <label>${LL('Κωδικός (password)','Password')}<input name="pw" type="password" required minlength="${up?8:1}" autocomplete="${up?'new-password':'current-password'}"></label>
+   ${up?`<label class="small" style="display:flex;gap:8px;align-items:start;font-weight:400"><input type="checkbox" name="ok" required style="width:auto;margin-top:3px">${LL('Συμφωνώ να επικοινωνήσει μαζί μου η AMG Property Management για τις αναφορές μου.','I agree that AMG Property Management may contact me about my reports.')}</label>`:''}
+   <div class="row" style="gap:10px;flex-wrap:wrap;justify-content:start"><button class="btn sun" type="submit">${up?LL('Δημιουργία λογαριασμού','Create account'):LL('Σύνδεση','Sign in')}</button>${up?'':`<button class="btn ghost" type="button" data-ac="reset">${LL('Ξέχασα τον κωδικό','Forgot password')}</button>`}</div>
+  </form></div>`;
+}
+function apply(){
+  const g=!ok();
+  for(const id of GATED){const m=document.getElementById(id);if(!m)continue;
+    let p=m.querySelector(':scope>.acctgate');if(!p){p=document.createElement('div');p.className='acctgate';m.prepend(p)}
+    m.classList.toggle('gated',g);p.innerHTML=g?panel():''}
+  const b=document.getElementById('fb-login');
+  if(b&&client()&&!FB.isAdmin()){b.hidden=false;b.innerHTML=LL('Αποσύνδεση','Sign out');b.title=usr().email||'';b.onclick=()=>FB.signOut()}
+  if(typeof applyLang==='function')applyLang();
+  prefill();
+}
+function prefill(){
+  if(!ok()||!prof)return;
+  for(const f of document.querySelectorAll('form.rqf')){
+    const set=(n,v)=>{const el=f.elements[n];if(el&&!el.value&&v)el.value=v};
+    set('fn',prof.fn);set('ln',prof.ln);set('phone',prof.phone);set('email',prof.email||(usr()&&usr().email));
+    if(f.elements.email&&client()){f.elements.email.readOnly=true}
+    if(f.elements.ok&&prof.acct)f.elements.ok.checked=true}
+}
+let pf=null;new MutationObserver(()=>{clearTimeout(pf);pf=setTimeout(prefill,120)}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('reset',()=>setTimeout(prefill,50),true);
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ac]');if(!b)return;const a=b.dataset.ac,u=usr();
+  if(a==='tab-up'||a==='tab-in'){tab=a==='tab-up'?'up':'in';apply();return}
+  b.disabled=true;
+  try{
+    if(a==='check'){await u.reload();if(usr().emailVerified){await fs.doc('reqs/'+u.uid).set({verified:true,email:u.email,verifiedAt:Date.now()},{merge:true});location.reload()}else toast(L('Δεν έχει επιβεβαιωθεί ακόμα. Πατήστε τον σύνδεσμο στο email.','Not confirmed yet. Click the link in the email.'))}
+    else if(a==='resend'){await u.sendEmailVerification({url:location.href});toast(L('Στάλθηκε ξανά.','Sent again.'))}
+    else if(a==='out')await FB.signOut();
+    else if(a==='reset'){const f=b.closest('form'),em=f.elements.email.value.trim();if(!em){toast(L('Γράψτε πρώτα το email σας.','Type your email first.'));return}await auth.sendPasswordResetEmail(em);toast(L('Σας στείλαμε email για νέο κωδικό.','We emailed you a link to set a new password.'))}
+  }catch(x){toast(err(x))}finally{b.disabled=false}
+});
+document.addEventListener('submit',async e=>{const f=e.target.closest('form.acf');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
+  const v=n=>f.elements[n]?f.elements[n].value.trim():'',em=v('email'),pw=f.elements.pw.value,btn=f.querySelector('[type=submit]');btn.disabled=true;
+  try{
+    if(f.dataset.mode==='in'){await auth.signInWithEmailAndPassword(em,pw);location.reload();return}
+    const fn=v('fn'),ln=v('ln'),phone=v('phone');
+    if(!fn||!ln||!phone){toast(L('Συμπληρώστε όνομα, επώνυμο και τηλέφωνο.','Add your first name, last name and phone.'));return}
+    if(pw.length<8){toast(L('Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.','The password needs at least 8 characters.'));return}
+    const u0=usr(),cred=firebase.auth.EmailAuthProvider.credential(em,pw);
+    if(u0&&u0.isAnonymous)await u0.linkWithCredential(cred);else await auth.createUserWithEmailAndPassword(em,pw);
+    const u=usr();await u.updateProfile({displayName:fn+' '+ln});
+    await fs.doc('reqs/'+u.uid).set({fn,ln,phone,email:em,name:fn+' '+ln,acct:true,acctAt:Date.now(),uid:u.uid},{merge:true});
+    await u.sendEmailVerification({url:location.href});
+    toast(L('Ο λογαριασμός δημιουργήθηκε. Ελέγξτε το email σας.','Account created. Check your email.'));apply();
+  }catch(x){toast(err(x))}finally{btn.disabled=false}
+},true);
+
+FB.ready.then(()=>{auth.onAuthStateChanged(u=>{
+  if(unsub){unsub();unsub=null}
+  if(u&&!u.isAnonymous){unsub=fs.doc('reqs/'+u.uid).onSnapshot(d=>{prof=d.exists?d.data():null;
+    if(u.emailVerified&&prof&&!prof.verified)fs.doc('reqs/'+u.uid).set({verified:true,email:u.email},{merge:true}).catch(()=>{});prefill()},()=>{})}
+  apply()})});
+})();
+</script>
+<style>main.gated>:not(.acctgate){display:none!important}.acctgate .acct{max-width:620px;margin:10px auto 24px;display:grid;gap:12px}.acctgate .acct h2{margin:0}</style>
 </body>
 </html>
