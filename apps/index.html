@@ -159,9 +159,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="kpis" id="kpis"></div>
   <div class="tabs" role="tablist" id="ctabs">
     <button role="tab" data-t="jobs" aria-selected="true"><el>Καθαρισμοί live</el><en>Live cleaning jobs</en></button>
-    <button role="tab" data-t="props"><el>Ακίνητα</el><en>Properties</en></button>
+    <button role="tab" data-t="leads"><el>Ακίνητα προς διαχείριση</el><en>Properties to take on</en></button>
+    <button role="tab" data-t="props"><el>Ακίνητα σε διαχείριση</el><en>Managed properties</en></button>
     <button role="tab" data-t="team"><el>Καθαριστές</el><en>Cleaners</en></button>
-    <button role="tab" data-t="leads"><el>Νέοι ιδιοκτήτες</el><en>New owner leads</en></button>
   </div>
 
   <section data-p="jobs">
@@ -197,6 +197,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   </section>
 
   <section data-p="leads" hidden>
+    <div class="list" id="listings"></div>
     <div class="list" id="leads"></div>
   </section>
 </main>
@@ -491,8 +492,8 @@ function renderConsole(){
   const t=localDate(),team=hired();
   $('today').textContent=new Date().toLocaleDateString(L('el-GR','en-GB'),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const todayJobs=S.jobs.filter(j=>j.date===t),open=S.jobs.filter(j=>j.status==='open'&&j.date>=t);
-  const newLeads=S.leads.filter(l=>l.status==='new').length,apps=S.cleaners.filter(c=>c.status==='applied').length;
-  $('kpis').innerHTML=[[S.properties.length,LL('ακίνητα','properties')],[todayJobs.length,LL('καθαρισμοί σήμερα','cleans today')],[open.length,LL('εργασίες χωρίς καθαριστή','jobs without a cleaner'),open.length>0],[hired().length,LL('καθαριστές στην ομάδα','cleaners on the team')],[apps,LL('αιτήσεις προς έλεγχο','applications to review'),apps>0],[newLeads,LL('νέοι ιδιοκτήτες','new owner leads'),newLeads>0]].map(([n,l,h])=>`<div class="kpi${h?' hot':''}"><b>${n}</b><span>${l}</span></div>`).join('');
+  const newLeads=S.leads.filter(l=>l.status==='new').length+(typeof RQ!=='undefined'&&RQ.all?RQ.all.filter(r=>r.kinds&&r.kinds.list&&!r.managed).length:0),apps=S.cleaners.filter(c=>c.status==='applied').length;
+  $('kpis').innerHTML=[[S.properties.length,LL('ακίνητα','properties')],[todayJobs.length,LL('καθαρισμοί σήμερα','cleans today')],[open.length,LL('εργασίες χωρίς καθαριστή','jobs without a cleaner'),open.length>0],[hired().length,LL('καθαριστές στην ομάδα','cleaners on the team')],[apps,LL('αιτήσεις προς έλεγχο','applications to review'),apps>0],[newLeads,LL('ακίνητα προς διαχείριση','properties to take on'),newLeads>0]].map(([n,l,h])=>`<div class="kpi${h?' hot':''}"><b>${n}</b><span>${l}</span></div>`).join('');
   $('j-prop').innerHTML=S.properties.length?opts(S.properties.map(p=>[p.id,p.name])):'<option value="">'+L('Προσθέστε πρώτα ακίνητο','Add a property first')+'</option>';
   if(!$('j-date').value)$('j-date').value=t;
   const recent=S.jobs.filter(j=>j.status!=='done'||j.date>=localDate(new Date(Date.now()-2*864e5)));
@@ -804,7 +805,7 @@ async function sendVcode(b){
 /* AMG console: requests, email confirmation, AI Agent draft, approval */
 let draft=null;RQ.codes={};RQ.vr=[];
 const infoTxt=i=>i?[i.title,i.area?an(i.area):'',i.bkr?'Booking '+i.bkr+(i.bkv?' ('+i.bkv+')':''):'',i.abr?'Airbnb '+i.abr+(i.abv?' ('+i.abv+')':''):'',i.price?eur(+i.price)+' / 2':'',i.beds?i.beds+' '+L('υ/δ','bd'):''].filter(Boolean).join(' · '):'';
-function renderReqs(){
+function renderReqs(){try{renderListings()}catch(e){}
   const box=$('rq-admin');if(!box)return;
   if(live&&!RQ.admin){box.innerHTML=`<p class="empty">${LL('Μόνο η AMG βλέπει και εγκρίνει αιτήματα.','Only AMG can see and approve requests.')}</p>`;return}
   for(const r of RQ.all){if(!r.verified&&r.vcode&&((RQ.codes[r.id]&&r.vcode===RQ.codes[r.id])||(r.chash&&r.hok))){r.verified=true;if(live)db.doc('reqs/'+r.id).update({verified:true,verifiedAt:Date.now()}).catch(()=>{})}}
@@ -1143,6 +1144,22 @@ async function makePDF(el,name){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pdf]');if(!b)return;e.stopImmediatePropagation();const el=b.dataset.pdf==='rp'?b.closest('.rp'):$(b.dataset.pdf);if(!el)return;const t=(el.querySelector('h2,h1')||{}).textContent||'AMG';makePDF(el,'AMG '+t.trim())},true);
 
+/* AMG: properties submitted through "List your property", shown in Property management */
+function renderListings(){const box=$('listings');if(!box)return;
+  if(live&&!RQ.admin){box.innerHTML='';return}
+  const rows=RQ.all.filter(r=>r.kinds&&r.kinds.list).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const card=r=>{const i=r.info||{},nm=[r.fn,r.ln].filter(Boolean).join(' ')||r.name||'',ad=r.addr||i.addr||'';
+    const where=[i.area?an(i.area):'',ad].filter(Boolean).map(esc).join(' · ');
+    const lk=r.link&&/^https:\/\//.test(r.link)?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${r.plat==='ab'?'Airbnb':'Booking.com'}</a>`:'';
+    const dt=r.createdAt?new Date(r.createdAt).toLocaleDateString(L('el-GR','en-GB'),{day:'numeric',month:'short'}):'';
+    return`<div class="card item"><div><b>${esc(i.title||nm||r.email||'')}</b> ${r.managed?`<span class="pill ok">${LL('Σε διαχείριση AMG','Managed by AMG')}</span>`:`<span class="pill open">${LL('Νέο','New')}</span>`} ${r.verified?'<span class="pill ok">✓ email</span>':`<span class="pill">${LL('email χωρίς επιβεβαίωση','email not confirmed')}</span>`}
+      <p class="small">${esc(nm)}${r.phone?' · <a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a>':''}${r.email?' · '+esc(r.email):''}</p>
+      <p class="small muted">${[where,lk,dt].filter(Boolean).join(' · ')}</p></div>
+      <div>${r.managed?'':`<button class="btn sm" type="button" data-rq-manage="${esc(r.id)}">${LL('Ανάθεση διαχείρισης','Take on management')}</button>`}</div></div>`};
+  box.innerHTML=`<h3 style="margin:4px 0 10px">${LL('Δηλωμένα ακίνητα προς διαχείριση','Properties submitted for management')} <span class="muted">${rows.length}</span></h3>`
+    +(rows.map(card).join('')||`<div class="empty">${LL('Δεν έχει δηλωθεί ακόμα ακίνητο από το «Καταχωρήστε ακίνητο».','No properties submitted yet from "List your property".')}</div>`)
+    +(S.leads.length?`<h3 style="margin:22px 0 10px">${LL('Παλαιότερες φόρμες ιδιοκτητών','Earlier owner forms')}</h3>`:'');
+}
 /*END AREAREPORTS*/
 route();showStep();estimate();applyLang();connect().then(()=>{connectReports();RQREADY=true});
 }
