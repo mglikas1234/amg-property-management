@@ -110,7 +110,7 @@ html[lang=el] en,html[lang=en] el{display:none}
 <header class="top">
   <div class="in">
     <a class="logo" href="#console"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#f2b632"/><path d="M8 30V17l12-8 12 8v13" fill="none" stroke="#0c2a4a" stroke-width="3.2" stroke-linejoin="round"/><rect x="16" y="20" width="8" height="10" rx="1" fill="#0c2a4a"/></svg>AMG Operations</a>
-    <nav class="apps" aria-label="Apps"><a href="#report"><el>Αξιολόγηση Ακινήτου</el><en>Property assessment</en></a><a href="#area"><el>Αξιολόγηση Περιοχής</el><en>Area report</en></a><a href="#yield"><el>Βραχυχρόνια ή Μακροχρόνια;</el><en>Short or long-term?</en></a><a href="#list"><el>Καταχωρήστε ακίνητο</el><en>List your property</en></a><a href="#reports"><el>Αναφορές</el><en>Reports</en></a><a href="#my" hidden><el>Η κονσόλα μου</el><en>My console</en></a><a href="#console"><el>Κονσόλα διαχείρισης</el><en>Management console</en></a><a href="#cleaners"><el>Εφαρμογή διαχείρισης καθαρισμού</el><en>Cleaning management app</en></a></nav>
+    <nav class="apps" aria-label="Apps"><a href="#report"><el>Αξιολόγηση Ακινήτου</el><en>Property assessment</en></a><a href="#area"><el>Αξιολόγηση Περιοχής</el><en>Area report</en></a><a href="#yield"><el>Βραχυχρόνια ή Μακροχρόνια;</el><en>Short or long-term?</en></a><a href="#list"><el>Καταχωρήστε ακίνητο</el><en>List your property</en></a><a href="#my" hidden><el>Η κονσόλα μου</el><en>My console</en></a><a href="#console"><el>Κονσόλα διαχείρισης</el><en>Management console</en></a><a href="#cleaners"><el>Εφαρμογή διαχείρισης καθαρισμού</el><en>Cleaning management app</en></a></nav>
     <span id="mode">…</span>
     <button class="btn ghost sm" id="fb-login" type="button" hidden style="white-space:nowrap;background:#f2b632;color:#0c2a4a;border:0;font-weight:700"></button>
     <button class="lang" id="lang" type="button" aria-label="Language / Γλώσσα"><el>EN</el><en>ΕΛ</en></button>
@@ -346,7 +346,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 <!-- ============ AMG: REPORTS ============ -->
 <main id="v-reports" class="wrap" hidden>
-  <div class="head"><div><h1><el>Αναφορές</el><en>Reports</en></h1><p class="muted"><el>Αναφορές αγοράς ανά περιοχή, ανά τομέα και για όλη την Αττική. Μόνο για εξουσιοδοτημένα άτομα της AMG.</el><en>Market reports by area, by sector and for all of Attica. AMG authorised staff only.</en></p></div></div>
+  <div class="head"><div><h1><el>Αξιολόγηση Περιοχής</el><en>Area report</en></h1><p class="muted"><el>Η αγορά βραχυχρόνιας μίσθωσης ανά περιοχή, ανά τομέα και για όλη την Αττική: καταλύματα, βαθμολογίες και τιμές στο Airbnb, στο Booking.com και στο Google.</el><en>The short-term rental market by area, by sector and for all of Attica: listings, ratings and prices on Airbnb, Booking.com and Google.</en></p></div></div>
   <div id="rep-ctl" class="row noprint" style="justify-content:start;margin-bottom:16px;gap:12px;flex-wrap:wrap" hidden>
     <div class="tabs" id="rep-tabs" role="tablist" style="margin:0"><button role="tab" data-rm="area"><el>Περιοχή</el><en>Area</en></button><button role="tab" data-rm="sector"><el>Τομέας</el><en>Sector</en></button><button role="tab" data-rm="attica"><el>Όλη η Αττική</el><en>All Attica</en></button></div>
     <label id="rep-area-w" style="min-width:16em"><select id="rep-area" aria-label="Area"></select></label>
@@ -469,7 +469,7 @@ function setMode(l){$('mode').innerHTML=l?'Live':LL('Δοκιμή: ενδεικ�
 
 /* ---------- routing ---------- */
 const views=['console','cleaners','list','report','area','yield','reports','visitors','my'];
-function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'console';for(const x of views)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.apps a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current');document.querySelectorAll('.apps a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
+function route(){let h=location.hash.slice(1);if(h==='area')h='reports';const v=views.includes(h)?h:'console';for(const x of views)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.apps a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current');document.querySelectorAll('.apps a').forEach(a=>{if(a.getAttribute('href')==='#'+(v==='reports'?'area':v))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
 /* ---------- helpers ---------- */
@@ -896,8 +896,8 @@ function areaTable(names){
 }
 function topList(names,k,fn,lab){const r=names.filter(a=>RS.areas[a][k]&&RS.areas[a][k].n>=10).sort((a,b)=>fn(RS.areas[b][k])-fn(RS.areas[a][k])).slice(0,5);return`<div><h4 style="margin:0 0 6px">${lab}</h4><ol style="margin:0;padding-left:20px">${r.map(a=>`<li>${esc(an(a))} <span class="muted small">${k==='ab'?'Airbnb':'Booking'} · ${fn===pmF?eur(RS.areas[a][k].pm):fn===avF?fx2(k,RS.areas[a][k].avg):RS.areas[a][k].n}</span></li>`).join('')}</ol></div>`}
 const pmF=x=>x.pm||0,avF=x=>x.avg||0,nF=x=>x.n||0;
-const head=(t,sub)=>`<header class="rp-h"><div><p class="rp-k">AMG Property Management · ${LL('Εσωτερική αναφορά','Internal report')}</p><h2>${t}</h2><p class="muted">${sub} · ${new Date().toLocaleDateString(L('el-GR','en-GB'),{day:'numeric',month:'long',year:'numeric'})}</p></div><button class="btn ghost sm noprint" type="button" data-pdf="rp">${LL('Λήψη PDF','Download PDF')}</button></header>`;
-const foot=()=>`<footer class="rp-f small muted">${LL('Πηγές: δημόσιες καταχωρήσεις Airbnb, Booking.com και Google Hotels (Δεκέμβριος 2026). Τιμές για 2 βράδια στα μέσα Ιανουαρίου. Εσωτερική χρήση AMG.','Sources: public Airbnb, Booking.com and Google Hotels listings (December 2026). Prices for 2 nights in mid-January. AMG internal use.')}</footer>`;
+const head=(t,sub)=>`<header class="rp-h"><div><p class="rp-k">AMG Property Management · ${LL('Αναφορά αγοράς','Market report')}</p><h2>${t}</h2><p class="muted">${sub} · ${new Date().toLocaleDateString(L('el-GR','en-GB'),{day:'numeric',month:'long',year:'numeric'})}</p></div><button class="btn ghost sm noprint" type="button" data-pdf="rp">${LL('Λήψη PDF','Download PDF')}</button></header>`;
+const foot=()=>`<footer class="rp-f small muted">${LL('Πηγές: δημόσιες καταχωρήσεις Airbnb, Booking.com και Google Hotels (Δεκέμβριος 2026). Τιμές για 2 βράδια στα μέσα Ιανουαρίου. ','Sources: public Airbnb, Booking.com and Google Hotels listings (December 2026). Prices for 2 nights in mid-January. ')}</footer>`;
 function sectorHTML(s){
   const S=RS.sec[s],T=RS.att,names=secAreas(s),gg=names.filter(a=>RS.areas[a].gg).length;
   const ab=S.ab,bk=S.bk,share=Math.round(((ab?ab.n:0)+(bk?bk.n:0))/((T.ab.n||0)+(T.bk.n||0))*100);
@@ -963,7 +963,7 @@ async function assignMgmt(id){
 
 /* client console (managed owners) */
 function navMy(){const a=document.querySelector('.apps a[href="#my"]');if(a)a.hidden=!(RQ.mine&&RQ.mine.managed)&&live;
-  document.querySelectorAll('a.vislink').forEach(x=>x.hidden=live&&!RQ.admin);document.querySelectorAll('.apps a[href="#reports"]').forEach(x=>x.hidden=live&&!RQ.admin&&!OPEN_ACCESS)}
+  document.querySelectorAll('a.vislink').forEach(x=>x.hidden=live&&!RQ.admin);document.querySelectorAll('.apps a[href="#area"]').forEach(x=>x.hidden=live&&!RQ.admin&&!OPEN_ACCESS)}
 function renderMy(){
   const box=$('my-body');if(!box)return;const m=RQ.mine;
   if(!m||!m.managed){box.innerHTML=`<div class="panel"><p>${LL('Η κονσόλα πελάτη ενεργοποιείται όταν αναθέσετε τη διαχείριση του ακινήτου σας στην AMG.','The client console opens once you assign your property to AMG.')}</p><a class="btn" href="#list">${LL('Καταχωρήστε το ακίνητό σας','List your property')}</a></div>`;return}
@@ -990,7 +990,7 @@ async function loadMarket(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.rm){repMode=b.dataset.rm;renderReportsPage()}
-  else if(b.dataset.openArea){repMode='area';repArea=b.dataset.openArea;location.hash='#reports';renderReportsPage();window.scrollTo(0,0)}
+  else if(b.dataset.openArea){repMode='area';repArea=b.dataset.openArea;location.hash='#area';renderReportsPage();window.scrollTo(0,0)}
   else if(b.dataset.openSec){repMode='sector';repSec=b.dataset.openSec;renderReportsPage();window.scrollTo(0,0)}
   else if(b.dataset.rqManage)assignMgmt(b.dataset.rqManage);
   else if(b.hasAttribute('data-vis-csv'))exportCSV();
