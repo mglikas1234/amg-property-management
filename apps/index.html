@@ -247,8 +247,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <main id="v-list" class="wrap" hidden>
   <h1><el>Καταχωρήστε το ακίνητό σας στην AMG</el><en>List your property with AMG</en></h1>
   <p class="muted" style="margin:6px 0 16px;max-width:62ch"><el>Μόνο ο σύνδεσμος του ακινήτου σας στο Booking.com ή στο Airbnb και τα στοιχεία σας. Το AI Agent της AMG βρίσκει τα υπόλοιπα και ένας υπεύθυνος σας καλεί εντός μίας εργάσιμης.</el><en>Just your property's Booking.com or Airbnb link and your details. The AMG AI Agent finds the rest and a manager calls you within one working day.</en></p>
-  <div id="ls-out"></div>
   <div id="ls-form"></div>
+  <div id="ls-out" style="margin-top:16px"></div>
   <div hidden>
   <div class="lay">
     <div>
@@ -316,8 +316,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <!-- ============ AREA REPORT REQUEST ============ -->
 <main id="v-report" class="wrap" hidden>
   <div class="head"><div><h1><el>Αξιολόγηση ακινήτου</el><en>Property assessment</en></h1><p class="muted" style="max-width:62ch"><el>Στείλτε μας τον σύνδεσμο του ακινήτου σας στο Booking.com ή στο Airbnb και πάρτε δωρεάν τη συνολική αξιολόγησή του: βαθμός AMG από 0 έως 100, σε σύγκριση με την περιοχή, τον τομέα και όλη την Αττική, με προτάσεις για βελτίωση. Τη γράφει το AI Agent της AMG.</el><en>Send us your property's Booking.com or Airbnb link and get its free overall assessment: an AMG score from 0 to 100 against the area, the sector and all of Attica, with recommendations. Written by the AMG AI Agent.</en></p></div></div>
-  <div id="rq-out"></div>
   <div id="rq-form"></div>
+  <div id="rq-out" style="margin-top:16px"></div>
 </main>
 
 <!-- ============ AMG: REPORTS ============ -->
@@ -347,8 +347,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <!-- ============ AREA REPORT (visitors) ============ -->
 <main id="v-area" class="wrap" hidden>
   <div class="head"><div><h1><el>Αξιολόγηση περιοχής</el><en>Area report</en></h1><p class="muted" style="max-width:62ch"><el>Δωρεάν αναφορά για τη βραχυχρόνια μίσθωση σε μια περιοχή της Αττικής: πόσα καταλύματα υπάρχουν, τι βαθμολογίες και τι τιμές πετυχαίνουν σε Airbnb, Booking.com και Google, σε σύγκριση με τον τομέα και όλη την Αττική. Τη λαμβάνετε αμέσως μόλις επιβεβαιώσετε το email σας.</el><en>A free short-term rental report for an area of Attica: how many listings there are and the ratings and prices they reach on Airbnb, Booking.com and Google, compared with the sector and all of Attica. You get it as soon as you confirm your email.</en></p></div></div>
-  <div id="ar-out"></div>
   <div id="ar-form"></div>
+  <div id="ar-out" style="margin-top:16px"></div>
 </main>
 
 
@@ -721,6 +721,7 @@ async function submitReq(e){
     if(live&&RQ.uid){await db.doc('reqs/'+RQ.uid).set({...doc,uid:RQ.uid});RQ.mine={...doc,id:RQ.uid}}
     else{RQ.uid=RQ.uid||'u'+Math.random().toString(36).slice(2,7);RQ.mine=Object.assign(RQ.mine||{},doc,{uid:RQ.uid,id:RQ.uid});RQ.all=RQ.all.filter(x=>x.id!==RQ.uid).concat([RQ.mine]);renderReqs()}
     f.reset();renderReqView();
+    setTimeout(()=>{const o=f.parentElement.nextElementSibling;const v=o&&o.querySelector('.vbox,.card');if(v)v.scrollIntoView({behavior:'smooth',block:'center'});const c=o&&o.querySelector('.vcode');if(c)c.focus({preventScroll:true})},150);
     if(!doc.verified)await autoCode(r.email,r.fn);else{if(isArea)await deliverArea();else toast(L('Λάβαμε το αίτημά σας. Η AMG ετοιμάζει την αξιολόγηση.','Request received. AMG is preparing the assessment.'))}
   }catch(err){toast(L('Δεν στάλθηκε. Δοκιμάστε ξανά ή καλέστε 6985975270.','Not sent. Try again or call 6985975270.'))}
   finally{b.disabled=false}
