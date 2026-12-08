@@ -1,5 +1,7 @@
 # AMG Property Management
 
-Test site: website (Greek/English) and the operations apps (owner console, cleaners, list your property).
+Website (Greek/English) and the operations apps (owner console, cleaners, list your property).
 
-On GitHub Pages the apps run on sample data; live saving works only in the Claude-hosted version.
+Live at https://amgproperties.gr (GitHub Pages, custom domain set by the `CNAME` file).
+
+The estimate form on the home page saves requests to Firestore (`leads`, project `amg-properties`); they appear in the owner console under "Properties to take on".
