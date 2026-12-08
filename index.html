@@ -63,7 +63,7 @@ nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{text-decoration:none;padding:10px 8px;border-radius:8px;font-size:14.5px;opacity:.9}
 nav a:hover{background:rgba(255,255,255,.1);opacity:1}
 .top .btn{min-height:42px;padding:0 18px}
-@media(max-width:1300px){header nav{display:none}}
+.menubtn{display:none;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:600 15px Commissioner,sans-serif;cursor:pointer}.menubtn i{display:block;width:18px;height:2px;background:currentColor;box-shadow:0 -6px 0 currentColor,0 6px 0 currentColor;font-style:normal}@media(max-width:1300px){header nav{display:none}.menubtn{display:inline-flex;margin-left:auto}.top .wrap{gap:10px}.top .wrap .logo{min-width:0}}@media(max-width:380px){.menubtn el,.menubtn en{display:none!important}.menubtn{padding:0 11px}.top.open .wrap nav{display:flex;flex-direction:column;flex-basis:100%;order:9;gap:0;max-height:70vh;overflow:auto;border-top:1px solid rgba(255,255,255,.14);padding-top:6px}.top.open .wrap nav a{font-size:17px;padding:13px 6px;border-bottom:1px solid rgba(255,255,255,.08)}.top.open .menubtn i{background:transparent;box-shadow:none;transform:none}.top.open .menubtn i::before{content:"✕";display:block;margin-top:-10px;font-size:18px;line-height:20px;text-align:center}}
 </style>
 <header class="top">
   <div class="wrap">
@@ -71,13 +71,15 @@ nav a:hover{background:rgba(255,255,255,.1);opacity:1}
       <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#f2b632"/><path d="M8 30V17l12-8 12 8v13" fill="none" stroke="#0c2a4a" stroke-width="3.2" stroke-linejoin="round"/><rect x="16" y="20" width="8" height="10" rx="1" fill="#0c2a4a"/></svg>
       <span>AMG<small><el>Διαχείριση Ακινήτων</el><en>Property Management</en></small></span>
     </a>
-    <nav aria-label="Main">
+    <nav aria-label="Main" id="mainnav">
       <a href="#areas"><el>Ανάλυση αγοράς</el><en>Market analysis</en></a><a href="#reports"><el>Αξιολόγηση Περιοχής</el><en>Area report</en></a><a href="#contact"><el>Εκτίμηση Ακινήτου</el><en>Property estimate</en></a><a href="#how"><el>Νέοι ιδιοκτήτες</el><en>New owners</en></a><a href="#services"><el>Συνεργασία με ιδιοκτήτες</el><en>Working with owners</en></a><a href="#portal"><el>Πύλη ιδιοκτήτη</el><en>Owner portal</en></a><a href="#pricing"><el>Χρεώσεις</el><en>Fees</en></a><a href="#faq"><el>Ερωτήσεις</el><en>FAQ</en></a><a href="console/#cleaners"><el>Συνεργάτες</el><en>Partners</en></a>
     </nav>
+    <button class="menubtn" id="menubtn" type="button" aria-expanded="false" aria-controls="mainnav" aria-label="Μενού / Menu"><i></i><el>Μενού</el><en>Menu</en></button>
     <button class="lang" id="lang" type="button" aria-label="Language / Γλώσσα"><el>EN</el><en>ΕΛ</en></button>
   </div>
   <div class="hbar"><a class="btn sun hreg" href="apps/#me"><el>Εγγραφή / Σύνδεση</el><en>Sign up / Sign in</en></a><a class="btn ghost hrep" href="console/#cleaners" style="display:inline-flex"><el>Συνεργάτες</el><en>Partners</en></a><p><el>Αποκτήστε δική σας σελίδα για αναφορές, εκτίμηση βραχυχρόνιας ή μακροχρόνιας μίσθωσης και αξιολόγηση των ακινήτων σας σε όλες τις πλατφόρμες.</el><en>Get your own page for reports, short- vs long-term rental estimates and an assessment of your properties on every platform.</en></p></div>
 </header>
+<script>(()=>{const h=document.querySelector('header.top'),b=document.getElementById('menubtn');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};b.addEventListener('click',()=>set(!h.classList.contains('open')));document.querySelectorAll('#mainnav a').forEach(a=>a.addEventListener('click',()=>set(false)));document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)})})();</script>
 
 <style>
 .hero{background:var(--blue);color:#fff;padding-bottom:0}
