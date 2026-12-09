@@ -72,12 +72,12 @@ nav a:hover{background:rgba(255,255,255,.1);opacity:1}
       <span>AMG<small><el>Διαχείριση Ακινήτων</el><en>Property Management</en></small></span>
     </a>
     <nav aria-label="Main" id="mainnav">
-      <a href="#areas"><el>Ανάλυση αγοράς</el><en>Market analysis</en></a><a href="#reports"><el>Αξιολόγηση Περιοχής</el><en>Area report</en></a><a href="#contact"><el>Εκτίμηση Ακινήτου</el><en>Property estimate</en></a><a href="#how"><el>Νέοι ιδιοκτήτες</el><en>New owners</en></a><a href="#services"><el>Συνεργασία με ιδιοκτήτες</el><en>Working with owners</en></a><a href="#portal"><el>Πύλη ιδιοκτήτη</el><en>Owner portal</en></a><a href="#pricing"><el>Χρεώσεις</el><en>Fees</en></a><a href="#faq"><el>Ερωτήσεις</el><en>FAQ</en></a><a href="console/#cleaners"><el>Συνεργάτες</el><en>Partners</en></a>
+      <a href="#areas"><el>Ανάλυση αγοράς</el><en>Market analysis</en></a><a href="#reports"><el>Αξιολόγηση Περιοχής</el><en>Area report</en></a><a href="#contact"><el>Εκτίμηση Ακινήτου</el><en>Property estimate</en></a><a href="#how"><el>Νέοι ιδιοκτήτες</el><en>New owners</en></a><a href="#services"><el>Συνεργασία με ιδιοκτήτες</el><en>Working with owners</en></a><a href="#portal"><el>Πύλη ιδιοκτήτη</el><en>Owner portal</en></a><a href="#pricing"><el>Χρεώσεις</el><en>Fees</en></a><a href="#faq"><el>Ερωτήσεις</el><en>FAQ</en></a><a href="#start"><el>Είσοδος</el><en>Sign in</en></a>
     </nav>
     <button class="menubtn" id="menubtn" type="button" aria-expanded="false" aria-controls="mainnav" aria-label="Μενού / Menu"><i></i><el>Μενού</el><en>Menu</en></button>
     <button class="lang" id="lang" type="button" aria-label="Language / Γλώσσα"><el>EN</el><en>ΕΛ</en></button>
   </div>
-  <div class="hbar"><a class="btn sun hreg" href="apps/#me"><el>Εγγραφή / Σύνδεση</el><en>Sign up / Sign in</en></a><a class="btn ghost hrep" href="console/#cleaners" style="display:inline-flex"><el>Συνεργάτες</el><en>Partners</en></a><p><el>Αποκτήστε δική σας σελίδα για αναφορές, εκτίμηση βραχυχρόνιας ή μακροχρόνιας μίσθωσης και αξιολόγηση των ακινήτων σας σε όλες τις πλατφόρμες.</el><en>Get your own page for reports, short- vs long-term rental estimates and an assessment of your properties on every platform.</en></p></div>
+  <div class="hbar"><a class="btn sun hreg" href="owner/"><el>Ιδιοκτήτες</el><en>Owners</en></a><a class="btn ghost hrep" href="partner/" style="display:inline-flex"><el>Συνεργάτες</el><en>Partners</en></a><a class="btn ghost hrep" href="admin/" style="display:inline-flex"><el>Διαχείριση</el><en>Admin</en></a><p><el>Ιδιοκτήτες, συνεργάτες και ομάδα AMG: ο καθένας συνδέεται στη δική του εφαρμογή.</el><en>Owners, partners and the AMG team: each signs in to their own app.</en></p></div>
 </header>
 <script>(()=>{const h=document.querySelector('header.top'),b=document.getElementById('menubtn');const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};b.addEventListener('click',()=>set(!h.classList.contains('open')));document.querySelectorAll('#mainnav a').forEach(a=>a.addEventListener('click',()=>set(false)));document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)})})();</script>
 
@@ -116,6 +116,56 @@ nav a:hover{background:rgba(255,255,255,.1);opacity:1}
 </section>
 
 <style>
+.start{background:var(--marble)}
+.start .cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:22px}
+.start .rc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.start .rc .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--panel)}
+.start .rc h3{margin:0}
+.start .rc p{margin:0;color:var(--mut)}
+.start .rc ul{margin:0;padding-left:18px;color:var(--mut);font-size:15px;display:grid;gap:4px}
+.start .rc .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.start .rc .url{font-size:13px;color:var(--mut)}
+.start .rc.ow{border-top:5px solid var(--sun)}.start .rc.pa{border-top:5px solid #2e8b57}.start .rc.ad{border-top:5px solid var(--deep)}
+.inl-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.inl-acts small{color:var(--mut)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+@media(max-width:520px){.top .hbar{gap:6px}.top .hbar .btn{min-height:36px;padding:0 11px;font-size:13.5px;border-width:1.5px}}
+.start .btn.ghost{color:var(--deep);border-color:var(--deep)}
+</style>
+<section class="band start" id="start">
+  <div class="wrap">
+    <h2><el>Είσοδος στις εφαρμογές</el><en>Sign in to the apps</en></h2>
+    <p class="lede"><el>Διαλέξτε ποιος είστε. Κάθε διαδρομή έχει δική της σύνδεση και εγγραφή.</el><en>Choose who you are. Each route has its own sign-in and registration.</en></p>
+    <div class="cards3">
+      <article class="rc ow">
+        <div class="ic" aria-hidden="true">🏠</div>
+        <h3><el>Ιδιοκτήτης ακινήτου</el><en>Property owner</en></h3>
+        <p><el>Η δική σας σελίδα για τα ακίνητα και τις αναφορές σας.</el><en>Your own page for your properties and reports.</en></p>
+        <ul><li><el>Τα ακίνητά μου και παρακολούθηση live</el><en>My properties and live monitoring</en></li><li><el>Αξιολόγηση ακινήτου και περιοχής</el><en>Property and area reports</en></li><li><el>Βραχυχρόνια ή μακροχρόνια μίσθωση</el><en>Short or long-term rental</en></li></ul>
+        <div class="acts"><a class="btn sun" href="owner/?login"><el>Σύνδεση</el><en>Sign in</en></a><a class="btn ghost" href="owner/"><el>Εγγραφή</el><en>Register</en></a></div>
+        <span class="url">amgproperties.gr/owner</span>
+      </article>
+      <article class="rc pa">
+        <div class="ic" aria-hidden="true">🧰</div>
+        <h3><el>Συνεργάτης</el><en>Partner</en></h3>
+        <p><el>Καθαρισμός, υδραυλικοί, ψυκτικοί, ηλεκτρολόγοι.</el><en>Cleaning, plumbers, HVAC technicians, electricians.</en></p>
+        <ul><li><el>Οι εργασίες μου στο κινητό</el><en>My jobs on my phone</en></li><li><el>Λίστα ελέγχου και ολοκλήρωση</el><en>Checklist and completion</en></li><li><el>Νέες εργασίες της ειδικότητάς μου</el><en>New jobs for my trade</en></li></ul>
+        <div class="acts"><a class="btn sun" href="partner/?login"><el>Σύνδεση</el><en>Sign in</en></a><a class="btn ghost" href="partner/?join"><el>Αίτηση συνεργάτη</el><en>Apply as a partner</en></a></div>
+        <span class="url">amgproperties.gr/partner</span>
+      </article>
+      <article class="rc ad">
+        <div class="ic" aria-hidden="true">⚙️</div>
+        <h3><el>Διαχειριστής συστήματος</el><en>System administrator</en></h3>
+        <p><el>Μόνο για την ομάδα της AMG, με εξουσιοδοτημένο λογαριασμό Google.</el><en>AMG team only, with an authorised Google account.</en></p>
+        <ul><li><el>Ανάθεση εργασιών και βάση ακινήτων</el><en>Job assignment and property database</en></li><li><el>Βάση συνεργατών και αιτήσεις</el><en>Partner database and applications</en></li><li><el>Χρήστες, εγκρίσεις αναφορών, νέα ακίνητα</el><en>Users, report approvals, new properties</en></li></ul>
+        <div class="acts"><a class="btn" href="admin/" style="background:var(--deep);color:#fff"><el>Σύνδεση διαχειριστή</el><en>Admin sign-in</en></a></div>
+        <span class="url">amgproperties.gr/admin</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:36px}
 .grp{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
 .gh{padding:26px 26px 22px;color:#fff;background:var(--blue)}
@@ -135,10 +185,11 @@ nav a:hover{background:rgba(255,255,255,.1);opacity:1}
 <section class="band" id="services">
   <div class="wrap">
     <h2><el>Δύο τρόποι συνεργασίας με ιδιοκτήτες</el><en>Two ways we work with owners</en></h2>
-    <p class="lede"><el>Αξιοποιήστε το ακίνητο ως βραχυχρόνια μίσθωση με τη διαχείρισή μας ή νοικιάστε το μακροχρόνια μέσω των υπηρεσιών ενοικίασης. Δεν ξέρετε τι ταιριάζει; Η δωρεάν εκτίμηση συγκρίνει και τα δύο.</el><en>Run your property as a short-term rental with our property management, or let it long-term through our rental services. Not sure which suits it? The free estimate compares both.</en></p>
+    <p class="lede" style="margin-bottom:0"><el>Αξιοποιήστε το ακίνητο ως βραχυχρόνια μίσθωση με τη διαχείρισή μας ή νοικιάστε το μακροχρόνια μέσω των υπηρεσιών ενοικίασης. Δεν ξέρετε τι ταιριάζει; Η δωρεάν εκτίμηση συγκρίνει και τα δύο.</el><en>Run your property as a short-term rental with our property management, or let it long-term through our rental services. Not sure which suits it? The free estimate compares both.</en></p>
+    <div class="inl-acts" style="margin-bottom:22px"><small><el>Είστε ήδη πελάτης;</el><en>Already a client?</en></small><a class="btn sm ghost" href="owner/?login" style="color:inherit;border-color:currentColor"><el>Σύνδεση ιδιοκτήτη</el><en>Owner sign-in</en></a></div>
     <div class="two">
       <article class="grp p">
-        <div class="gh"><small><el>Βραχυχρόνια μίσθωση</el><en>Short-term rentals</en></small><h3><el>Κονσόλα διαχείρισης AMG</el><en>AMG management console</en></h3><p><el>Φιλοξενία σε Airbnb και Booking.com με καθαρισμό, από την αγγελία έως την αναχώρηση.</el><en>Airbnb and Booking.com hosting with cleaning included, from listing to checkout.</en></p></div>
+        <div class="gh"><small><el>Βραχυχρόνια μίσθωση</el><en>Short-term rentals</en></small><h3><el>Διαχείριση ακινήτου AMG</el><en>AMG property management</en></h3><p><el>Φιλοξενία σε Airbnb και Booking.com με καθαρισμό, από την αγγελία έως την αναχώρηση.</el><en>Airbnb and Booking.com hosting with cleaning included, from listing to checkout.</en></p></div>
         <div class="items" id="pm"></div>
         <a class="btn" href="#contact" data-svc="0"><el>Ρωτήστε για τη διαχείριση</el><en>Ask about property management</en></a>
       </article>
@@ -204,6 +255,7 @@ nav a:hover{background:rgba(255,255,255,.1);opacity:1}
         <li><el>Κλείστε ημερομηνίες για δική σας χρήση με ένα πάτημα</el><en>Block dates for your own stays in one tap</en></li>
         <li><el>Αναφορές καθαρισμού, επισκευές και εγκρίσεις με φωτογραφίες</el><en>Cleaning reports, repairs and approvals with photos</en></li>
       </ul>
+      <div class="inl-acts"><a class="btn sun" href="owner/?login"><el>Σύνδεση ιδιοκτήτη</el><en>Owner sign-in</en></a><a class="btn ghost" href="owner/" style="color:inherit;border-color:currentColor"><el>Εγγραφή</el><en>Register</en></a></div>
     </div>
     <div>
       <div class="device" role="img" aria-label="Example owner portal screen showing rent, occupancy and recent activity">
@@ -346,7 +398,7 @@ nav a:hover{background:rgba(255,255,255,.1);opacity:1}
         <button class="btn sun" type="submit"><el>Αξιολόγηση</el><en>Check</en></button>
       </form>
       <div id="ck-out" class="ckout" aria-live="polite"></div>
-      <div class="ama-cta"><div><b><el>Δωρεάν αξιολόγηση από την AMG</el><en>Free assessment from AMG</en></b><p><el><b>Ακίνητο:</b> στείλτε τον σύνδεσμο Booking.com ή Airbnb και πάρτε τον βαθμό AMG του ακινήτου σας. <b>Περιοχή:</b> διαλέξτε περιοχή και πάρτε αμέσως την αναφορά της. Και στα δύο αρκούν όνομα, email και τηλέφωνο.</el><en><b>Property:</b> send your Booking.com or Airbnb link and get your property's AMG score. <b>Area:</b> pick an area and get its report straight away. Both need just your name, email and phone.</en></p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sun" href="apps/#report"><el>Αξιολόγηση ακινήτου</el><en>Property assessment</en></a><a class="btn ghost" href="apps/#area"><el>Αξιολόγηση περιοχής</el><en>Area report</en></a><a class="btn ghost" href="apps/#yield"><el>Βραχυχρόνια ή μακροχρόνια;</el><en>Short or long-term?</en></a></div></div>
+      <div class="ama-cta"><div><b><el>Δωρεάν αξιολόγηση από την AMG</el><en>Free assessment from AMG</en></b><p><el><b>Ακίνητο:</b> στείλτε τον σύνδεσμο Booking.com ή Airbnb και πάρτε τον βαθμό AMG του ακινήτου σας. <b>Περιοχή:</b> διαλέξτε περιοχή και πάρτε αμέσως την αναφορά της. Και στα δύο αρκούν όνομα, email και τηλέφωνο.</el><en><b>Property:</b> send your Booking.com or Airbnb link and get your property's AMG score. <b>Area:</b> pick an area and get its report straight away. Both need just your name, email and phone.</en></p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sun" href="apps/#report"><el>Αξιολόγηση ακινήτου</el><en>Property assessment</en></a><a class="btn ghost" href="apps/#area"><el>Αξιολόγηση περιοχής</el><en>Area report</en></a><a class="btn ghost" href="apps/#yield"><el>Βραχυχρόνια ή μακροχρόνια;</el><en>Short or long-term?</en></a><a class="btn ghost" href="owner/?login"><el>Σύνδεση ιδιοκτήτη</el><en>Owner sign-in</en></a></div></div>
     </div>
   </div>
 </section>
@@ -395,6 +447,7 @@ textarea{min-height:110px;resize:vertical}
         <div><small><el>Περιοχές</el><en>Areas</en></small><b><el>Όλη η Αττική · γραφείο στην Κηφισιά</el><en>All of Attica · office in Kifisia</en></b></div>
         <div><small><el>Ωράριο</el><en>Hours</en></small><b><el>Δευ–Παρ 9:00–18:00, γραμμή βλαβών 24/7</el><en>Mon–Fri 9:00–18:00, maintenance line 24/7</en></b></div>
       </div>
+      <div class="inl-acts"><small><el>Έχετε ήδη λογαριασμό;</el><en>Already have an account?</en></small><a class="btn sm sun" href="owner/?login"><el>Σύνδεση ιδιοκτήτη</el><en>Owner sign-in</en></a><a class="btn sm ghost" href="partner/?join" style="color:inherit;border-color:currentColor"><el>Θέλω να γίνω συνεργάτης</el><en>I want to be a partner</en></a></div>
     </div>
     <form id="f" novalidate>
       <label><el>Ονοματεπώνυμο</el><en>Name</en><input id="f-name" name="name" autocomplete="name" required></label>
@@ -421,7 +474,7 @@ footer nav a{color:#c6d3e1;padding:8px 10px}
 <footer class="band" style="padding-block:32px">
   <div class="wrap">
     <p><b>AMG Property Management</b><el> · Όλη η Αττική · © 2026</el><en> · All of Attica · © 2026</en></p>
-    <nav aria-label="Apps"><a href="apps/#report"><el>Αξιολόγηση Ακινήτου</el><en>Property assessment</en></a><a href="apps/#area"><el>Αξιολόγηση Περιοχής</el><en>Area report</en></a><a href="apps/#yield"><el>Βραχυχρόνια ή Μακροχρόνια;</el><en>Short or long-term?</en></a><a href="apps/#list"><el>Καταχωρήστε ακίνητο</el><en>List your property</en></a><a href="console/#console"><el>Κονσόλα διαχείρισης AMG</el><en>AMG management console</en></a><a href="console/#cleaners"><el>Συνεργάτες: σύνδεση</el><en>Partners: sign in</en></a><a href="console/#cv"><el>Υποβολή βιογραφικού</el><en>Submit your CV</en></a></nav>
+    <nav aria-label="Apps"><a href="apps/#report"><el>Αξιολόγηση Ακινήτου</el><en>Property assessment</en></a><a href="apps/#area"><el>Αξιολόγηση Περιοχής</el><en>Area report</en></a><a href="apps/#yield"><el>Βραχυχρόνια ή Μακροχρόνια;</el><en>Short or long-term?</en></a><a href="apps/#list"><el>Καταχωρήστε ακίνητο</el><en>List your property</en></a><a href="owner/"><el>Ιδιοκτήτες: σύνδεση / εγγραφή</el><en>Owners: sign in / register</en></a><a href="partner/?login"><el>Συνεργάτες: σύνδεση</el><en>Partners: sign in</en></a><a href="partner/?join"><el>Αίτηση συνεργάτη</el><en>Partner application</en></a><a href="admin/"><el>Διαχείριση συστήματος</el><en>System admin</en></a></nav>
     <nav aria-label="Footer"><a href="#services"><el>Συνεργασία με ιδιοκτήτες</el><en>Working with owners</en></a><a href="#pricing"><el>Χρεώσεις</el><en>Fees</en></a><a href="#faq"><el>Ερωτήσεις</el><en>FAQ</en></a><a href="#contact"><el>Επικοινωνία</el><en>Contact</en></a></nav>
   </div>
 </footer>
