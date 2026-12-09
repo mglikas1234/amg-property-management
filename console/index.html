@@ -1381,7 +1381,7 @@ function apply(){
   document.querySelectorAll('a.melink').forEach(x=>x.hidden=!client());}
   /* a signed-in partner who is not AMG staff always lands on the partner app, never on the locked console */
   if(STAFF&&client()&&!FB.isAdmin()&&!['#cleaners','#cv'].includes(location.hash))location.replace('#cleaners');
-  if(STAFF)document.querySelectorAll('.apps a').forEach(x=>{const h=x.getAttribute('href');x.hidden=!FB.isAdmin()&&h!=='#cleaners'&&h!=='#cv'});
+  if(STAFF)document.querySelectorAll('.apps a').forEach(x=>{const h=x.getAttribute('href');const pt=h==='#cleaners'||h==='#cv';x.hidden=FB.isAdmin()?pt:!pt});
   {const ms=document.getElementById('me');const lb=ms&&ms.closest('label');if(lb)lb.hidden=!FB.isAdmin()&&client()}
   const b=document.getElementById('fb-login');
   if(b&&client()&&!FB.isAdmin()){b.hidden=false;b.innerHTML=LL('Αποσύνδεση','Sign out');b.title=usr().email||'';b.onclick=()=>FB.signOut()}
