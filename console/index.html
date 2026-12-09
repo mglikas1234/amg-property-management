@@ -1375,6 +1375,8 @@ function apply(){
     const ad=FB.isAdmin();cm.classList.toggle('gated',!ad);
     p.innerHTML=ad?'':`<div class="panel acct" style="text-align:center"><p style="font-size:40px;margin:0">🔒</p><h2>${LL('Κονσόλα διαχείρισης AMG','AMG management console')}</h2><p class="muted">${LL('Μόνο για την ομάδα της AMG Property Management.','For the AMG Property Management team only.')}</p><div><button class="btn sun" type="button" data-ac="amg">${LL('Σύνδεση AMG','AMG sign-in')}</button></div></div>`}
   document.querySelectorAll('a.melink').forEach(x=>x.hidden=!client());}
+  /* a signed-in partner who is not AMG staff always lands on the partner app, never on the locked console */
+  if(STAFF&&client()&&!FB.isAdmin()&&!['#cleaners','#cv'].includes(location.hash))location.replace('#cleaners');
   if(STAFF)document.querySelectorAll('.apps a').forEach(x=>{const h=x.getAttribute('href');x.hidden=!FB.isAdmin()&&h!=='#cleaners'&&h!=='#cv'});
   {const ms=document.getElementById('me');const lb=ms&&ms.closest('label');if(lb)lb.hidden=!FB.isAdmin()&&client()}
   const b=document.getElementById('fb-login');
@@ -1401,7 +1403,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ac]'
   try{
     if(a==='amg'){await FB.signIn();return}
     if(a==='g'||a==='f'){await social(a);return}
-    if(a==='check'){await u.reload();if(usr().emailVerified){await fs.doc('reqs/'+u.uid).set({verified:true,email:u.email,verifiedAt:Date.now()},{merge:true});location.hash='#me';location.reload()}else toast(L('Δεν έχει επιβεβαιωθεί ακόμα. Πατήστε τον σύνδεσμο στο email.','Not confirmed yet. Click the link in the email.'))}
+    if(a==='check'){await u.reload();if(usr().emailVerified){await fs.doc('reqs/'+u.uid).set({verified:true,email:u.email,verifiedAt:Date.now()},{merge:true});location.hash=STAFF?'#cleaners':'#me';location.reload()}else toast(L('Δεν έχει επιβεβαιωθεί ακόμα. Πατήστε τον σύνδεσμο στο email.','Not confirmed yet. Click the link in the email.'))}
     else if(a==='resend'){await u.sendEmailVerification({url:location.href});toast(L('Στάλθηκε ξανά.','Sent again.'))}
     else if(a==='out')await FB.signOut();
     else if(a==='reset'){const f=b.closest('form'),em=f.elements.email.value.trim();if(!em){toast(L('Γράψτε πρώτα το email σας.','Type your email first.'));return}await auth.sendPasswordResetEmail(em);toast(L('Σας στείλαμε email για νέο κωδικό.','We emailed you a link to set a new password.'))}
@@ -1410,7 +1412,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ac]'
 document.addEventListener('submit',async e=>{const f=e.target.closest('form.acf');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
   const v=n=>f.elements[n]?f.elements[n].value.trim():'',em=v('email'),pw=f.elements.pw.value,btn=f.querySelector('[type=submit]');btn.disabled=true;
   try{
-    if(f.dataset.mode==='in'){await auth.signInWithEmailAndPassword(em,pw);location.hash='#me';location.reload();return}
+    if(f.dataset.mode==='in'){await auth.signInWithEmailAndPassword(em,pw);location.hash=STAFF?'#cleaners':'#me';location.reload();return}
     const fn=v('fn'),ln=v('ln'),phone=v('phone');
     if(!fn||!ln||!phone){toast(L('Συμπληρώστε όνομα, επώνυμο και τηλέφωνο.','Add your first name, last name and phone.'));return}
     if(pw.length<8){toast(L('Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.','The password needs at least 8 characters.'));return}
@@ -1437,7 +1439,7 @@ async function social(k){
     else throw e}
   const u=usr(),ref=fs.doc('reqs/'+u.uid),d=await ref.get(),p=d.exists?d.data():{},nm=(u.displayName||'').trim().split(/\s+/);
   await ref.set({fn:p.fn||nm[0]||'',ln:p.ln||nm.slice(1).join(' '),name:p.name||u.displayName||'',email:p.email||u.email||'',acct:true,acctAt:p.acctAt||Date.now(),uid:u.uid,provider:k==='g'?'google':'facebook',verified:true},{merge:true});
-  location.hash='#me';location.reload();
+  location.hash=STAFF?'#cleaners':'#me';location.reload();
 }
 document.addEventListener('submit',async e=>{const f=e.target.closest('form.acp');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
   const ph=f.elements.phone.value.trim();if(ph.replace(/\D/g,'').length<8){toast(L('Γράψτε ένα σωστό τηλέφωνο.','Enter a valid phone number.'));return}
