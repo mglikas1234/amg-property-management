@@ -51,6 +51,7 @@ html[lang=el] en,html[lang=en] el{display:none}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:50;max-width:calc(100vw - 32px);display:none}
 @media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#a-areas{display:block}#a-areas .ar-sec{margin-bottom:10px}#a-areas .ar-h{margin:6px 0 4px;font-size:14px}#a-areas .ar-g{display:flex;flex-wrap:wrap;gap:6px 14px}#a-areas .ar-g label{display:flex;gap:6px;align-items:center;font-weight:400;font-size:14px}#a-areas .ar-g input{width:auto}.linkbtn{background:none;border:0;color:#1d5fa8;text-decoration:underline;cursor:pointer;padding:0 4px}
 </style>
 <style id="rpcss">
 .rp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;display:grid;gap:18px}
@@ -563,7 +564,10 @@ function renderCleaners(){
   const mySk=skillsOf(c);const open=S.jobs.filter(j=>j.status==='open'&&j.date>=t&&(!c||mySk.includes(jobSkill(j.type)))); const mineAreas=c?.areas||[];
   const sorted=[...open].sort((a,b)=>(mineAreas.includes(prop(b.propId).area)-mineAreas.includes(prop(a.propId).area)));
   $('cl-open').innerHTML=sorted.map(j=>{const p=prop(j.propId);return `<div class="card row" style="margin-bottom:8px"><div><b>${esc(p.name)}</b><p class="small muted">${esc(fmtDate(j.date))} · ${esc(j.time)} · ${tl(j.type)} · ${esc(p.area)}</p></div><div class="row"><b>${eur(j.pay||0)}</b><button class="btn sm" data-claim="${esc(j.id)}"${c&&c.status==='hired'?'':' disabled'}>${LL('Την αναλαμβάνω','Take job')}</button></div></div>`}).join('')||'<div class="empty">'+LL('Δεν υπάρχουν διαθέσιμες εργασίες.','No open jobs at the moment.')+'</div>';
-  if(!$('a-areas').children.length)$('a-areas').innerHTML=AREAS.map((a,i)=>`<label><input type="checkbox" value="${esc(a)}" id="ar-${i}">${esc(a)}</label>`).join('');
+  if(!$('a-areas').children.length){/* every AMG area, grouped by sector */
+    const ks=(typeof RS!=='undefined'&&RS.areas&&Object.keys(RS.areas).length)?Object.keys(RS.areas):AREAS;const by={};
+    ks.forEach(k=>{const sc=(RS.areas[k]&&RS.areas[k].s)||'C';(by[sc]=by[sc]||[]).push(k)});
+    $('a-areas').innerHTML=Object.keys(SECN).filter(sc=>by[sc]).map(sc=>`<div class="ar-sec"><p class="ar-h"><b>${LL(SECN[sc][0],SECN[sc][1])}</b> <button type="button" class="linkbtn small" data-ar-all="${sc}">${LL('όλες','all')}</button></p><div class="ar-g">${by[sc].sort((a,b)=>an(a).localeCompare(an(b),'el')).map(k=>`<label><input type="checkbox" value="${esc(k)}" data-sec="${sc}">${esc(an(k))}</label>`).join('')}</div></div>`).join('')}
 }
 
 /* ---------- list your property ---------- */
@@ -1453,5 +1457,6 @@ FB.ready.then(()=>{auth.onAuthStateChanged(u=>{
 })();
 </script>
 <style>.soc{display:grid;gap:10px;max-width:360px;margin:0 auto;width:100%}.sbtn{display:flex;gap:10px;align-items:center;justify-content:center;background:#fff;color:#1f1f1f;border:1px solid #c9d1db}.sbtn.fb{background:#1877f2;color:#fff;border-color:#1877f2}main.gated>:not(.acctgate){display:none!important}.acctgate .acct{max-width:620px;margin:10px auto 24px;display:grid;gap:12px}.acctgate .acct h2{margin:0}</style>
+<script>document.addEventListener('click',e=>{const b=e.target.closest('[data-ar-all]');if(!b)return;const bx=[...document.querySelectorAll('#a-areas input[data-sec="'+b.dataset.arAll+'"]')];const on=!bx.every(x=>x.checked);bx.forEach(x=>x.checked=on)});</script>
 </body>
 </html>
