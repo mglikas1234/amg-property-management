@@ -52,6 +52,7 @@ html[lang=el] en,html[lang=en] el{display:none}
 @media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #a-areas{display:block}#a-areas .ar-sec{margin-bottom:10px}#a-areas .ar-h{margin:6px 0 4px;font-size:14px}#a-areas .ar-g{display:flex;flex-wrap:wrap;gap:6px 14px}#a-areas .ar-g label{display:flex;gap:6px;align-items:center;font-weight:400;font-size:14px}#a-areas .ar-g input{width:auto}.linkbtn{background:none;border:0;color:#1d5fa8;text-decoration:underline;cursor:pointer;padding:0 4px}
+.pc{margin-bottom:14px}.pc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.pc-w{text-align:center;font-size:12px;color:var(--mut)}.pc-d{border:1px solid var(--line);border-radius:8px;background:#fff;min-height:52px;padding:4px 2px;display:grid;gap:2px;align-content:start;justify-items:center;cursor:pointer;font:inherit;color:inherit}.pc-d.e{border:0;background:none;cursor:default}.pc-d b{font-size:14px}.pc-d span{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.pc-d span i,.pc-k{display:inline-block;width:8px;height:8px;border-radius:50%}.pc-k{margin:0 3px 0 6px}.pc-d small{font-size:10px;color:#b42318}.pc-d.off{background:repeating-linear-gradient(45deg,#fde7e7,#fde7e7 6px,#fff 6px,#fff 12px);border-color:#f3b3b3}.pc-d.t{border:2px solid #0c2a4a}.pc-d.past{opacity:.45;cursor:default}
 </style>
 <style id="rpcss">
 .rp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;display:grid;gap:18px}
@@ -537,13 +538,36 @@ function renderConsole(){
   $('leads').innerHTML=LS.map(l=>`<div class="card item"><div><b>${esc(l.name||'No name')}</b> <span class="muted small">${esc(l.phone||'')} ${esc(l.email||'')}</span><p class="small">${esc(l.type)} · ${esc(l.beds)} bed · ${esc(l.sqm)} m² · ${esc(l.area)}${l.addr?' · '+esc(l.addr):''}</p><p class="small muted">${esc(l.svc)} · guide ${eur(l.estimate||0)}/month${l.msg?' · “'+esc(l.msg)+'”':''}</p></div><select data-lead="${esc(l.id)}" style="width:auto">${opts([['new',L('Νέος','New')],['contacted',L('Επικοινωνήσαμε','Contacted')],['visit',L('Ραντεβού','Visit booked')],['onboarded',L('Συνεργασία','Onboarded')],['lost',L('Δεν προχώρησε','Not proceeding')]],l.status)}</select>${(l.photos||[]).length?`<div class="thumbs">${l.photos.filter(p=>typeof p==='string'&&/^[\w-]+$/.test(p)).map(p=>`<img alt="" src="/_blob/${esc(p)}">`).join('')}</div>`:''}</div>`).join('')||'<div class="empty">'+LL('Κανένας νέος ιδιοκτήτης ακόμα. Έρχονται εδώ από το «Καταχωρήστε ακίνητο».','No owner leads yet. They arrive here from "List your property".')+'</div>';
   function jobCard(j){const p=prop(j.propId),c=cleaner(j.cleanerId);const nChk=Object.values(j.checks||{}).filter(Boolean).length;
     return `<div class="job"><div class="row"><span class="t">${esc(p.name)}</span></div><div class="muted"><span class="when">${esc(fmtDate(j.date))} · ${esc(j.time)}</span> · ${tl(j.type)} · ${eur(j.pay||0)}</div>
-    ${j.status==='done'?`<div>✓ ${esc(c?c.name:'Cleaner')}${j.issue?`<br><span style="color:var(--warn)">Issue: ${esc(j.issue)}</span>`:''}</div>`:`<select data-assign="${esc(j.id)}" aria-label="Cleaner">${opts([['',L('Χωρίς καθαριστή','Unassigned')]].concat(team.map(x=>[x.id,x.name])),j.cleanerId||'')}</select>`}
+    ${j.status==='done'?`<div>✓ ${esc(c?c.name:'Cleaner')}${j.issue?`<br><span style="color:var(--warn)">Issue: ${esc(j.issue)}</span>`:''}</div>`:`<select data-assign="${esc(j.id)}" aria-label="Cleaner">${opts([['',L('Χωρίς καθαριστή','Unassigned')]].concat(team.map(x=>[x.id,x.name+((x.off||[]).includes(j.date)?' · '+L('δεν μπορεί αυτή τη μέρα','unavailable that day'):'')])),j.cleanerId||'')}</select>`}
     ${j.status==='in_progress'?`<div class="meter" title="${nChk} of ${CHECKS.length} done"><i style="width:${Math.round(nChk/CHECKS.length*100)}%"></i></div>`:''}
     ${j.status!=='done'?`<div class="row"><span class="small muted">${j.status==='in_progress'?nChk+'/'+CHECKS.length:''}</span><button class="btn ghost sm" data-deljob="${esc(j.id)}">${LL('Ακύρωση','Cancel')}</button></div>`:''}</div>`}
 }
 
 /* ---------- cleaners ---------- */
 let me=null;try{me=localStorage.getItem('amg-me')}catch(e){}
+
+/* ---------- partner calendar: my jobs by month, days I cannot work, add a job to Google Calendar ---------- */
+let calM=0;
+const tlText=t=>{const h=tl(t),m=h.match(L(/<el>(.*?)<\/el>/,/<en>(.*?)<\/en>/));return (m?m[1]:h).replace(/<[^>]+>/g,'')};
+function gcalUrl(j,p){const d=j.date.replace(/-/g,''),tm=(j.time||'10:00').replace(':','');let hh=+tm.slice(0,2)+(jobSkill(j.type)==='clean'?2:1),dd=d;
+  const end=dd+'T'+String(Math.min(hh,23)).padStart(2,'0')+tm.slice(2,4)+'00';
+  const q=new URLSearchParams({action:'TEMPLATE',text:'AMG · '+tlText(j.type)+' · '+p.name,dates:d+'T'+tm+'00/'+end,ctz:'Europe/Athens',location:[p.addr,an(p.area)].filter(Boolean).join(', '),details:L('Εργασία AMG Property Management. Αμοιβή: ','AMG Property Management job. Pay: ')+eur(j.pay||0)});
+  return 'https://calendar.google.com/calendar/render?'+q.toString()}
+function calHTML(c){const now=new Date(),first=new Date(now.getFullYear(),now.getMonth()+calM,1),y=first.getFullYear(),mo=first.getMonth(),t=localDate();
+  const days=new Date(y,mo+1,0).getDate(),lead=(first.getDay()+6)%7,off=c.off||[];
+  const mine=S.jobs.filter(j=>j.cleanerId===c.id);const col={assigned:'#1d5fa8',in_progress:'#e0a100',done:'#22a35a'};
+  let cells='';for(let i=0;i<lead;i++)cells+='<div class="pc-d e"></div>';
+  for(let d=1;d<=days;d++){const ds=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),js=mine.filter(j=>j.date===ds),o=off.includes(ds);
+    cells+=`<button type="button" class="pc-d${o?' off':''}${ds===t?' t':''}${ds<t?' past':''}" data-cal-day="${ds}"${ds<t?' disabled':''}><b>${d}</b><span>${js.map(j=>`<i style="background:${col[j.status]||'#1d5fa8'}"></i>`).join('')}</span>${o?`<small>${LL('δεν μπορώ','off')}</small>`:''}</button>`}
+  const mn=first.toLocaleDateString(L('el-GR','en-GB'),{month:'long',year:'numeric'});
+  return `<div class="card pc"><div class="row" style="justify-content:space-between;align-items:center"><button type="button" class="btn ghost sm" data-cal-m="-1">‹</button><b style="text-transform:capitalize">${esc(mn)}</b><button type="button" class="btn ghost sm" data-cal-m="1">›</button></div>
+   <div class="pc-g">${[LL('Δε','Mo'),LL('Τρ','Tu'),LL('Τε','We'),LL('Πε','Th'),LL('Πα','Fr'),LL('Σα','Sa'),LL('Κυ','Su')].map(x=>`<div class="pc-w">${x}</div>`).join('')}${cells}</div>
+   <p class="small muted" style="margin:8px 0 0"><i class="pc-k" style="background:#1d5fa8"></i>${LL('ανατέθηκε','assigned')} <i class="pc-k" style="background:#e0a100"></i>${LL('σε εξέλιξη','in progress')} <i class="pc-k" style="background:#22a35a"></i>${LL('ολοκληρώθηκε','done')} · ${LL('Πατήστε μια μέρα για να τη δηλώσετε «δεν μπορώ» (ή να την ανοίξετε ξανά).','Tap a day to mark it as a day you cannot work (or open it again).')}</p></div>`}
+document.addEventListener('click',async e=>{const m=e.target.closest('[data-cal-m]');if(m){calM+=+m.dataset.calM;renderCleaners();return}
+  const b=e.target.closest('[data-cal-day]');if(!b)return;const c=cleaner(me);if(!c)return;const ds=b.dataset.calDay,off=c.off||[];
+  if(!off.includes(ds)&&S.jobs.some(j=>j.cleanerId===c.id&&j.date===ds&&j.status!=='done')){toast(L('Έχετε εργασία αυτή τη μέρα. Για αλλαγή, επικοινωνήστε με την AMG.','You have a job that day. To change it, contact AMG.'));return}
+  const nx=off.includes(ds)?off.filter(x=>x!==ds):off.concat([ds]).sort();
+  try{await upd('cleaners',c.id,{off:nx});c.off=nx;renderCleaners();toast(nx.includes(ds)?L('Η μέρα δηλώθηκε «δεν μπορώ». Η AMG δεν θα σας αναθέσει εργασία.','Day marked as unavailable. AMG will not assign you a job.'):L('Η μέρα είναι ξανά διαθέσιμη.','The day is available again.'))}catch(x){toast(L('Δεν αποθηκεύτηκε.','Could not save.'))}});
 function renderCleaners(){
   const team=hired();
   $('me').innerHTML=opts([['',L('Επιλέξτε το όνομά σας','Choose your name')]].concat(team.map(c=>[c.id,c.name])),me||'');
@@ -551,15 +575,15 @@ function renderCleaners(){
   if(!c||c.status!=='hired'){$('cl-jobs').innerHTML='<div class="empty">'+(window.AMGFB&&!RQ.admin?LL('Ο λογαριασμός σας δεν έχει ενεργοποιηθεί ακόμα για εργασίες. Αν δεν το έχετε κάνει, κάντε <a href="#cv">Υποβολή βιογραφικού</a>. Μόλις σας προσλάβει η AMG, εδώ θα βλέπετε τις εργασίες σας.','Your account is not active for jobs yet. If you have not, <a href="#cv">submit your CV</a>. Once AMG hires you, your jobs show here.'):LL('Επιλέξτε το όνομά σας για να δείτε τις εργασίες σας. Νέος/α; <a href="#cv">Υποβολή βιογραφικού</a>.','Choose your name to see your jobs. New here? <a href="#cv">Submit your CV</a>.'))+'</div>';}
   else{
     const mine=S.jobs.filter(j=>j.cleanerId===me&&j.status!=='done'&&j.date>=localDate(new Date(Date.now()-864e5)));
-    $('cl-jobs').innerHTML=mine.map(j=>{const p=prop(j.propId);const ck=j.checks||{};const n=CHECKS.filter(([k])=>ck[k]).length;
+    $('cl-jobs').innerHTML=calHTML(c)+mine.map(j=>{const p=prop(j.propId);const ck=j.checks||{};const n=CHECKS.filter(([k])=>ck[k]).length;
       return `<div class="jc"><div class="bar"><span>${esc(fmtDate(j.date))} · ${tl(j.type)}</span><b>${esc(j.time)}</b></div><div class="body">
-      <div><h3>${esc(p.name)}</h3><p class="muted small">${esc(p.addr||'')} ${esc(p.area)} · ${eur(j.pay||0)}</p></div>
+      <div><h3>${esc(p.name)}</h3><p class="muted small">${esc(p.addr||'')} ${esc(p.area)} · ${eur(j.pay||0)}</p><a class="btn ghost sm" href="${gcalUrl(j,p)}" target="_blank" rel="noopener">📅 ${LL('Στο ημερολόγιό μου','Add to my calendar')}</a></div>
       ${j.status==='assigned'?`<button class="btn sun" data-start="${esc(j.id)}">${LL('Έναρξη καθαρισμού','Start cleaning')}</button>`:`
       <div class="meter"><i style="width:${Math.round(n/CHECKS.length*100)}%"></i></div>
       <div class="chk">${CHECKS.map(([k,l])=>`<label><input type="checkbox" data-chk="${esc(j.id)}" data-k="${k}"${ck[k]?' checked':''}>${l}</label>`).join('')}</div>
       <label>${LL('Αναφορά προβλήματος (προαιρετικά)','Report a problem (optional)')}<textarea data-issue="${esc(j.id)}">${esc(j.issue||'')}</textarea></label>
       <button class="btn" data-finish="${esc(j.id)}"${n<CHECKS.length?' disabled':''}>${LL('Ολοκλήρωση','Finish job')}</button>`}
-      </div></div>`}).join('')||'<div class="empty">'+LL('Καμία εργασία αυτή τη στιγμή. Οι διαθέσιμες είναι παρακάτω.','No jobs right now. Open jobs in your areas are below.')+'</div>';
+      </div></div>`}).join('')+(mine.length?'':'<div class="empty">'+LL('Καμία εργασία αυτή τη στιγμή. Οι διαθέσιμες είναι παρακάτω.','No jobs right now. Open jobs in your areas are below.')+'</div>');
   }
   const mySk=skillsOf(c);const open=S.jobs.filter(j=>j.status==='open'&&j.date>=t&&(!c||mySk.includes(jobSkill(j.type)))); const mineAreas=c?.areas||[];
   const sorted=[...open].sort((a,b)=>(mineAreas.includes(prop(b.propId).area)-mineAreas.includes(prop(a.propId).area)));
