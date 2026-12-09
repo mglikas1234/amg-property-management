@@ -481,8 +481,10 @@ async function connect(){
   live=true;for(const k in S)S[k]=[];renderAll();setMode(true);
   const timer=setTimeout(()=>{$('mode').textContent=L('Αναμονή δεδομένων…','Waiting for data…')},10000);
   const FB=window.AMGFB;
-  if(FB){const fu=await FB.ready;const b=$('fb-login');b.hidden=false;
+  if(FB){const fu=await FB.ready;const b=$('fb-login');
     const inn=FB.isAdmin()||(fu&&!fu.isAnonymous);
+    /* one way to sign in: the panel on the page (Google for partners, AMG sign-in on admin pages); the header button only signs out */
+    b.hidden=!inn;
     const own=window.AMG_MODE==='owner';
     b.innerHTML=inn?LL('Αποσύνδεση','Sign out'):own?LL('Εγγραφή / Σύνδεση','Sign up / Sign in'):LL('Σύνδεση AMG','AMG sign-in');
     b.onclick=()=>{if(!inn&&own){location.hash='#me';return}(inn?FB.signOut():FB.signIn()).catch(e=>toast(L('Η σύνδεση δεν ολοκληρώθηκε.','Sign-in did not complete.')))};
