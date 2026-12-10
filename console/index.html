@@ -540,7 +540,7 @@ function renderConsole(){
     return `<div class="job"><div class="row"><span class="t">${esc(p.name)}</span></div><div class="muted"><span class="when">${esc(fmtDate(j.date))} · ${esc(j.time)}</span> · ${tl(j.type)} · ${eur(j.pay||0)}</div>
     ${j.status==='done'?`<div>✓ ${esc(c?c.name:'Cleaner')}${j.issue?`<br><span style="color:var(--warn)">Issue: ${esc(j.issue)}</span>`:''}</div>`:`<select data-assign="${esc(j.id)}" aria-label="Cleaner">${opts([['',L('Χωρίς καθαριστή','Unassigned')]].concat(team.map(x=>[x.id,x.name+((x.off||[]).includes(j.date)?' · '+L('δεν μπορεί αυτή τη μέρα','unavailable that day'):'')])),j.cleanerId||'')}</select>`}
     ${j.status==='in_progress'?`<div class="meter" title="${nChk} of ${CHECKS.length} done"><i style="width:${Math.round(nChk/CHECKS.length*100)}%"></i></div>`:''}
-    ${j.status!=='done'?`<div class="row"><span class="small muted">${j.status==='in_progress'?nChk+'/'+CHECKS.length:''}</span><button class="btn ghost sm" data-deljob="${esc(j.id)}">${LL('Ακύρωση','Cancel')}</button></div>`:''}</div>`}
+    <div class="row"><span class="small muted">${j.status==='in_progress'?nChk+'/'+CHECKS.length:''}</span><button class="btn ghost sm" data-deljob="${esc(j.id)}">🗑 ${LL('Διαγραφή','Delete')}</button></div></div>`}
 }
 
 /* ---------- cleaners ---------- */
@@ -571,7 +571,7 @@ document.addEventListener('click',async e=>{const m=e.target.closest('[data-cal-
 function renderCleaners(){
   const adm=!!(window.AMGFB&&RQ.admin);
   const team=adm?hired().concat(S.cleaners.filter(c=>c.status!=='hired')):hired();
-  const stl=s=>s==='hired'?'':' · '+(s==='applied'?L('αίτηση','applied'):s==='rejected'?L('απορρίφθηκε','rejected'):s||'');
+  const stl=s=>s==='hired'?'':' · '+(s==='applied'?L('αίτηση','applied'):s==='declined'||s==='rejected'?L('απορρίφθηκε','declined'):s||'');
   $('me').innerHTML=team.length?opts([['',adm?L('Επιλέξτε συνεργάτη','Choose a partner'):L('Επιλέξτε το όνομά σας','Choose your name')]].concat(team.map(c=>[c.id,(c.name||c.email||c.id)+(adm?stl(c.status):'')])),me||''):`<option value="">${L('Δεν υπάρχουν ακόμα συνεργάτες','No partners yet')}</option>`;
   $('me').disabled=!team.length;
   const c=cleaner(me),t=localDate();
@@ -624,7 +624,8 @@ document.addEventListener('click',async e=>{
   if(b.closest('#ctabs')&&d.t){for(const x of $('ctabs').children)x.setAttribute('aria-selected',x===b);for(const s of document.querySelectorAll('[data-p]'))s.hidden=s.dataset.p!==d.t;return}
   if(d.hire){await upd('cleaners',d.hire,{status:'hired'});{const c=S.cleaners.find(x=>x.id===d.hire);if(live&&c&&c.uid)await db.doc('staff/'+c.uid).set({cleanerId:d.hire,role:'cleaner',skills:skillsOf(c),name:c.name||''})}toast(L('Ο συνεργάτης προσλήφθηκε','Partner hired'))}
   if(d.decline){await upd('cleaners',d.decline,{status:'declined'});{const c=S.cleaners.find(x=>x.id===d.decline);if(live&&c&&c.uid)await db.doc('staff/'+c.uid).delete().catch(()=>{})}}
-  if(d.deljob){await del('jobs',d.deljob);toast(L('Η εργασία ακυρώθηκε','Job cancelled'))}
+  if(d.deljob){const b=e.target.closest('[data-deljob]');if(!b.dataset.sure){b.dataset.sure='1';b.classList.add('warn');b.innerHTML=LL('Σίγουρα; Πατήστε ξανά','Sure? Tap again');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.classList.remove('warn');b.innerHTML='🗑 '+LL('Διαγραφή','Delete')}},4000);return}
+    try{await del('jobs',d.deljob);toast(L('Η εργασία διαγράφηκε','Job deleted'))}catch(x){toast(L('Η εργασία δεν διαγράφηκε.','Could not delete the job.'))}}
   if(d.delprop){await del('properties',d.delprop)}
   if(d.start){await upd('jobs',d.start,{status:'in_progress',startedAt:Date.now()})}
   if(d.finish){const ta=document.querySelector(`[data-issue="${CSS.escape(d.finish)}"]`);await upd('jobs',d.finish,{status:'done',doneAt:Date.now(),issue:ta?ta.value.trim():''});toast(L('Ολοκληρώθηκε. Ευχαριστούμε!','Job finished. Thank you!'))}
@@ -640,6 +641,7 @@ document.addEventListener('change',async e=>{
   if(t.id==='me'){me=t.value;try{localStorage.setItem('amg-me',me)}catch(_){}renderCleaners()}
 });
 $('jobForm').addEventListener('submit',async e=>{e.preventDefault();if(!$('j-prop').value){toast(L('Προσθέστε πρώτα ακίνητο','Add a property first'));return}
+  {const dup=S.jobs.find(x=>x.propId===$('j-prop').value&&x.date===$('j-date').value);if(dup){toast(L('Υπάρχει ήδη εργασία σε αυτό το ακίνητο στις '+fmtDate(dup.date)+' ('+dup.time+'). Διαγράψτε την πρώτα ή διαλέξτε άλλη μέρα.','There is already a job at this property on '+fmtDate(dup.date)+' ('+dup.time+'). Delete it first or pick another day.'));return}}
   await add('jobs',{propId:$('j-prop').value,date:$('j-date').value,time:$('j-time').value,type:$('j-type').value,pay:+$('j-pay').value||0,status:'open',cleanerId:''});toast(L('Η εργασία στάλθηκε στους καθαριστές','Job posted to cleaners'))});
 $('propForm').addEventListener('submit',async e=>{e.preventDefault();if(!$('p-name').value.trim())return;
   await add('properties',{name:$('p-name').value.trim(),area:$('p-area').value,addr:$('p-addr').value.trim(),beds:+$('p-beds').value||0,plat:$('p-plat').value,link:$('p-link').value.trim()});e.target.reset();toast(L('Το ακίνητο προστέθηκε','Property added'))});
