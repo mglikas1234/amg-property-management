@@ -572,10 +572,11 @@ function renderCleaners(){
   const team=hired();
   $('me').innerHTML=opts([['',L('Επιλέξτε το όνομά σας','Choose your name')]].concat(team.map(c=>[c.id,c.name])),me||'');
   const c=cleaner(me),t=localDate();
+  const solo=!!(window.AMGFB&&!RQ.admin&&c);document.querySelector('#v-cleaners .who').hidden=solo;
   if(!c||c.status!=='hired'){$('cl-jobs').innerHTML='<div class="empty">'+(window.AMGFB&&!RQ.admin?LL('Ο λογαριασμός σας δεν έχει ενεργοποιηθεί ακόμα για εργασίες. Αν δεν το έχετε κάνει, κάντε <a href="#cv">Υποβολή βιογραφικού</a>. Μόλις σας προσλάβει η AMG, εδώ θα βλέπετε τις εργασίες σας.','Your account is not active for jobs yet. If you have not, <a href="#cv">submit your CV</a>. Once AMG hires you, your jobs show here.'):LL('Επιλέξτε το όνομά σας για να δείτε τις εργασίες σας. Νέος/α; <a href="#cv">Υποβολή βιογραφικού</a>.','Choose your name to see your jobs. New here? <a href="#cv">Submit your CV</a>.'))+'</div>';}
   else{
     const mine=S.jobs.filter(j=>j.cleanerId===me&&j.status!=='done'&&j.date>=localDate(new Date(Date.now()-864e5)));
-    $('cl-jobs').innerHTML=calHTML(c)+mine.map(j=>{const p=prop(j.propId);const ck=j.checks||{};const n=CHECKS.filter(([k])=>ck[k]).length;
+    $('cl-jobs').innerHTML=(solo?`<p class="muted" style="margin:14px 0 10px">${LL('Συνδεδεμένος/η ως','Signed in as')} <b>${esc(c.name)}</b></p>`:'')+calHTML(c)+mine.map(j=>{const p=prop(j.propId);const ck=j.checks||{};const n=CHECKS.filter(([k])=>ck[k]).length;
       return `<div class="jc"><div class="bar"><span>${esc(fmtDate(j.date))} · ${tl(j.type)}</span><b>${esc(j.time)}</b></div><div class="body">
       <div><h3>${esc(p.name)}</h3><p class="muted small">${esc(p.addr||'')} ${esc(p.area)} · ${eur(j.pay||0)}</p><a class="btn ghost sm" href="${gcalUrl(j,p)}" target="_blank" rel="noopener">📅 ${LL('Στο ημερολόγιό μου','Add to my calendar')}</a></div>
       ${j.status==='assigned'?`<button class="btn sun" data-start="${esc(j.id)}">${LL('Έναρξη καθαρισμού','Start cleaning')}</button>`:`
