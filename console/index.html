@@ -569,11 +569,16 @@ document.addEventListener('click',async e=>{const m=e.target.closest('[data-cal-
   const nx=off.includes(ds)?off.filter(x=>x!==ds):off.concat([ds]).sort();
   try{await upd('cleaners',c.id,{off:nx});c.off=nx;renderCleaners();toast(nx.includes(ds)?L('Η μέρα δηλώθηκε «δεν μπορώ». Η AMG δεν θα σας αναθέσει εργασία.','Day marked as unavailable. AMG will not assign you a job.'):L('Η μέρα είναι ξανά διαθέσιμη.','The day is available again.'))}catch(x){toast(L('Δεν αποθηκεύτηκε.','Could not save.'))}});
 function renderCleaners(){
-  const team=hired();
-  $('me').innerHTML=opts([['',L('Επιλέξτε το όνομά σας','Choose your name')]].concat(team.map(c=>[c.id,c.name])),me||'');
+  const adm=!!(window.AMGFB&&RQ.admin);
+  const team=adm?hired().concat(S.cleaners.filter(c=>c.status!=='hired')):hired();
+  const stl=s=>s==='hired'?'':' · '+(s==='applied'?L('αίτηση','applied'):s==='rejected'?L('απορρίφθηκε','rejected'):s||'');
+  $('me').innerHTML=team.length?opts([['',adm?L('Επιλέξτε συνεργάτη','Choose a partner'):L('Επιλέξτε το όνομά σας','Choose your name')]].concat(team.map(c=>[c.id,(c.name||c.email||c.id)+(adm?stl(c.status):'')])),me||''):`<option value="">${L('Δεν υπάρχουν ακόμα συνεργάτες','No partners yet')}</option>`;
+  $('me').disabled=!team.length;
   const c=cleaner(me),t=localDate();
   const solo=!!(window.AMGFB&&!RQ.admin&&c);document.querySelector('#v-cleaners .who').hidden=solo;
-  if(!c||c.status!=='hired'){$('cl-jobs').innerHTML='<div class="empty">'+(window.AMGFB&&!RQ.admin?LL('Ο λογαριασμός σας δεν έχει ενεργοποιηθεί ακόμα για εργασίες. Αν δεν το έχετε κάνει, κάντε <a href="#cv">Υποβολή βιογραφικού</a>. Μόλις σας προσλάβει η AMG, εδώ θα βλέπετε τις εργασίες σας.','Your account is not active for jobs yet. If you have not, <a href="#cv">submit your CV</a>. Once AMG hires you, your jobs show here.'):LL('Επιλέξτε το όνομά σας για να δείτε τις εργασίες σας. Νέος/α; <a href="#cv">Υποβολή βιογραφικού</a>.','Choose your name to see your jobs. New here? <a href="#cv">Submit your CV</a>.'))+'</div>';}
+  if(adm&&!team.length){$('cl-jobs').innerHTML='<div class="empty">'+LL('Δεν υπάρχει ακόμα κανένας συνεργάτης. Όταν κάποιος κάνει αίτηση, θα εμφανιστεί εδώ και στη <a href="#team">Βάση συνεργατών</a>.','No partners yet. When someone applies they show here and in the <a href="#team">Partner database</a>.')+'</div>'}
+  else if(adm&&c&&c.status!=='hired'){$('cl-jobs').innerHTML='<div class="empty">'+LL('Ο/Η <b>'+esc(c.name||c.email||'')+'</b> δεν έχει προσληφθεί ακόμα. Η πρόσληψη γίνεται από τη <a href="#team">Βάση συνεργατών</a>· μετά θα βλέπετε εδώ το ημερολόγιο και τις εργασίες.','<b>'+esc(c.name||c.email||'')+'</b> is not hired yet. Hire from the <a href="#team">Partner database</a>; then the calendar and jobs show here.')+'</div>'}
+  else if(!c||c.status!=='hired'){$('cl-jobs').innerHTML='<div class="empty">'+(window.AMGFB&&!RQ.admin?LL('Ο λογαριασμός σας δεν έχει ενεργοποιηθεί ακόμα για εργασίες. Αν δεν το έχετε κάνει, κάντε <a href="#cv">Υποβολή βιογραφικού</a>. Μόλις σας προσλάβει η AMG, εδώ θα βλέπετε τις εργασίες σας.','Your account is not active for jobs yet. If you have not, <a href="#cv">submit your CV</a>. Once AMG hires you, your jobs show here.'):LL('Επιλέξτε το όνομά σας για να δείτε τις εργασίες σας. Νέος/α; <a href="#cv">Υποβολή βιογραφικού</a>.','Choose your name to see your jobs. New here? <a href="#cv">Submit your CV</a>.'))+'</div>';}
   else{
     const mine=S.jobs.filter(j=>j.cleanerId===me&&j.status!=='done'&&j.date>=localDate(new Date(Date.now()-864e5)));
     $('cl-jobs').innerHTML=(solo?`<p class="muted" style="margin:14px 0 10px">${LL('Συνδεδεμένος/η ως','Signed in as')} <b>${esc(c.name)}</b></p>`:'')+calHTML(c)+mine.map(j=>{const p=prop(j.propId);const ck=j.checks||{};const n=CHECKS.filter(([k])=>ck[k]).length;
