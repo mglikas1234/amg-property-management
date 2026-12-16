@@ -53,6 +53,7 @@ html[lang=el] en,html[lang=en] el{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #a-areas{display:block}#a-areas .ar-sec{margin-bottom:10px}#a-areas .ar-h{margin:6px 0 4px;font-size:14px}#a-areas .ar-g{display:flex;flex-wrap:wrap;gap:6px 14px}#a-areas .ar-g label{display:flex;gap:6px;align-items:center;font-weight:400;font-size:14px}#a-areas .ar-g input{width:auto}.linkbtn{background:none;border:0;color:#1d5fa8;text-decoration:underline;cursor:pointer;padding:0 4px}
 .pc{margin-bottom:14px}.pc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.pc-w{text-align:center;font-size:12px;color:var(--mut)}.pc-d{border:1px solid var(--line);border-radius:8px;background:#fff;min-height:52px;padding:4px 2px;display:grid;gap:2px;align-content:start;justify-items:center;cursor:pointer;font:inherit;color:inherit}.pc-d.e{border:0;background:none;cursor:default}.pc-d b{font-size:14px}.pc-d span{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.pc-d span i,.pc-k{display:inline-block;width:8px;height:8px;border-radius:50%}.pc-k{margin:0 3px 0 6px}.pc-d small{font-size:10px;color:#b42318}.pc-d.off{background:repeating-linear-gradient(45deg,#fde7e7,#fde7e7 6px,#fff 6px,#fff 12px);border-color:#f3b3b3}.pc-d.t{border:2px solid #0c2a4a}.pc-d.past{opacity:.45;cursor:default}
+.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 </style>
 <style id="rpcss">
 .rp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;display:grid;gap:18px}
@@ -560,7 +561,7 @@ function renderConsole(){
   $('board').innerHTML=Object.entries(STAT).map(([k,[lab]])=>{const js=recent.filter(j=>j.status===k);return `<div class="col"><h3><span>${lab}</span><span class="muted">${js.length}</span></h3>${js.map(jobCard).join('')||'<p class="muted small" style="padding:4px">'+LL('Κενό','Nothing here')+'</p>'}</div>`}).join('');
   $('propRows').innerHTML=S.properties.map(p=>{const nx=S.jobs.find(j=>j.propId===p.id&&j.status!=='done'&&j.date>=t);const done=S.jobs.filter(j=>j.propId===p.id&&j.status==='done').length;return `<tr><td><b>${esc(propName(p))}</b><br><span class="muted small">${esc(p.addr||'')}</span>${p.link&&/^https:\/\//.test(p.link)?` · <a class="small" href="${esc(p.link)}" target="_blank" rel="noopener">listing</a>`:''}${rankBadge(infoForLink(p.link))}</td><td>${esc(p.area)}</td><td>${esc(p.plat)}</td><td class="n">${esc(p.beds)}</td><td>${nx?esc(fmtDate(nx.date)+' '+nx.time):'<span class="muted">–</span>'}</td><td class="n">${done}</td><td><button class="btn ghost sm" data-delprop="${esc(p.id)}">${LL('Αφαίρεση','Remove')}</button></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">'+LL('Δεν υπάρχουν ακίνητα. Προσθέστε το πρώτο παραπάνω.','No properties yet. Add your first one above.')+'</td></tr>';
   const ap=S.cleaners.filter(c=>c.status==='applied');
-  $('apps').innerHTML=ap.map(c=>`<div class="card item"><div><b>${esc(c.name)}</b> <span class="muted small">${esc(c.phone)}</span>${msgLinks(c.phone)}${c.source?` <span class="small muted">(${LL('ήρθε από','via')} ${esc(c.source==='viber'?'Viber':c.source==='whatsapp'?'WhatsApp':L('άλλη πηγή','other'))})</span>`:''}<p class="small"><b>${esc(skillTxt(c))}</b></p><p class="small muted">${esc([(c.areas||[]).map(an).join(', '),c.exp,c.car,c.days].filter(Boolean).join(' · '))}</p>${c.cv?`<p class="small" style="white-space:pre-line">${esc(c.cv)}</p>`:''}</div><div class="row"><button class="btn sm" data-hire="${esc(c.id)}">${LL('Πρόσληψη','Hire')}</button><button class="btn ghost sm" data-decline="${esc(c.id)}">${LL('Απόρριψη','Decline')}</button></div></div>`).join('')||'<div class="empty">'+LL('Καμία αίτηση σε αναμονή. Μοιραστείτε την εφαρμογή συνεργατών.','No applications waiting. Share the Partner app to recruit.')+'</div>';
+  $('apps').innerHTML=ap.map(c=>`<div class="card item"><div><b>${esc(c.name)}</b> <span class="muted small">${esc(c.phone)}</span>${msgLinks(c.phone)}${c.source?` <span class="small muted">(${LL('ήρθε από','via')} ${esc(c.source==='viber'?'Viber':c.source==='whatsapp'?'WhatsApp':L('άλλη πηγή','other'))})</span>`:''}${inviteLink(c)}<p class="small"><b>${esc(skillTxt(c))}</b></p><p class="small muted">${esc([(c.areas||[]).map(an).join(', '),c.exp,c.car,c.days].filter(Boolean).join(' · '))}</p>${c.cv?`<p class="small" style="white-space:pre-line">${esc(c.cv)}</p>`:''}</div><div class="row"><button class="btn sm" data-hire="${esc(c.id)}">${LL('Πρόσληψη','Hire')}</button><button class="btn ghost sm" data-decline="${esc(c.id)}">${LL('Απόρριψη','Decline')}</button></div></div>`).join('')||'<div class="empty">'+LL('Καμία αίτηση σε αναμονή. Μοιραστείτε την εφαρμογή συνεργατών.','No applications waiting. Share the Partner app to recruit.')+'</div>';
   $('team').innerHTML=team.map(c=>{const d=S.jobs.filter(j=>j.cleanerId===c.id&&j.status==='done').length,a=S.jobs.filter(j=>j.cleanerId===c.id&&j.status!=='done').length;return `<div class="card item"><div><b>${esc(c.name)}</b> <span class="muted small">${esc(c.phone)}</span>${msgLinks(c.phone)}<p class="small"><b>${esc(skillTxt(c))}</b></p><p class="small muted">${esc((c.areas||[]).map(an).join(', '))}</p>${inviteLink(c)}</div><div class="small" style="text-align:right"><b>${d}</b> ${LL('ολοκλ.','done')}<br>${a} ${LL('επόμενες','upcoming')}</div></div>`}).join('')||'<div class="empty">'+LL('Δεν έχουν προσληφθεί συνεργάτες ακόμα.','No partners hired yet.')+'</div>';
   const LS=[...S.leads].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   $('leads').innerHTML=LS.map(l=>`<div class="card item"><div><b>${esc(l.name||'No name')}</b> <span class="muted small">${esc(l.phone||'')} ${esc(l.email||'')}</span><p class="small">${esc(l.type)} · ${esc(l.beds)} bed · ${esc(l.sqm)} m² · ${esc(l.area)}${l.addr?' · '+esc(l.addr):''}</p><p class="small muted">${esc(l.svc)} · guide ${eur(l.estimate||0)}/month${l.msg?' · “'+esc(l.msg)+'”':''}</p></div><select data-lead="${esc(l.id)}" style="width:auto">${opts([['new',L('Νέος','New')],['contacted',L('Επικοινωνήσαμε','Contacted')],['visit',L('Ραντεβού','Visit booked')],['onboarded',L('Συνεργασία','Onboarded')],['lost',L('Δεν προχώρησε','Not proceeding')]],l.status)}</select>${(l.photos||[]).length?`<div class="thumbs">${l.photos.filter(p=>typeof p==='string'&&/^[\w-]+$/.test(p)).map(p=>`<img alt="" src="/_blob/${esc(p)}">`).join('')}</div>`:''}</div>`).join('')||'<div class="empty">'+LL('Κανένας νέος ιδιοκτήτης ακόμα. Έρχονται εδώ από το «Καταχωρήστε ακίνητο».','No owner leads yet. They arrive here from "List your property".')+'</div>';
@@ -650,7 +651,12 @@ let RQREADY=false;
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.closest('#ctabs')&&d.t){for(const x of $('ctabs').children)x.setAttribute('aria-selected',x===b);for(const s of document.querySelectorAll('[data-p]'))s.hidden=s.dataset.p!==d.t;return}
-  if(d.hire){await upd('cleaners',d.hire,{status:'hired'});{const c=S.cleaners.find(x=>x.id===d.hire);if(live&&c&&c.uid)await db.doc('staff/'+c.uid).set({cleanerId:d.hire,role:'cleaner',skills:skillsOf(c),name:c.name||''})}toast((()=>{const c=S.cleaners.find(x=>x.id===d.hire);return c&&!c.uid?L('Προσλήφθηκε. Θα μπει στην εφαρμογή μόλις συνδεθεί με το Gmail '+(c.email||'του'),'Hired. They get the app as soon as they sign in with Gmail '+(c.email||'')):L('Ο συνεργάτης προσλήφθηκε','Partner hired')})())}
+  if(d.newpin){const c=S.cleaners.find(x=>x.id===d.newpin),ph=c&&intlPhone(c.phone);if(!ph){toast(L('Λείπει έγκυρο κινητό','A valid mobile number is missing'));return}
+    try{const lg=await createLogin(ph);const old=c.uid;const ch={pin:lg.pin,loginEmail:lg.email};if(lg.uid)ch.uid=lg.uid;await upd('cleaners',c.id,ch);Object.assign(c,ch);
+      if(live&&lg.uid&&c.status==='hired'){await db.doc('staff/'+lg.uid).set({cleanerId:c.id,role:'cleaner',skills:skillsOf(c),name:c.name||''});if(old&&old!==lg.uid)await db.doc('staff/'+old).delete().catch(()=>{})}
+      renderAll();toast(L('Έτοιμο: PIN '+lg.pin+'. Στείλτε το από την καρτέλα του.','Done: PIN '+lg.pin+'. Send it from their card.'))}
+    catch(x){toast(L('Η είσοδος δεν δημιουργήθηκε: ','Sign-in was not created: ')+(x.code||x.message||''))}return}
+  if(d.hire){await upd('cleaners',d.hire,{status:'hired'});{const c=S.cleaners.find(x=>x.id===d.hire);if(live&&c&&c.uid)await db.doc('staff/'+c.uid).set({cleanerId:d.hire,role:'cleaner',skills:skillsOf(c),name:c.name||''})}toast((()=>{const c=S.cleaners.find(x=>x.id===d.hire);return c&&!c.uid?L('Προσλήφθηκε. Πατήστε «Δημιουργία εισόδου με τηλέφωνο» στην καρτέλα του για να του στείλετε PIN.','Hired. Press “Create phone sign-in” on their card to send a PIN.'):L('Ο συνεργάτης προσλήφθηκε','Partner hired')})())}
   if(d.decline){await upd('cleaners',d.decline,{status:'declined'});{const c=S.cleaners.find(x=>x.id===d.decline);if(live&&c&&c.uid)await db.doc('staff/'+c.uid).delete().catch(()=>{})}}
   if(d.deljob){const b=e.target.closest('[data-deljob]');if(!b.dataset.sure){b.dataset.sure='1';b.classList.add('warn');b.innerHTML=LL('Σίγουρα; Πατήστε ξανά','Sure? Tap again');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.classList.remove('warn');b.innerHTML='🗑 '+LL('Διαγραφή','Delete')}},4000);return}
     try{await del('jobs',d.deljob);toast(L('Η εργασία διαγράφηκε','Job deleted'))}catch(x){toast(L('Η εργασία δεν διαγράφηκε.','Could not delete the job.'))}}
@@ -672,7 +678,19 @@ document.addEventListener('change',async e=>{
 /* ---- import partner from Viber / WhatsApp ---- */
 const nrm=x=>(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function intlPhone(ph){let d=(ph||'').replace(/[^\d]/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===10&&/^[26]/.test(d))d='30'+d;return d.length>=10?d:''}
-function inviteLink(c){const d=intlPhone(c.phone);if(!d||c.uid)return '';const t=L(`Καλησπέρα ${c.name||''}! Η AMG Property Management σας πρόσθεσε στους συνεργάτες της. Μπείτε στην εφαρμογή συνεργατών με το Gmail ${c.email||''}: https://amgproperties.gr/partner`,`Hello ${c.name||''}! AMG Property Management has added you as a partner. Open the partner app with your Gmail ${c.email||''}: https://amgproperties.gr/partner`);return `<p class="small" style="margin:4px 0 0">${c.email?'':'<span style="color:#b3261e">'+LL('Χωρίς email: προσθέστε το Gmail του για να μπαίνει στην εφαρμογή. ','No email: add their Gmail so they can open the app. ')+'</span>'}<a href="https://wa.me/${d}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">📲 ${LL('Πρόσκληση στην εφαρμογή (WhatsApp)','Invite to the app (WhatsApp)')}</a></p>`}
+const PDOM='@partners.amgproperties.gr';
+function pinMsg(c){return L(`Καλησπέρα ${c.name||''}! Η εγγραφή σας στους συνεργάτες της AMG Property Management ολοκληρώθηκε.\nΜπείτε στην εφαρμογή συνεργατών: https://amgproperties.gr/partner\nΤηλέφωνο: ${c.phone||''}\nPIN: ${c.pin||''}`,`Hello ${c.name||''}! Your AMG Property Management partner account is ready.\nOpen the partner app: https://amgproperties.gr/partner\nPhone: ${c.phone||''}\nPIN: ${c.pin||''}`)}
+function inviteLink(c){const d=intlPhone(c.phone);if(!d)return '';
+  if(c.pin){const t=encodeURIComponent(pinMsg(c));return `<p class="small" style="margin:6px 0 0">🔑 ${LL('Είσοδος με τηλέφωνο','Phone sign-in')}: <b>${esc(c.phone)}</b> · PIN <b>${esc(c.pin)}</b><br><a href="https://wa.me/${d}?text=${t}" target="_blank" rel="noopener">📲 ${LL('Αποστολή στο WhatsApp','Send by WhatsApp')}</a> · <a href="viber://chat?number=%2B${d}&draft=${t}">${LL('Αποστολή στο Viber','Send by Viber')}</a> · <button class="linkbtn" data-newpin="${esc(c.id)}">${LL('Νέο PIN','New PIN')}</button></p>`}
+  return `<p class="small" style="margin:6px 0 0"><button class="btn sm" data-newpin="${esc(c.id)}">🔑 ${LL('Δημιουργία εισόδου με τηλέφωνο','Create phone sign-in')}</button></p>`}
+function newPin(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+a[0]%900000)}
+async function createLogin(d){const pin=newPin();
+  if(!live)return{uid:null,pin,email:'p'+d+PDOM,n:1};
+  const sec=firebase.apps.find(a=>a.name==='pin')||firebase.initializeApp(firebase.app().options,'pin');
+  for(let n=1;n<=9;n++){const email='p'+d+(n>1?'.'+n:'')+PDOM;
+    try{const cr=await sec.auth().createUserWithEmailAndPassword(email,pin);const uid=cr.user.uid;await sec.auth().signOut();await db.doc('logins/'+d).set({email,at:Date.now()});return{uid,pin,email,n}}
+    catch(e){if(e.code!=='auth/email-already-in-use')throw e}}
+  throw new Error('too many')}
 function msgLinks(ph){const d=intlPhone(ph);if(!d)return '';return ` <a class="small" href="https://wa.me/${d}" target="_blank" rel="noopener">WhatsApp</a> · <a class="small" href="viber://chat?number=%2B${d}">Viber</a>`}
 const allAreaKeys=()=>(typeof RS!=='undefined'&&RS.areas&&Object.keys(RS.areas).length)?Object.keys(RS.areas):AREAS;
 const SKW={clean:/καθαρ|clean|housekeep/,plumb:/υδραυλ|plumb/,hvac:/ψυκτ|κλιματ|hvac|air ?con/,elec:/ηλεκτρολ|ηλεκτρικ|electric/,repair:/σοβα|μερεμ|επισκευ|ελαιοχρωμ|βαψιμ|μαστορ|handyman|plaster|repair|paint/};
@@ -710,9 +728,13 @@ $('imp-form').addEventListener('submit',async e=>{e.preventDefault();
   const ph=$('imp-phone').value.trim(),d=intlPhone(ph);
   const dup=S.cleaners.find(c=>(d&&intlPhone(c.phone)===d)||($('imp-email').value.trim()&&c.email&&c.email.toLowerCase()===$('imp-email').value.trim().toLowerCase()));
   if(dup){toast(L('Υπάρχει ήδη συνεργάτης με αυτό το τηλέφωνο ή email: ','A partner with this phone or email already exists: ')+(dup.name||''));return}
-  try{await add('cleaners',{name:$('imp-name').value.trim(),phone:ph,email:$('imp-email').value.trim(),skills,areas:impAreas.slice(),exp:'',car:'',days:'',cv:$('imp-notes').value.trim().slice(0,3000),status:$('imp-status').value,source:$('imp-src').value});
-    $('imp-form').hidden=true;$('imp-txt').value='';toast($('imp-status').value==='hired'?L('Ο συνεργάτης προστέθηκε στην ομάδα','Partner added to the team'):L('Ο συνεργάτης προστέθηκε στις αιτήσεις','Partner added to applications'))}
-  catch(x){toast(L('Δεν αποθηκεύτηκε. Δοκιμάστε ξανά.','Not saved. Please try again.'))}});
+  try{const data={name:$('imp-name').value.trim(),phone:ph,email:$('imp-email').value.trim(),skills,areas:impAreas.slice(),exp:'',car:'',days:'',cv:$('imp-notes').value.trim().slice(0,3000),status:$('imp-status').value,source:$('imp-src').value};
+    if(d){const lg=await createLogin(d);data.pin=lg.pin;data.loginEmail=lg.email;if(lg.uid)data.uid=lg.uid}
+    if(live){data.createdAt=Date.now();if(data.email)data.emailLc=data.email.toLowerCase();const ref=db.collection('cleaners').doc();await ref.set(data);
+      if(data.uid&&data.status==='hired')await db.doc('staff/'+data.uid).set({cleanerId:ref.id,role:'cleaner',skills:data.skills,name:data.name})}
+    else await add('cleaners',data);
+    $('imp-form').hidden=true;$('imp-txt').value='';toast((d?L('Έτοιμη η εγγραφή με PIN. Στείλτε το από την καρτέλα του. ','Registered with a PIN. Send it from their card. '):'')+($('imp-status').value==='hired'?L('Προστέθηκε στην ομάδα.','Added to the team.'):L('Προστέθηκε στις αιτήσεις.','Added to applications.')))}
+  catch(x){toast(L('Δεν αποθηκεύτηκε: ','Not saved: ')+(x.code||x.message||''))}});
 $('jobForm').addEventListener('submit',async e=>{e.preventDefault();if(!$('j-prop').value){toast(L('Προσθέστε πρώτα ακίνητο','Add a property first'));return}
   {const dup=S.jobs.find(x=>x.propId===$('j-prop').value&&x.date===$('j-date').value);if(dup){toast(L('Υπάρχει ήδη εργασία σε αυτό το ακίνητο στις '+fmtDate(dup.date)+' ('+dup.time+'). Διαγράψτε την πρώτα ή διαλέξτε άλλη μέρα.','There is already a job at this property on '+fmtDate(dup.date)+' ('+dup.time+'). Delete it first or pick another day.'));return}}
   await add('jobs',{propId:$('j-prop').value,date:$('j-date').value,time:$('j-time').value,type:$('j-type').value,pay:+$('j-pay').value||0,status:'open',cleanerId:''});toast(L('Η εργασία στάλθηκε στους καθαριστές','Job posted to cleaners'))});
@@ -1426,14 +1448,24 @@ const L=(el,en)=>document.documentElement.lang==='en'?en:el,LL=(el,en)=>`<el>${e
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=t=>{const e=document.getElementById('toast');if(!e)return;e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',4200)};
 const auth=FB.auth,fs=FB.fs;auth.languageCode='el';
+document.addEventListener('submit',async e=>{if(!e.target||e.target.id!=='ph-login')return;e.preventDefault();
+  const btn=e.target.querySelector('button');let d=(document.getElementById('ph-num').value||'').replace(/[^\d]/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===10&&/^[26]/.test(d))d='30'+d;
+  const pin=(document.getElementById('ph-pin').value||'').trim();
+  if(d.length<10){toast(L('Γράψτε το κινητό σας, π.χ. 6912345678','Enter your mobile, e.g. 6912345678'));return}
+  btn.disabled=true;
+  try{const sn=await fs.doc('logins/'+d).get();if(!sn.exists){toast(L('Δεν βρέθηκε συνεργάτης με αυτό το κινητό. Επικοινωνήστε με την AMG.','No partner found with this mobile. Please contact AMG.'));return}
+    await auth.signInWithEmailAndPassword(sn.data().email,pin);location.hash='#cleaners';location.reload()}
+  catch(x){toast(/password|credential/.test(x.code||'')?L('Λάθος PIN. Δοκιμάστε ξανά.','Wrong PIN. Please try again.'):x.code==='auth/too-many-requests'?L('Πολλές προσπάθειες. Δοκιμάστε σε λίγα λεπτά.','Too many attempts. Try again in a few minutes.'):L('Η είσοδος δεν ολοκληρώθηκε.','Sign-in did not complete.'))}
+  finally{btn.disabled=false}});
 const STAFF=window.AMG_MODE==='staff';
 const GATED=STAFF?['v-cleaners']:['v-reports','v-report','v-yield','v-list','v-me','v-my'];
 const ADMINONLY=STAFF?['v-console','v-visitors','v-users','v-reports','v-rank','v-my']:['v-console','v-users','v-rank'];
 let prof=null,unsub=null;
 const usr=()=>auth.currentUser;
 const client=()=>{const u=usr();return !!(u&&!u.isAnonymous)};
-const vfd=u=>!!(u&&(u.emailVerified||(u.providerData||[]).some(p=>p.providerId==='facebook.com')));
-const ok=()=>FB.isAdmin()||(client()&&vfd(usr())&&!!(prof&&prof.phone));
+const isPA=u=>!!(u&&u.email&&/@partners\.amgproperties\.gr$/.test(u.email));
+const vfd=u=>!!(u&&(u.emailVerified||isPA(u)||(u.providerData||[]).some(p=>p.providerId==='facebook.com')));
+const ok=()=>FB.isAdmin()||(client()&&(isPA(usr())||(vfd(usr())&&!!(prof&&prof.phone))));
 const err=e=>{const c=(e&&e.code)||'';return c.includes('email-already-in-use')||c.includes('credential-already-in-use')?L('Υπάρχει ήδη λογαριασμός με αυτό το email. Πατήστε «Σύνδεση».','An account with this email already exists. Use "Sign in".')
   :c.includes('weak-password')?L('Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.','The password needs at least 8 characters.')
   :c.includes('invalid-email')?L('Το email δεν είναι σωστό.','That email is not valid.')
@@ -1456,6 +1488,9 @@ function panel(){
     <p>${LL('Σας στείλαμε σύνδεσμο επιβεβαίωσης στο','We sent a confirmation link to')} <b>${esc(u.email)}</b>. ${LL('Πατήστε τον (ελέγξτε και τα ανεπιθύμητα) και μετά «Επιβεβαίωσα».','Click it (check spam too), then "I have confirmed".')}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:start"><button class="btn sun" type="button" data-ac="check">${LL('Επιβεβαίωσα','I have confirmed')}</button><button class="btn ghost" type="button" data-ac="resend">${LL('Στείλτε ξανά το email','Send the email again')}</button><button class="btn ghost" type="button" data-ac="out">${LL('Αποσύνδεση','Sign out')}</button></div></div>`;
   if(STAFF)return`<div class="panel acct" style="text-align:center"><h2>${LL('Είσοδος συνεργατών','Partner sign-in')}</h2>
+    <form id="ph-login" style="max-width:340px;margin:0 auto 6px;text-align:left"><label>${LL('Κινητό','Mobile')}<input id="ph-num" type="tel" inputmode="tel" autocomplete="tel" placeholder="69xxxxxxxx" required></label><label style="margin-top:8px;display:block">PIN<input id="ph-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="••••••" required></label><button class="btn" style="width:100%;margin-top:12px">${LL('Είσοδος','Sign in')}</button></form>
+    <p class="small muted">${LL('Το PIN σας το στέλνει η AMG στο Viber ή στο WhatsApp.','AMG sends you your PIN by Viber or WhatsApp.')}</p>
+    <p class="muted" style="margin-top:16px">${LL('ή','or')}</p>
     <p class="muted">${LL('Σας έστειλε πρόσκληση η AMG; Συνδεθείτε με το Gmail που της δώσατε και βλέπετε αμέσως τις εργασίες σας.','Did AMG send you an invitation? Sign in with the Gmail you gave us and your jobs appear straight away.')}</p>
     <p class="muted">${LL('Νέος συνεργάτης; Συνδεθείτε με το Gmail σας για να υποβάλετε αίτηση.','New partner? Sign in with your Gmail to apply.')}</p>
     <div class="soc">${(a=>a.slice(a.indexOf('<button'),a.indexOf('</button>')+9))(GBTN)}</div>

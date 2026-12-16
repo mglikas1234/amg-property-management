@@ -32,6 +32,8 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/cleaners/$(request.resource.data.cleanerId)).data.uid == request.auth.uid
         && get(/databases/$(database)/documents/cleaners/$(request.resource.data.cleanerId)).data.status == 'hired';
     }
+    // phone sign-in for partners: phone digits -> internal login address (no personal data)
+    match /logins/{phone} { allow get: if true; }
     match /leads/{id} { allow create: if signedIn() && request.resource.data.status == 'new'; }
     match /cleaners/{id} {
       function myEmail() { return request.auth.token.email_verified == true && request.auth.token.email != null
