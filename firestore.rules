@@ -25,13 +25,28 @@ service cloud.firestore {
       allow read, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
     }
-    match /staff/{uid} { allow read: if signedIn() && request.auth.uid == uid; }
+    match /staff/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      // a partner added by the admin and already hired links their own sign-in
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'cleaner'
+        && get(/databases/$(database)/documents/cleaners/$(request.resource.data.cleanerId)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/cleaners/$(request.resource.data.cleanerId)).data.status == 'hired';
+    }
     match /leads/{id} { allow create: if signedIn() && request.resource.data.status == 'new'; }
     match /cleaners/{id} {
-      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      function myEmail() { return request.auth.token.email_verified == true && request.auth.token.email != null
+        && resource.data.get('emailLc', '') == request.auth.token.email.lower(); }
+      // plain field reads so that list queries (where uid == … / where emailLc == …) can be checked
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid
+        || (request.auth.token.email_verified == true && resource.data.emailLc == request.auth.token.email.lower()));
       allow create: if signedIn() && request.resource.data.status == 'applied' && request.resource.data.uid == request.auth.uid;
-      allow update: if signedIn() && resource.data.uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['off']);
+      allow update: if signedIn() && (
+        (resource.data.get('uid', '') == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['off']))
+        // claim a card the admin created: only when it has no owner yet and the Gmail matches
+        || (resource.data.get('uid', '') == '' && myEmail()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])
+          && request.resource.data.uid == request.auth.uid));
     }
   }
 }
