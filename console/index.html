@@ -682,7 +682,7 @@ function parsePartner(txt){
   if(!o.email){const m=t.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);if(m)o.email=m[0]}
   if(!o.phone){const ms=t.match(/(?:\+|00)?\d[\d\s().-]{8,}\d/g)||[];const m=ms.find(x=>x.replace(/\D/g,'').length>=10&&x.replace(/\D/g,'').length<=14);if(m)o.phone=m.trim()}
   if(!o.name){const m=t.match(/(?:ονοματεπ[ωώ]νυμο|[οό]νομα|name)\s*[:\-]\s*([^\n,]+)/i);if(m)o.name=m[1].trim()}
-  if(!o.name){const m=t.match(/(?:ε[ιί]μαι\s+(?:ο|η)\s+|λ[εέ]γομαι\s+|my name is\s+|i am\s+)([A-ZΑ-ΩΆ-Ώ][^\s,.!]+(?:\s+[A-ZΑ-ΩΆ-Ώ][^\s,.!]+)?)/);if(m)o.name=m[1].trim()}
+  if(!o.name){const m=t.match(/(?:[Εε][ιί]μαι\s+(?:ο|η)\s+|[Λλ][εέ]γομαι\s+|[Mm]y name is\s+|I am\s+)([A-ZΑ-ΩΆ-Ώ][^\s,.!]+(?:\s+[A-ZΑ-ΩΆ-Ώ][^\s,.!]+)?)/);if(m)o.name=m[1].trim()}
   if(!o.name){const m=t.match(/^\[?\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4},?\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s?[APap][Mm])?\]?\s*(?:-\s*)?([^:\n]{2,40}):/m);if(m&&!/\d{5}/.test(m[1]))o.name=m[1].trim()}
   if(!o.name){const ln=t.split(/\n/).map(x=>x.trim()).find(x=>x&&!/[\d@:]/.test(x)&&x.split(/\s+/).length<=4&&!/^(γεια|καλησπ|καλημ|hello|hi)\b/i.test(x));if(ln)o.name=ln}
   const n=nrm(t);
