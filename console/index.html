@@ -1454,8 +1454,9 @@ function panel(){
   if(client()&&!vfd(u))return`<div class="panel acct"><h2>${LL('Επιβεβαιώστε το email σας','Confirm your email')}</h2>
     <p>${LL('Σας στείλαμε σύνδεσμο επιβεβαίωσης στο','We sent a confirmation link to')} <b>${esc(u.email)}</b>. ${LL('Πατήστε τον (ελέγξτε και τα ανεπιθύμητα) και μετά «Επιβεβαίωσα».','Click it (check spam too), then "I have confirmed".')}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:start"><button class="btn sun" type="button" data-ac="check">${LL('Επιβεβαίωσα','I have confirmed')}</button><button class="btn ghost" type="button" data-ac="resend">${LL('Στείλτε ξανά το email','Send the email again')}</button><button class="btn ghost" type="button" data-ac="out">${LL('Αποσύνδεση','Sign out')}</button></div></div>`;
-  if(STAFF)return`<div class="panel acct" style="text-align:center"><h2>${LL('Υποβολή αίτησης με Gmail','Apply with Gmail')}</h2>
-    <p class="muted">${LL('Συνδεθείτε με τον λογαριασμό σας Gmail για να υποβάλετε το βιογραφικό σας. Μόλις σας προσλάβει η AMG, με τον ίδιο λογαριασμό βλέπετε και αναλαμβάνετε εργασίες από το κινητό σας.','Sign in with your Gmail account to submit your CV. Once AMG hires you, the same account lets you see and take jobs from your phone.')}</p>
+  if(STAFF)return`<div class="panel acct" style="text-align:center"><h2>${LL('Είσοδος συνεργατών','Partner sign-in')}</h2>
+    <p class="muted">${LL('Σας έστειλε πρόσκληση η AMG; Συνδεθείτε με το Gmail που της δώσατε και βλέπετε αμέσως τις εργασίες σας.','Did AMG send you an invitation? Sign in with the Gmail you gave us and your jobs appear straight away.')}</p>
+    <p class="muted">${LL('Νέος συνεργάτης; Συνδεθείτε με το Gmail σας για να υποβάλετε αίτηση.','New partner? Sign in with your Gmail to apply.')}</p>
     <div class="soc">${(a=>a.slice(a.indexOf('<button'),a.indexOf('</button>')+9))(GBTN)}</div></div>`;
   const up=tab==='up';
   return`<div class="panel acct"><h2>${LL('Δημιουργήστε λογαριασμό για να συνεχίσετε','Create an account to continue')}</h2>
